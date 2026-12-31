@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},2500)</script>
+<title>ತುಳು ಕಲ್ಪುಗ | Tulu Kalpuga</title>
+<meta name="description" content="ತುಳು ಕಲಿಯಿರಿ, ತುಳು ಬರೆಯಿರಿ. Free lessons to understand and write Tulu, in Kannada or English. Type Tulu in Tulu lipi and Kannada script, build sentences, browse phrases and trace letters.">
+<meta property="og:title" content="ತುಳು ಕಲ್ಪುಗ | Tulu Kalpuga: learn to understand and write Tulu">
+<meta property="og:description" content="Free lessons in everyday Tulu, in Kannada or English, with every word in Tulu lipi and Kannada script.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#8c2315">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Tiro+Kannada&display=swap">
+<style>
+@font-face{font-family:Mallige;src:url(mallige.woff2) format("woff2");font-display:block}
+:root{--gold:#e0a42c;--old:"Tiro Kannada",Georgia,serif;--pad:clamp(18px,4vw,48px);--bg:#fff;--panel:#f5f2f0;--ink:#211512;--soft:#66554e;--line:#dfd6d1;--red:#8c2315;--link:#8c2315}.wait body{visibility:hidden}
+@supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#15100e);--panel:light-dark(#f5f2f0,#211916);--ink:light-dark(#211512,#f4eae4);--soft:light-dark(#66554e,#bba9a0);--line:light-dark(#dfd6d1,#3d2f29);--red:light-dark(#8c2315,#7a1e12);--link:light-dark(#8c2315,#f29a83)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Noto Sans Kannada",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+.in{max-width:1296px;margin-inline:auto;padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right))}@media(min-width:2000px){.in{max-width:1440px}}
+h1,h2,h3{font-family:var(--old);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:22px}p{margin:.5em 0 0;max-width:64ch}a{color:var(--link);text-underline-offset:3px}
+.tl{font-family:Mallige,"Noto Sans Tulu Tigalari",serif;line-height:1.65}.kn{font-family:var(--old);line-height:1.4}.ro{font-family:var(--old);line-height:1.25}.h{font-style:normal;font-size:.62em;opacity:.6;vertical-align:.28em}.dim{color:var(--soft)}.wd{display:inline-block;max-width:100%}
+.only-kn .tl:not(.keep),.only-tl .kn:not(.keep){display:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.btn{min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:8px 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important}.btn:hover{border-color:currentColor}.btn.go{background:var(--red);border-color:var(--red);color:#fff}.btn.gold{background:var(--gold);border-color:var(--gold);color:#24120a}.row{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;border:1px solid var(--line);border-radius:22px;background:none;padding:6px 16px;font-weight:500;flex:none}.chip:hover{border-color:currentColor}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.field{width:100%;min-height:52px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);padding:10px 14px;font-size:18px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}h1:focus,h2:focus{outline:none}
+.temple{height:12px;background:conic-gradient(from 150deg at 50% 0,var(--red) 60deg,#0000 0) 50% 100%/14px 12px repeat-x}
+.leaf{position:relative;background:radial-gradient(circle,#2b140a 0 5px,#9a6c33 5.5px 7px,#0000 7.5px) 26px 50%/16px 16px no-repeat,linear-gradient(#7d53264d,#0000 14% 84%,#7d532666),repeating-linear-gradient(.4deg,#0000 0 9px,#8d602a26 9px 10px),#e0bf86;color:#241109;border-radius:3px;box-shadow:0 1px 0 #f7e2b4 inset,0 6px 14px #0004}
+@keyframes rise{from{opacity:.001;transform:translateY(14px)}}@keyframes ink{from{clip-path:inset(-20% 100% -40% 0)}to{clip-path:inset(-20% -5% -40% 0)}}.view>*,.hero .in>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) backwards}.view>:nth-child(2){animation-delay:.05s}.view>:nth-child(3){animation-delay:.1s}.view>:nth-child(n+4){animation-delay:.14s}.inked{animation:ink .9s cubic-bezier(.5,.1,.3,1)}.btn,.chip,.opts button,#lessons a,.grid button,.kbg button{transition:background .15s,border-color .15s,transform .15s,color .15s}.btn:active,.chip:active,.kbg button:active,.grid button:active{transform:scale(.96)}.meter i{transition:width .5s cubic-bezier(.2,.7,.2,1)}
+main{min-height:70vh}.view{padding-block:clamp(24px,4vw,48px) 72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.bar .in{display:flex;align-items:center;gap:8px 18px;min-height:72px}
+.brand{display:flex;flex:none;align-items:baseline;gap:12px;text-decoration:none;color:var(--ink);font:400 23px/1 var(--old);white-space:nowrap}.brand .tl{color:var(--link);font-size:25px;line-height:1.5}
+nav{display:flex;gap:clamp(2px,1.5vw,26px);margin-inline:auto}nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:500}nav a:hover{background:var(--panel)}nav a[aria-current]{color:var(--link);box-shadow:inset 0 -3px var(--link);border-radius:0}nav svg{display:none}nav .wide{order:2}
+.seg{display:flex;flex:none;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;min-height:42px;padding:0 12px;font-weight:600;font-size:15px}.seg [aria-pressed=true]{background:var(--red);color:#fff}
+:root:lang(kn) :is(h1,h2,h3){line-height:1.32}:root:lang(kn) .brand{font-size:21px;line-height:1.5}:root:lang(kn) h1{font-size:clamp(30px,3.7vw,46px)}
+@media(max-width:1199px){.brand .tl{display:none}nav{gap:clamp(0px,calc(5vw - 48px),12px)}nav a{padding:0 8px}.bar .in{gap:8px 14px}.bar .seg [aria-pressed=true]{display:none}}
+#show{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;flex:none;width:130px}
+@media(max-width:960px){nav{position:fixed;inset:auto 0 0;z-index:6;margin:0;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:4px max(2px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left))}nav a{flex:1 1 0;max-width:130px;flex-direction:column;justify-content:center;gap:1px;min-height:54px;padding:0;font-size:clamp(11px,3.2vw,13px);white-space:nowrap}nav a[aria-current]{box-shadow:none}nav svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bar .seg{margin-left:auto}.bar .seg [aria-pressed=true]{display:none}#show{width:118px;padding:0 4px}.brand,:root:lang(kn) .brand{font-size:19px}.bar .in{gap:6px;min-height:58px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}}
+@media(max-width:370px){.brand,:root:lang(kn) .brand{font-size:0}.brand .tl{display:inline;font-size:26px}#show{width:112px}}@media(max-width:310px){nav a{font-size:10px}.seg button{padding:0 8px}#show{width:98px}}
+@media(max-height:480px){.bar{position:static}@media(max-width:960px){nav{padding-block:0 env(safe-area-inset-bottom)}nav a{flex-direction:row;gap:6px;min-height:44px;max-width:none}nav svg{width:20px;height:20px}body{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}}
+</style>
+<div class="bar"><div class="in">
+  <a class="brand" href="#learn"><span class="tl keep" lang="tcy-Tutg" aria-hidden="true">&#x113A1;&#x113BB;&#x113B3;&#x113BB;</span>Tulu Kalpuga</a>
+  <nav aria-label="Main">
+    <a href="#learn"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Learn</a>
+    <a href="#write"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>Write</a>
+    <a href="#sentences"><svg viewBox="0 0 24 24"><path d="M3 7h5v10H3zM10 7h5v10h-5zM17 7h4v10h-4z"/></svg>Sentences</a>
+    <a href="#phrases"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></svg>Phrases</a>
+    <a href="#tulunadu" class="wide"><svg viewBox="0 0 24 24"><path d="M12 21c-5-5-7-8-7-11a7 7 0 0 1 14 0c0 3-2 6-7 11zM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg>Tulunadu</a>
+    <a href="#letters"><svg viewBox="0 0 24 24"><path d="M5 9c0-5 7-5 7 0v3c0 4-6 4-6 0s6-4 6 0M12 9c0-5 7-5 7 0v8"/></svg>Letters</a>
+  </nav>
+  <div class="seg" id="lang" role="group" aria-label="Language"><button data-g="kn" lang="kn">ಕನ್ನಡ</button><button data-g="en" lang="en">English</button></div>
+  <select id="show" aria-label="Which script to show"><option value="both">Both scripts</option><option value="tl">Tulu lipi</option><option value="kn">Kannada</option></select>
+</div></div>
+<main>
+
+<style>
+.hero{background:var(--red);color:#fff;overflow:hidden}.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(34px,4.5vw,56px);align-items:center;padding-block:clamp(30px,5vw,64px)}
+.hero p{font-size:18px}.hero .row{margin-top:24px}.hero .btn:not(.gold){background:none;border-color:#fff9;color:#fff}
+.stage{position:relative;aspect-ratio:4/3;width:100%;max-height:max(280px,58vh);margin-bottom:52px;touch-action:pan-y}.stage figure{position:absolute;inset:0;margin:0;overflow:hidden;background:#120a08;border-radius:4px;opacity:0;transition:opacity 1s}.stage figure.on{opacity:1}.stage img{width:100%;height:100%;object-fit:cover;display:block}.stage .tall img{object-fit:contain}@keyframes drift{from{transform:scale(1.08)}to{transform:scale(1)}}.stage .zoom.on img{animation:drift 6s ease-out both}.art{display:block;width:100%;height:100%}@keyframes sway{to{transform:translateX(80px)}}@keyframes bob{to{transform:translateY(-9px) rotate(-.8deg)}}@keyframes flick{to{transform:scaleY(1.14) scaleX(.94)}}@keyframes fall{to{transform:translate(-15.2px,54px)}}@keyframes turn{to{transform:rotate(360deg)}}.on .sway,.pics .sway{animation:sway 5s linear infinite}.on .back,.pics .back{animation-direction:reverse;animation-duration:7s}.on .bob,.pics .bob{animation:bob 2.4s ease-in-out infinite alternate}.on .flick,.pics .flick{animation:flick .7s ease-in-out infinite alternate}.on .fall{animation:fall .7s linear infinite}.on .turn,.pics .turn{animation:turn 70s linear infinite}
+#cap{position:absolute;left:-26px;right:34px;bottom:-46px;min-height:96px;border:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 22px;align-items:center;text-align:left;padding:6px 20px 6px 58px}#cap .tl{font-size:clamp(30px,3.6vw,44px);white-space:nowrap}#cap b{display:block;font:400 20px/1.25 var(--old)}#cap small{font-size:14px;line-height:1.35;display:block;color:#4b2a16}#cap:hover{filter:brightness(1.05)}
+.ctl{position:absolute;right:0;top:0;display:flex;padding:8px;gap:6px}.ctl button{width:44px;height:44px;border:0;border-radius:50%;background:#1f0d08b3;color:#fff;display:grid;place-items:center}.ctl button:hover{background:#1f0d08}.ctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-height:480px){.hero .in{padding-block:20px 8px}}@media(max-width:719px){.hero .in{grid-template-columns:minmax(0,1fr)}.stage{width:calc(100% + 2*var(--pad));margin-inline:calc(-1*var(--pad))}.stage figure{border-radius:0}#cap{left:14px;right:14px}}
+.today{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:12px 40px;align-items:center;margin-bottom:48px}.today .leaf{border:0;width:100%;min-height:110px;padding:8px 22px 8px 58px;text-align:left;font-size:clamp(28px,4vw,42px)}.today .ro{font-size:28px;color:var(--link)}@media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}}
+.prog{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px}.meter{height:8px;border-radius:4px;background:var(--line);margin-top:14px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
+#lessons{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(28px,4vw,56px);margin-top:14px}@media(min-width:720px){#lessons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lessons a{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}#lessons a:hover h3{color:var(--link)}#lessons .n{font:400 32px/1 var(--old);color:var(--link)}#lessons .s{font-weight:600;font-size:14px;color:var(--link)}#lessons .done{color:var(--soft)}#lessons .dim{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mix{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between;background:var(--panel);border-radius:8px;padding:22px 24px;margin-top:34px}
+.place{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-top:34px;background:#1a0705;color:#fff;border-radius:8px;overflow:hidden;text-decoration:none;align-items:center}.place .pic{height:210px;background:#f8f0e2}.place span{padding:20px 30px;position:relative}.place b{display:block;font:400 28px/1.2 var(--old);margin-bottom:6px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}@media(max-width:700px){.place{grid-template-columns:minmax(0,1fr)}}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}#petals i{position:absolute;top:-24px;width:14px;height:18px;border-radius:80% 10% 70% 20%;animation:fall linear forwards}@keyframes fall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+@keyframes pop{40%{transform:scale(1.025)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}.opts .ok{animation:pop .35s}.opts .no{animation:shake .35s}
+</style>
+<section id="v-learn">
+  <div class="hero"><div class="in">
+    <div><h1 tabindex="-1">Learn to understand and write Tulu</h1>
+      <p>Short lessons in everyday Tulu. Every word appears in Tulu lipi, the language’s own script, and in Kannada script.</p>
+      <div class="row"><button class="btn gold" id="start"></button><a class="btn" href="#write" style="text-decoration:none">Write in Tulu</a></div></div>
+    <div class="stage" id="stage" role="group" aria-label="Pictures of Tulunadu">
+      <button class="leaf" id="cap"></button>
+      <div class="ctl"><button id="sPrev" aria-label="Previous picture"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="sPause"></button><button id="sNext" aria-label="Next picture"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </div>
+  </div></div>
+  <div class="temple"></div>
+  <div class="in view">
+    <div class="today"><button class="leaf tl keep" id="dayLeaf" lang="tcy-Tutg"></button><div><span class="dim">Today’s phrase</span><div class="ro" id="dayRo"></div><div id="dayEn" style="font-size:19px;font-weight:600"></div></div></div>
+    <div class="prog"><h2>Lessons</h2><span class="dim" id="doneTxt"></span></div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div id="lessons"></div>
+    <div class="mix"><div><h3>Mixed practice</h3><p class="dim" style="margin-top:2px">Ten questions drawn from all the lessons.</p></div><a class="btn go" href="#practice" style="text-decoration:none">Start practice</a></div>
+    <a class="place" href="#tulunadu"><div class="pic" id="placeArt"></div><span><b>The place behind the words</b>Kambala, tiger dance, Yakshagana, Bhuta Kola, festivals, food and the sea, with the Tulu words for each.</span></a>
+  </div>
+</section>
+
+<style>
+.head{display:flex;align-items:center;gap:16px;margin-bottom:8px}.head h2{flex:1;font-size:24px}
+#card{max-width:820px;margin:26px auto 0}
+#card .leaf{padding:16px 24px 16px 62px;min-height:150px;display:grid;align-items:center;font-size:clamp(34px,6.4vw,64px);overflow-wrap:anywhere}
+#card .kn.big{font-size:clamp(28px,4.4vw,42px);margin-top:18px}#card .ro{font-size:clamp(24px,3.4vw,32px);color:var(--link);margin-top:6px}#card .en{font-size:22px;font-weight:600;margin-top:4px}
+.words{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.words div{max-width:250px;font-size:15px}.words b{display:block;font:400 20px/1.3 var(--old)}.words button{margin-top:4px;min-height:44px}
+.opts{display:grid;gap:10px;margin-top:20px}.opts button{min-height:60px;text-align:left;border:1px solid var(--soft);border-radius:6px;background:var(--bg);padding:10px 18px;font-weight:500}.opts button:hover{border-color:var(--link)}.opts .kn,.opts .tl{font-size:21px}.opts .ok{background:#fbeccb;background:light-dark(#fbeccb,#4a3510);border-color:var(--gold)}.opts .no{opacity:.55;text-decoration:line-through}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:26px}.foot .go{min-width:130px}#msg{min-height:3.2em;margin-top:16px;font-size:17px}
+</style>
+<section id="v-lesson" hidden><div class="in view">
+  <div class="head"><a class="btn" href="#learn" style="text-decoration:none">Close</a><h2 id="lTitle" tabindex="-1"></h2><span class="dim" id="lPos"></span></div>
+  <div class="meter" aria-hidden="true"><i id="lBar"></i></div>
+  <div id="card"></div>
+</div></section>
+
+<style>
+.write{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 48px;margin-top:20px}
+#leaf{min-height:clamp(150px,20vw,220px);display:grid;align-items:center;padding:14px 22px 14px 62px;font-size:clamp(32px,5vw,56px);overflow-wrap:anywhere}
+#kan{font-size:clamp(26px,3.4vw,36px);margin-top:16px;overflow-wrap:anywhere}
+#sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:44px}
+.kb{margin-top:14px;background:var(--panel);border-radius:8px;padding:12px}.kb summary{cursor:pointer;font-weight:600;min-height:32px}.kbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin-top:10px}.kbg button{min-height:52px;border:1px solid var(--line);border-radius:5px;background:var(--bg);padding:2px;line-height:1.15}.kbg button:hover{border-color:var(--link)}.kbg .tl{display:block;font-size:20px;line-height:1.45}.kbg .kn{display:block;font-size:17px;line-height:1.25}.kbg .w{grid-column:span 2;font-weight:600;font-size:14px}
+.note{background:var(--panel);border-radius:8px;padding:14px 18px;margin-top:18px;font-size:15px}.note p:first-child{margin:0}
+#pic{margin-top:18px;background:var(--panel);border-radius:8px;padding:16px}#pic img{display:block;width:100%;border-radius:4px}
+@media(max-width:860px){.write{grid-template-columns:minmax(0,1fr)}.write>:last-child{display:contents}.write>:last-child>*{order:2}.write>:last-child>:nth-child(-n+3){order:-1;margin-top:0!important;margin-bottom:-16px}}
+</style>
+<section id="v-write" hidden><div class="in view">
+  <h1 tabindex="-1">Write in Tulu</h1>
+  <p class="dim">Type the way it sounds in English letters, paste Kannada script, or tap the letters below.</p>
+  <div class="write">
+    <div>
+      <div class="leaf tl keep" id="leaf" lang="tcy-Tutg" aria-live="polite"></div>
+      <div id="kan" class="kn keep" lang="tcy-Knda"></div>
+      <div class="row" style="margin-top:16px"><button class="btn go" id="mkPic">Send as picture</button><button class="btn" id="cKn">Copy Kannada</button><button class="btn" id="cTl">Copy Tulu lipi</button></div>
+      <div id="pic" hidden><img id="picImg" alt=""><p id="picMsg" aria-live="polite"></p><div class="row" style="margin-top:10px"><button class="btn" id="picCopy">Copy picture</button><button class="btn" id="picSave" hidden>Save picture</button><button class="btn" id="picHide">Close</button></div></div>
+      <div class="words" id="gloss"></div>
+    </div>
+    <div>
+      <label for="roman" style="font-weight:600">Your Tulu</label>
+      <input class="field" id="roman" style="margin-top:6px" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+      <div id="sug" aria-label="Word suggestions"></div>
+      <details class="kb" id="kb" open><summary>Tap letters</summary><div class="kbg" id="kbV"></div><div class="kbg" id="kbC"></div><div class="kbg" id="kbX"></div></details>
+      <div class="note"><p>Sending on WhatsApp? Use the picture. Tulu lipi sent as text shows as empty boxes on phones without a Tulu font.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#sOut{margin-top:20px;padding:20px 24px;background:var(--panel);border-radius:8px}#sRo{font-size:clamp(26px,4vw,42px)}#sRo u{text-decoration-color:var(--gold);text-decoration-thickness:4px;text-underline-offset:7px;color:var(--link)}#sTl{font-size:clamp(26px,3.8vw,40px)}#sKn{font-size:clamp(22px,3vw,30px)}#sEn{font-size:19px;font-weight:600;margin-top:4px}
+.pick{border:0;margin:22px 0 0;padding:0}.pick legend{font-weight:600;padding:0;margin-bottom:8px}.pick div{display:flex;flex-wrap:wrap;gap:8px}
+#ends{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:30px;border-top:2px solid var(--ink)}#ends button{border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:12px 8px;font-size:14px;line-height:1.35}#ends b{display:block;font:400 26px/1.2 var(--old);color:var(--link)}#ends .on{background:var(--ink);color:var(--bg)}#ends .on b{color:inherit}
+@media(max-width:760px){#ends{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section id="v-sentences" hidden><div class="in view">
+  <h1 tabindex="-1">Build a sentence</h1>
+  <p class="dim">The verb goes last, and its ending changes with the person. Choose below and watch the ending.</p>
+  <div id="sOut" aria-live="polite"><div id="sRo" class="ro"></div><div id="sTl" class="tl" lang="tcy-Tutg"></div><div id="sKn" class="kn" lang="tcy-Knda"></div><div id="sEn"></div><p id="sNote" class="dim"></p></div>
+  <fieldset class="pick"><legend>Who</legend><div id="pWho"></div></fieldset>
+  <fieldset class="pick"><legend>Does what</legend><div id="pVerb"></div></fieldset>
+  <fieldset class="pick"><legend>When</legend><div id="pWhen"></div></fieldset>
+  <div id="ends"></div>
+</div></section>
+
+<style>
+#find{display:grid;gap:14px;margin-top:18px}
+#num{background:var(--panel);border-radius:8px;padding:18px 24px;margin-top:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:center}#nBig{font:400 clamp(64px,11vw,104px)/1 var(--old);color:var(--link);min-width:1.6em;text-align:center}#nRo{font-size:30px}#num .tl{font-size:30px}#num .kn{font-size:24px}#n{width:100%;height:44px;accent-color:var(--red)}
+#list{margin-top:14px;border-top:1px solid var(--line)}
+#list button{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);gap:2px 20px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 6px}#list button:hover{background:var(--panel)}#list .ro{font-size:21px}#list .kn{font-size:20px}#list .tl{font-size:24px}#list .src{font-size:13px;color:var(--soft)}#list .src.b{color:var(--link)}
+@media(max-width:860px){#list button{grid-template-columns:minmax(0,1fr) auto}#list .ro{font-size:22px}#list .en{grid-column:1/-1;grid-row:2;color:var(--soft)}#list .kn,#list .tl{grid-column:1/-1}#list .src{grid-column:2;grid-row:1;text-align:right;max-width:110px;line-height:1.25}#num{grid-template-columns:minmax(0,1fr)}#nBig{text-align:left}}
+</style>
+<section id="v-phrases" hidden><div class="in view">
+  <h1 tabindex="-1">Phrasebook</h1>
+  <p class="dim">Tap a phrase to open it in Write. Each entry shows where it came from.</p>
+  <div id="find"><input class="field" id="q" type="search" placeholder="Search in English or Tulu" aria-label="Search phrases"><div class="scroll" id="cats"></div></div>
+  <div id="num" hidden><div id="nBig"></div><div><div id="nRo" class="ro"></div><div class="tl" id="nTl"></div><div class="kn" id="nKn"></div><label for="n" id="nLab" class="dim"></label><input id="n" type="range" min="1" max="100"></div></div>
+  <div id="list"></div>
+</div></section>
+
+<style>
+.trace{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 48px;margin-top:20px;align-items:start}
+#cv{display:block;width:100%;max-width:max(260px,72vh);aspect-ratio:1;touch-action:none;border-radius:4px;cursor:crosshair;background:linear-gradient(#7d532640,#0000 10% 90%,#7d532655),repeating-linear-gradient(#0000 0 31px,#8d602a26 31px 32px),#e0bf86}
+#tOut{scroll-margin-bottom:90px;display:flex;gap:18px;align-items:flex-start;margin-top:12px;min-height:5.4em}#tMsg{font-size:17px;margin:0}#tNum{font:400 60px/1 var(--old);color:var(--link);min-width:1.1em}#tNum.good{color:#14603a;color:light-dark(#14603a,#7fd3a0)}#v-letters #tMode{margin:0 0 12px;max-width:max(260px,72vh)}#v-letters #tMode button{display:block;flex:1}.free .grid [aria-pressed=true] span{visibility:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin:8px 0 22px}.grid button{border:1px solid var(--line);border-radius:5px;background:none;padding:4px 2px 7px;line-height:1.2;font-size:14px;min-height:76px}.grid button:hover{border-color:var(--link)}.grid span{display:block;font-size:28px;line-height:1.45}.grid [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.grid .done::after{content:" ✓"}.grid .star::after{content:" ★"}
+#guni{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:0;margin-top:14px;border-left:1px solid var(--line);border-top:1px solid var(--line)}#guni div{text-align:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 2px}#guni .tl{font-size:30px}#guni .kn{font-size:23px}#guni span{display:block;font-size:14px;color:var(--soft)}
+@media(max-width:860px){.trace{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-letters" hidden><div class="in view">
+  <h1 tabindex="-1">Letters</h1>
+  <p class="dim">Pick a letter and write it with a finger or mouse. A small AI model reads it, and you get a score out of 100.</p>
+  <div class="row" style="margin-top:14px" id="tScr"></div>
+  <div class="trace">
+    <div><div class="seg" id="tMode" role="group" aria-label="How to practise"></div><canvas id="cv" aria-label="Tracing area"></canvas>
+      <div class="row" style="margin-top:12px"><button class="btn go" id="tChk">Check</button><button class="btn" id="tClr">Clear</button><button class="btn" id="tNxt">Next letter</button></div><div id="tOut"><b id="tNum" hidden></b><p id="tMsg" aria-live="polite"></p></div></div>
+    <div><h3>Vowels</h3><div class="grid" id="gV"></div><h3>Consonants</h3><div class="grid" id="gC"></div></div>
+  </div>
+  <h2 id="gTitle"></h2><p class="dim">Add a vowel sign and the consonant changes its sound. Kannada schools call this table kāguṇita.</p>
+  <div id="guni"></div>
+</div></section>
+
+<style>
+#v-tulunadu{background:var(--bg)}.lead{background:var(--red);color:#fff;padding-block:clamp(30px,5vw,60px)}.lead p{font-size:18px}
+.story{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px 56px;align-items:center;padding-block:clamp(30px,5vw,64px);border-bottom:1px solid var(--line)}.story:nth-child(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.story:nth-child(even) .pics{order:2}.story:last-child{border:0}
+.story .kn{font-size:22px;color:var(--soft)}.story .tl.t{font-size:40px;color:var(--link);line-height:1.5}
+.pics figure{margin:0;overflow:hidden;border-radius:4px}.pics .art{height:auto}.pics img{display:block;width:100%;height:auto;border-radius:4px}.pics .tall{max-width:460px;margin-inline:auto}.pics figcaption{font-size:13px;color:var(--soft);padding-top:6px}
+.vocab{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.vocab button{border:1px solid var(--line);border-radius:6px;background:none;padding:8px 14px;text-align:left;min-height:52px;line-height:1.35;transition:border-color .15s}.vocab button:hover{border-color:var(--link)}.vocab b{font:400 20px/1.25 var(--old);color:var(--link);display:block}.vocab span{font-size:14px}
+@media(max-width:860px){.story,.story:nth-child(even){grid-template-columns:minmax(0,1fr)}.story:nth-child(even) .pics{order:0}}
+</style>
+<section id="v-tulunadu" hidden>
+  <div class="lead"><div class="in"><h1 tabindex="-1">Tulunadu</h1><p>The home of Tulu is the coast of Dakshina Kannada and Udupi in Karnataka, and Kasaragod in Kerala. These are some of the things people there grow up with, and the words for them. Tap a word to write it.</p></div></div>
+  <div class="temple"></div>
+  <div class="in" id="stories"></div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:34px 56px;margin-top:26px}.about ul{margin:.6em 0 0;padding-left:1.1em}.about li{margin-bottom:.5em}
+footer{border-top:1px solid var(--line);padding-block:22px 30px;font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+</style>
+<section id="v-about" hidden><div class="in view">
+  <h1 tabindex="-1" id="aboutTitle">About this site</h1>
+  <div class="about" id="aboutBody">
+    <div><h2>What is checked, and what isn’t</h2>
+      <p>Most words and phrases here come from the published sources listed, and each one shows its source in the Phrasebook. Those marked “Built from lesson rules” were put together from grammar lessons, and so were the forms in Sentences.</p>
+      <p>No Tulu scholar has reviewed the site yet, and the Kannada version still needs checking too. Spellings follow common Mangalore Tulu; Brahmin, Jain and other varieties differ.</p>
+      <p>The checker in Letters is a small AI model. It learned from handwriting made by a computer out of the printed letters, not from people’s writing, so it can be wrong. It runs on your own device, and your drawings are never sent anywhere.</p></div>
+    <div><h2>Sources</h2><ul id="srcs"></ul></div>
+    <div><h2>The script</h2>
+      <p>Tulu lipi, also called Tulu-Tigalari, descends from Brahmi through Grantha. The oldest known inscription in Tulu language and script is dated 1159, at the Sri Veeranarayana Temple in Kulashekara (<a href="https://www.easytulu.com/p/tulu-lipi-alphabets.html">Easy Tulu</a>). It joined the Unicode standard in September 2024, so many phones still can’t show it.</p>
+      <p>The standard has one sign for short and long e, and one for short and long o. It has no separate sign for æ, so “I come” and “he comes” look alike in writing.</p></div>
+    <div><h2>Pictures</h2><p>Photographs from Pexels, free to use under its licence: <a href="https://www.pexels.com/photo/exciting-kambala-race-in-mangaluru-india-30302414/">kambala</a> by Ganesh Adyapady, <a href="https://www.pexels.com/photo/39600927/">tiger dance</a>, <a href="https://www.pexels.com/photo/39600925/">Sri Krishna Matha</a> and <a href="https://www.pexels.com/photo/36413012/">temple car</a> by Sachin Shettigar, <a href="https://www.pexels.com/photo/2099194/">the coast</a> by Harshit Patel, and <a href="https://www.pexels.com/photo/12392915/">masala dosa</a> by Saveurs Secretes. The Yakshagana, Bhuta Kola and Dasara photographs are used with permission.</p><p>The red and white drawings were made for this site with the help of AI, after the coast’s kaavi wall paintings.</p></div>
+    <div><h2>Reading the English spelling</h2><ul>
+      <li>A line means a long vowel: ā as in car, ī as in see, ū as in moon.</li><li>A dot under a letter means the tongue curls back: ṭ ḍ ṇ ḷ.</li><li>æ is the a in “man”.</li><li>A small <span class="h">ŭ</span> is a faint “uh” that Tulu speakers add after a final consonant.</li></ul></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="in"><span id="foot1">Tulu Kalpuga means “Let’s learn Tulu”. <a href="#about">About and sources</a><br>Beta: not yet checked by a Tulu scholar.</span><span id="foot2">Tulu lipi font: <a href="https://github.com/TantryTuluFonts/Mallige_unicode">Mallige Unicode</a> by Prahlad Prasad Tantry, SIL Open Font License</span></div></footer>
+
+<div id="petals" aria-hidden="true"></div>
+<script src="tulu.js"></script>
+<script src="kn.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
