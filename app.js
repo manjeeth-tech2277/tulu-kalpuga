@@ -45,21 +45,25 @@
   const photos = {
     kambala: ['Two buffaloes and a runner throwing up water in a kambala race at sunset', 'Ganesh Adyapady, Pexels', 'zoom'],
     tiger: ['Dancers painted as leopards and tigers on a truck, under falling confetti', 'Sachin Shettigar, Pexels', 'zoom'],
-    yakshagana: ['Two Yakshagana actors in gold crowns and bright costumes', '', 'tall'],
+    yakshagana: ['A Yakshagana performer with a painted face and a tall striped crown, and a second performer behind', 'Srivathsa, Pexels', 'zoom'],
     kola: ['Two performers in a Bhuta Kola at night, one holding a burning torch', '', ''],
     ter: ['A tall temple car covered in rows of white and red cloth, with a marigold garland', 'Sachin Shettigar, Pexels', 'zoom'],
     udupi: ['The gate of Sri Krishna Matha in Udupi, covered in marigolds, with its name in Kannada', 'Sachin Shettigar, Pexels', 'zoom'],
     dasara: ['Sharada Amma decorated with jasmine garlands and gold jewellery, holding a book and prayer beads', '', 'tall', 'Sharada Amma'],
     coast: ['A beach road lined with coconut palms, with the sea on one side, seen from above', 'Harshit Patel, Pexels', 'zoom'],
+    boats: ['Fishing boats pulled up on a long sandy beach, with coconut palms on one side and the sea on the other', 'Saurabh Kumar, Pexels', 'zoom'],
+    field: ['A green paddy field with coconut palms and a tiled house behind it in low sunlight', 'Vinod Thayat, Pexels', 'zoom', 'Malappuram, Kerala'],
+    gatti: ['Gatti, a steamed rice cake, in an open banana leaf on a steel plate', 'Saveurs Secretes, Pexels', 'zoom'],
     dosa: ['A masala dosa with potato filling and chutney on a banana leaf', 'Saveurs Secretes, Pexels', 'zoom']
   };
   // Drawings from art.js, where there is no photograph
-  const drawings = { boat: 'Drawing of a sailing boat under the sun', lighthouse: 'Drawing of a striped lighthouse on a rock in the sea' };
+  const drawings = { lighthouse: 'Drawing of a striped lighthouse on a rock in the sea' };
   const label = name => inKn() ? KN.alt[name] : photos[name]?.[0] || drawings[name];
   // [picture, word, meaning]
   const slides = [
     ['kambala', 'kambaLa', 'Buffalo race'], ['tiger', 'pili Esa', 'Tiger dance'], ['yakshagana', 'aaTa', 'A Yakshagana play'], ['kola', 'kOla', 'Worship of one spirit, through dance'],
-    ['udupi', 'oDipu', 'Udupi'], ['ter', 'tEr', 'Temple car'], ['dasara', 'maarnemi', 'Dasara'], ['coast', 'kaDal', 'Sea'], ['dosa', 'dOse', 'Dosa']
+    ['udupi', 'oDipu', 'Udupi'], ['ter', 'tEr', 'Temple car'], ['dasara', 'maarnemi', 'Dasara'], ['coast', 'kaDal', 'Sea'],
+    ['boats', 'ODa', 'Boat'], ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
   ];
   $('stage').insertAdjacentHTML('afterbegin', slides.map(([p]) => `<figure class="${photos[p][2]}"><img alt="${label(p)}" decoding="async"></figure>`).join('')); $('placeArt').innerHTML = Art('house');
   const figs = $('stage').querySelectorAll('figure'); let slide = 0, playing = !calm.matches, timer;
@@ -103,11 +107,15 @@
     { r: 'maarnemi', h: 'Mangaluru Dasara', text: ['Dasara is called mārnemi in Tulu. In Mangaluru it brings lit streets, processions and tiger dancers, and the goddess Sharada, whom people call Sharada Amma, is worshipped for about a week.'],
       art: 'dasara', words: ['maarnemi', 'pili Esa'], src: 'https://en.wikipedia.org/wiki/Mangaluru_Dasara' },
     { r: 'kaDal', h: 'Fishing on the coast', text: ['Fishing is daily work along this coast, and Malpe, near Udupi, is one of its big harbours. From 1 June to 31 July each year the motor boats stay tied up so that the fish can breed.'],
-      art: 'boat', words: ['kaDal', 'ODa', 'meen'], src: 'https://en.wikipedia.org/wiki/Malpe' },
+      art: 'boats', words: ['kaDal', 'ODa', 'meen'], src: 'https://en.wikipedia.org/wiki/Malpe' },
     { r: 'kaapu', h: 'Kaup lighthouse', text: ['Kaup is a beach town south of Udupi, and in Tulu its name is Kāpu. The lighthouse was built on the rocks in 1901, stands about 27 metres tall and still guides boats.'],
       art: 'lighthouse', words: ['kaapu', 'bolpu'], src: 'https://en.wikipedia.org/wiki/Kapu,_Udupi' },
-    { r: 'dOse', h: 'Buns and dosa', text: ['Mangalore buns are soft, slightly sweet puris made with ripe banana and eaten with coconut chutney. Masala dosa comes from Udupi. A thinner one, neer dosa, takes its name from nīr, the Tulu word for water.'],
-      art: 'dosa', words: ['dOse', 'neer dOse', 'baareda parand', 'taaraayi'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' }
+    { r: 'kaNDa', h: 'Paddy fields', text: ['A paddy field is kaṇḍa in Tulu. The three rice crops of the year have their own names: ēṇel, suggi and koḷake. On the day of Kori Kambla, neighbours come with their animals and plough and plant for ēṇel together.'],
+      art: 'field', words: ['kaNDa', 'nuppu', 'maryaala'], src: 'https://en.wikipedia.org/wiki/Kori_Kambla' },
+    { r: 'dOse', h: 'Dosa', text: ['Masala dosa, folded around spiced potato, comes from Udupi. A thinner one, neer dosa, is made from ground rice and takes its name from nīr, the Tulu word for water.'],
+      art: 'dosa', words: ['dOse', 'neer dOse', 'neer'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' },
+    { r: 'gaTTi', h: 'Gatti', text: ['Gatti is ground rice wrapped in a leaf and steamed into a dense cake. Pelakāyi gatti has ripe jackfruit in it. Another kind, filled with coconut and jaggery, is steamed in turmeric leaves.'],
+      art: 'gatti', words: ['gaTTi', 'pelakaayi', 'taaraayi'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' }
   ];
   const meaning = r => T.phrases.find(p => p[1] === r)[2];
   const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : `<figure>${Art(s.art, label(s.art))}</figure>`}</div>

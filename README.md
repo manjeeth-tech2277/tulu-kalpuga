@@ -59,12 +59,16 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `neer` so
 | `udupi.jpg` | Sachin Shettigar | [Pexels 39600925](https://www.pexels.com/photo/39600925/), Pexels licence |
 | `ter.jpg` | Sachin Shettigar | [Pexels 36413012](https://www.pexels.com/photo/36413012/), Pexels licence |
 | `coast.jpg` | Harshit Patel | [Pexels 2099194](https://www.pexels.com/photo/2099194/), Pexels licence |
+| `yakshagana.jpg` | Srivathsa | [Pexels 29345530](https://www.pexels.com/photo/29345530/), Pexels licence |
+| `boats.jpg` | Saurabh Kumar | [Pexels 20158108](https://www.pexels.com/photo/20158108/), Pexels licence |
+| `field.jpg` | Vinod Thayat, taken in Malappuram, Kerala | [Pexels 12518599](https://www.pexels.com/photo/12518599/), Pexels licence |
+| `gatti.jpg` | Saveurs Secretes | [Pexels 12392923](https://www.pexels.com/photo/12392923/), Pexels licence |
 | `dosa.jpg` | Saveurs Secretes | [Pexels 12392915](https://www.pexels.com/photo/12392915/), Pexels licence |
-| `kola.jpg`, `yakshagana.jpg`, `dasara.jpg` | Name to be added | Used with the photographer's permission |
+| `kola.jpg`, `dasara.jpg` | Name to be added | Used with the photographer's permission |
 
 ## Still to do
 
-- Add the names of the photographers of `kola.jpg`, `yakshagana.jpg` and `dasara.jpg`.
+- Add the names of the photographers of `kola.jpg` and `dasara.jpg`.
 - Have a fluent Kannada reader check `kn.js`.
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.

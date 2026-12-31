@@ -151,6 +151,8 @@ const Tulu = (() => {
     manner: ['Tulu-English Dictionary, 1886', 'https://tcy.wikisource.org/wiki/Tulu-English_and_English-Tulu_dictionary'],
     wiki: ['Wikipedia', 'https://en.wikipedia.org/wiki/Culture_of_Mangaluru'],
     patero: ['Tulu Patero', 'https://wikisource.org/wiki/Page:Tulu_Patero_2017bmr.pdf/125'],
+    farm: ['Tulu Patero, page 123', 'https://wikisource.org/wiki/Page:Tulu_Patero_2017bmr.pdf/124'],
+    goya: ['Goya', 'https://www.goya.in/blog/a-mangalorean-jackfruit-cake'],
     district: ['Udupi district website', 'https://udupi.nic.in/?p=2733'],
     studies: ['Tulu Studies blog', 'https://tulu-research.blogspot.com/2010/01/226-ter-idol-car.html'],
     built: ['Built from lesson rules', '']
@@ -194,9 +196,10 @@ const Tulu = (() => {
     'Festivals and arts': [
       ['kambaLa', 'Buffalo race', 'wiki'], ['pili', 'Tiger', 'wiki'], ['pili Esa', 'Tiger dance', 'wiki'], ['maarnemi', 'Dasara', 'wiki'], ['aaTa', 'A Yakshagana play', 'wiki'],
       ['daiva', 'A guardian spirit', 'wiki'], ['kOla', 'Worship of one spirit, through dance', 'wiki'], ['nEma', 'A ceremony for several spirits', 'wiki'], ['paaDdana', 'The sung story of a spirit', 'wiki'], ['tEr', 'Temple car', 'studies']],
-    'Food and the sea': [
+    'Food, fields and the sea': [
       ['kaDal', 'Sea', 'patero'], ['ODa', 'Boat', 'patero'], ['bolpu', 'Light', 'yogish'], ['kaapu', 'Kaup, a town near Udupi', 'wiki'],
-      ['taaraayi', 'Coconut', 'patero'], ['baareda parand', 'Banana', 'patero'], ['dOse', 'Dosa', 'wiki'], ['neer dOse', 'Thin rice dosa', 'wiki']]
+      ['taaraayi', 'Coconut', 'patero'], ['baareda parand', 'Banana', 'patero'], ['dOse', 'Dosa', 'wiki'], ['neer dOse', 'Thin rice dosa', 'wiki'],
+      ['gaTTi', 'Rice cake steamed in a leaf', 'goya'], ['pelakaayi', 'Jackfruit', 'patero'], ['kaNDa', 'Paddy field', 'farm']]
   };
   const phrases = Object.entries(groups).flatMap(([g, list]) => list.map(p => [g, ...p]));
 
