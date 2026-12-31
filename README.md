@@ -9,7 +9,7 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 - **Sentences:** pick who, what and when, and see how the verb ending changes.
 - **Phrases:** 121 entries to browse and search, each with its source, and numbers up to 100.
 - **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing which parts left the line.
-- **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, Kaup lighthouse and food, with the Tulu words for each.
+- **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
 
 ## Run it
 
