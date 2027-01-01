@@ -62,6 +62,19 @@ const Course = (() => {
   // A repeatable shuffle, so the daily challenge is the same however often the page is opened
   const dice = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+  // Words come back just before they would be forgotten: after 1, 3, 7, 16, 35 and 90 days. A wrong answer starts the word again.
+  // S.srs = { word key: (day of the last answer) * 10 + step }, so the later answer always wins when two devices are joined.
+  const GAP = [0, 1, 3, 7, 16, 35, 90], EPOCH = 20000, keys = new Map();
+  const wordKey = r => { if (!keys.has(r)) { let h = 2166136261; for (const c of r) h = Math.imul(h ^ c.codePointAt(0), 16777619); keys.set(r, (h >>> 0).toString(36).padStart(7, '0').slice(-5)); } return keys.get(r); };
+  const stepOf = (S, r) => { const v = S.srs[wordKey(r)]; return v === undefined ? -1 : v % 10; }, dueDay = v => Math.floor(v / 10) + EPOCH + GAP[v % 10];
+  const answer = (S, r, ok, ms) => { const k = wordKey(r), v = S.srs[k], now = dayNo(ms); if (v === undefined || !ok || now >= dueDay(v)) S.srs[k] = (now - EPOCH) * 10 + (!ok ? 0 : Math.min(GAP.length - 1, (v === undefined ? 0 : v % 10) + 1)); };
+  const due = (S, list, ms) => { const now = dayNo(ms); return list.map(r => [r, S.srs[wordKey(r)]]).filter(([, v]) => v !== undefined && now >= dueDay(v)).sort((a, b) => dueDay(a[1]) - dueDay(b[1])).map(x => x[0]); };
+  const nextDue = (S, list) => Math.min(...list.map(r => S.srs[wordKey(r)]).filter(v => v !== undefined).map(dueDay));
+  const strength = (S, list) => { const o = { fresh: 0, learning: 0, known: 0 }; for (const r of list) { const n = stepOf(S, r); if (n >= 0) o[n >= 4 ? 'known' : n >= 2 ? 'learning' : 'fresh']++; } return o; };
+  // Saved words: { word key: minute * 2 + 1 if it is saved }. The latest tap wins.
+  const isFav = (S, r) => S.fav[wordKey(r)] % 2 === 1, setFav = (S, r, on, ms = Date.now()) => { S.fav[wordKey(r)] = (Math.floor(ms / 6e4) - 29e6) * 2 + (on ? 1 : 0); };
+  const goal = S => S.goal || P.goal;
+
   const setDone = (S, set) => set.every(k => S.marks['tl' + k] >= 85), passed = (S, id) => (S.tests[id] || 0) >= P.pass;
   const steps = (S, u) => { const done = (u.groups ? u.groups.filter(g => S.lessons.includes(g)) : u.sets.filter(s => setDone(S, s))).length + passed(S, u.id); return { done, of: (u.groups || u.sets).length + 1 }; };
   const progress = S => units.reduce((a, u) => { const s = steps(S, u); return { done: a.done + s.done, of: a.of + s.of }; }, { done: +passed(S, 'f'), of: 1 });
@@ -78,16 +91,17 @@ const Course = (() => {
   };
 
   // Join two copies of someone's progress
-  const fields = ['lessons', 'clean', 'marks', 'tests', 'days', 'miss', 'prac', 'cert', 'best', 'top', 'daily'];
+  const fields = ['lessons', 'clean', 'marks', 'tests', 'days', 'miss', 'prac', 'cert', 'best', 'top', 'daily', 'srs', 'fav', 'won'];
   const most = (a = {}, b = {}) => { const o = { ...a }; for (const k in b) o[k] = Math.max(o[k] || 0, b[k]); return o; };
   const merge = (a, b) => {
     const o = {}; for (const f of ['lessons', 'clean']) o[f] = [...new Set([...(a[f] || []), ...(b[f] || [])])];
-    for (const f of ['marks', 'tests', 'miss', 'best', 'top', 'daily']) o[f] = most(a[f], b[f]);
+    for (const f of ['marks', 'tests', 'miss', 'best', 'top', 'daily', 'srs', 'fav']) o[f] = most(a[f], b[f]);
+    o.won = { ...a.won }; for (const k in b.won || {}) o.won[k] = Math.min(o.won[k] ?? 1e9, b.won[k]); // the day a badge was first won
     o.days = {}; for (const k of new Set([...Object.keys(a.days || {}), ...Object.keys(b.days || {})])) o.days[k] = most(a.days?.[k], b.days?.[k]);
     const p = a.prac, q = b.prac; o.prac = !p ? q || null : !q ? p : p.d === q.d ? { d: p.d, n: Math.max(p.n, q.n) } : p.d > q.d ? p : q;
     o.cert = [a.cert, b.cert].filter(Boolean).sort()[0] || ''; return o;
   };
-  const blank = () => ({ lessons: [], clean: [], marks: {}, tests: {}, days: {}, miss: {}, prac: null, cert: '', best: {}, top: {}, daily: {}, dev: newDevice() });
+  const blank = () => ({ lessons: [], clean: [], marks: {}, tests: {}, days: {}, miss: {}, prac: null, cert: '', best: {}, top: {}, daily: {}, srs: {}, fav: {}, won: {}, dev: newDevice() });
   const pick = S => Object.fromEntries(fields.map(f => [f, S[f]]));
   // Progress saved before the course had points: count it once, outside the weekly race
   const upgrade = S => {
@@ -95,6 +109,6 @@ const Course = (() => {
     if (!Object.keys(S.days).length) { const n = S.lessons.length * 20 + Object.values(S.marks).reduce((a, v) => a + (v >= 95 ? P.letter + P.star : v >= 85 ? P.letter : 0), 0); if (n) S.days.before = { [S.dev]: n }; }
     return S;
   };
-  return { units, abc, letters, names, place, P, pay, parOf, quick, score, stars, starsOf, bestOf, settle, record, played, dice, dayNo, key, week, daysLeft, total, thisWeek, weeks, today, on, award, practise, streak, best, level, setDone, passed, steps, progress, finalOpen, lessonsDone, badges, merge, blank, pick, upgrade, newDevice };
+  return { units, abc, letters, names, place, P, pay, parOf, quick, score, stars, starsOf, bestOf, settle, record, played, dice, dayNo, key, week, daysLeft, total, thisWeek, weeks, today, on, award, practise, streak, best, level, setDone, passed, steps, progress, finalOpen, lessonsDone, badges, merge, blank, pick, upgrade, newDevice, wordKey, stepOf, answer, due, nextDue, strength, isFav, setFav, goal };
 })();
 if (typeof module !== 'undefined') module.exports = Course;

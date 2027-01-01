@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://manjeeth-tech2277.github.io/tulu-kalpuga/sitemap.xml

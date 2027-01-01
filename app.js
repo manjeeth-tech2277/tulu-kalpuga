@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const T = Tulu, C = Course, KEY = 'tulu-baravu-1';
-  const S = { theme: '', pad: 'yaan tuLu kalpuvae', who: 0, verb: 5, when: 0, ask: false, n: 21, cat: 'First words', letter: 'k', script: 'tl', done: [], marks: {}, free: false, lessons: [], show: 'both', lang: 'kn', uid: '', me: null };
+  const S = { theme: '', pad: 'yaan tuLu kalpuvae', who: 0, verb: 5, when: 0, ask: false, n: 21, cat: 'First words', letter: 'k', script: 'tl', done: [], marks: {}, free: false, lessons: [], show: 'both', lang: 'kn', uid: '', me: null, motion: '', mute: false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   if (window.claude?.hot?.data) Object.assign(S, window.claude.hot.data);
   C.upgrade(S);
@@ -27,14 +27,18 @@
   const glossOf = w => { const g = T.look(w); return g.found ? all(g.found) : ''; };
 
   // Script choice
-  const setShow = v => { S.show = v; document.body.className = v === 'both' ? '' : 'only-' + v; $('show').value = v; save(); };
-  $('show').addEventListener('change', e => { setShow(e.target.value); if (S.show !== 'both') { S.script = S.show; pickLetter(S.letter); } });
+  const setShow = v => { S.show = v; document.body.className = v === 'both' ? '' : 'only-' + v; save(); };
+  const chooseShow = v => { setShow(v); if (v !== 'both') { S.script = v; pickLetter(S.letter); } };
 
   // Light or dark: follows the device until the visitor chooses
   const night = matchMedia('(prefers-color-scheme:dark)'), isDark = () => S.theme ? S.theme === 'dark' : night.matches;
-  const drawTheme = () => { const d = isDark(); $('theme').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2' : 'M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z'}"/></svg>`; $('theme').setAttribute('aria-label', t(d ? 'Light mode' : 'Dark mode')); $('theme').title = t(d ? 'Light mode' : 'Dark mode'); };
-  const setTheme = v => { S.theme = v; save(); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; drawTheme(); document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
-  $('theme').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark')); night.addEventListener?.('change', drawTheme);
+  const drawTheme = () => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = isDark() ? '#15100e' : '#ffffff'; };
+  const setTheme = v => { S.theme = v; save(); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; drawTheme(); ambient?.paint(); document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
+  night.addEventListener?.('change', () => { drawTheme(); ambient?.paint(); });
+  // Motion: off when the device asks for less of it, or when the visitor turns it off in Settings
+  const calm = matchMedia('(prefers-reduced-motion:reduce)'), isCalm = () => calm.matches || S.motion === 'off'; let ambient = null;
+  const setMotion = () => { document.documentElement.classList.toggle('calm', isCalm()); $('drift').hidden = isCalm(); playing = !isCalm(); drawPlay(); wind(); Scene.wake(); redrawMedals(); };
+  const redrawMedals = () => { if (!$('v-learn').hidden) drawLearn(); if (!$('v-page').hidden) acct.draw(); };
 
   const flat = Object.values(T.groups).flat();
   // Lessons: one per phrase group
@@ -47,12 +51,6 @@
   const setName = set => `${letterName(set[0])}–${letterName(set.at(-1))}`, letterName = k => inKn() ? (T.V[k] || T.C[k])[0] : T.nice(T.V[k] ? k : k + 'a');
   const nextStep = () => steps.find(s => !s.done());
   const openUnits = new Set();
-  const drawStrip = () => {
-    const xp = C.total(S), l = C.level(xp), got = C.today(S), run = C.streak(S), goal = C.P.goal; $('strip').hidden = !xp;
-    const cell = (a, b, bar) => `<div><b>${a}</b><span>${b}</span>${bar === undefined ? '' : `<i class="meter"><i style="width:${Math.min(100, bar)}%"></i></i>`}</div>`;
-    $('strip').innerHTML = cell(num(run), t(run === 1 ? 'day in a row' : 'days in a row')) + cell(t('{a} / {b}', { a: got, b: goal }), t(got >= goal ? 'Today’s goal reached' : 'points today'), got / goal * 100) + cell(t('Level {n}', { n: l.n }), t('{n} points to the next', { n: l.to - xp }), (xp - l.from) / (l.to - l.from) * 100)
-      + `<a href="#${acct.on ? 'top' : 'me'}"><b>${num(C.thisWeek(S))}</b><span>${t('points this week')}</span><u>${t(acct.on ? 'See the leaderboard' : 'See your progress')}</u></a>`;
-  };
   const drawMe = () => { const n = S.me ? (inKn() ? S.me.kn : S.me.en).slice(0, 1) : ''; $('meBtn').innerHTML = n ? esc(n) : '<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6"/></svg>'; $('meBtn').className = 'me' + (acct.isIn() ? ' on' : ''); $('meBtn').href = acct.on && !acct.isIn() ? '#signin' : '#me'; $('meBtn').setAttribute('aria-label', acct.on && !acct.isIn() ? t('Sign in') : t('Your progress')); };
   const drawLearn = () => {
     const p = C.progress(S), nx = nextStep(), weak = flat.filter(p => S.miss[p[0]]).length;
@@ -63,21 +61,19 @@
       const side = d && star ? starRow(star) : s.test ? (S.tests[s.test] ? t('Best {n}%', { n: S.tests[s.test] }) : t('up to +{n}', { n: C.pay.test.max })) : d ? t('Done ✓') : l ? t('{n} words', { n: lessons[l[1] - 1].items.length }) : t('{a} of {b}', { a: set.filter(k => S.marks['tl' + k] >= 85).length, b: set.length });
       return `<a href="#${s.hash}" class="${s === nx ? 'now' : ''}"><span class="n ${l && l[1] > 99 ? 'sm' : ''}" aria-hidden="true">${d ? '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' : s.test ? '★' : l ? num(l[1]) : set ? `<span class="tl keep">${T.cp(T.V[set[0]] ? T.V[set[0]][2] : T.C[set[0]][1])}</span>` : ''}</span><div><h4>${s.label()}</h4><div class="dim">${sub}</div></div><span class="s ${d ? 'done' : ''}">${side}</span></a>`; };
     $('lessons').innerHTML = C.units.map(u => { const k = C.steps(S, u), isOn = nx && nx.u === u;
-      return `${u.stage ? `<h3 class="stg">${t(u.stage)}</h3>` : ''}<details class="unit" data-u="${u.id}" ${isOn || openUnits.has(u.id) ? 'open' : ''}><summary><span class="dim">${t('Unit {n}', { n: C.place(u.id) })}</span><h3>${t(u.name)}</h3><span class="s ${k.done === k.of ? 'done' : ''}">${k.done === k.of ? t('Done ✓') : t('{a} of {b}', { a: k.done, b: k.of })}</span></summary><div class="rows">${steps.filter(s => s.u === u).map(row).join('')}</div></details>`; }).join('');
+      return `${u.stage ? `<h3 class="stg">${t(u.stage)}</h3>` : ''}<details class="unit" data-u="${u.id}" ${isOn || openUnits.has(u.id) ? 'open' : ''}><summary>${plus.pic('u' + u.id, 64)}<span class="dim">${t('Unit {n}', { n: C.place(u.id) })}</span><h3>${t(u.name)}</h3><i class="meter" aria-hidden="true"><i style="width:${k.done / k.of * 100}%"></i></i><span class="s ${k.done === k.of ? 'done' : ''}">${k.done === k.of ? t('Done ✓') : t('{a} of {b}', { a: k.done, b: k.of })}</span></summary><div class="rows">${steps.filter(s => s.u === u).map(row).join('')}</div></details>`; }).join('');
     const ready = C.finalOpen(S), passed = C.passed(S, 'f');
     $('finalBox').innerHTML = `<div><h3>${t('Final test')}</h3><p class="dim">${t(passed ? 'You passed. Your certificate is ready.' : ready ? 'Thirty questions from the whole course. Get 24 right to earn your certificate.' : 'Finish every lesson and pass every unit test to open it. It leads to your certificate.')}</p></div>${passed ? `<a class="btn go" href="#certificate">${t('See your certificate')}</a>` : ready ? `<a class="btn go" href="#final">${t('Start the test')}</a>` : `<span class="btn off">${t('Not open yet')}</span>`}`;
     $('courseTxt').textContent = t('{a} lessons in {b} units, with a test at the end of each unit. Finish them all, pass the final test and earn your certificate.', { a: C.names.length + C.abc.sets.length, b: C.units.length });
-    const day = C.played(S), game = (hash, icon, h, p, tag) => `<a href="#${hash}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><span><b>${t(h)}</b><span>${p}</span></span>${tag ? `<em>${tag}</em>` : ''}</a>`;
-    $('play').innerHTML = game('daily', 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5M9 15l2 2 4-4', 'Daily challenge', t(day === undefined ? 'Ten questions, one scored try a day.' : 'Done for today. A new one comes tomorrow.'), day === undefined ? t('up to +{n}', { n: C.pay.daily.max }) : t('{a} of {b}', { a: day, b: C.pay.daily.max }))
-      + game('race', 'M12 8v5l3 2M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 1h6', 'One-minute race', t('As many right answers as you can.'), S.top.race ? t('Best: {n}', { n: S.top.race }) : '') + game('pairs', 'M3 5h8v6H3zM13 13h8v6h-8zM13 5h8v6h-8zM3 13h8v6H3z', 'Match the pairs', t('Three boards of Tulu words and meanings.'), '')
-      + game('practice', 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5', 'Mixed practice', t(weak ? 'Ten questions, starting with words you got wrong.' : 'Ten questions from what you’ve learnt.'), weak ? t('{n} to fix', { n: weak }) : '');
-    S.lessons.length ? $('prog').before($('playBox')) : $('finalBox').after($('playBox')); // games first once there is something to practise
-    drawStrip(); drawMe();
+    const day = C.played(S), game = (hash, icon, h, p, tag) => `<a href="#${hash}">${plus.pic(icon, 84)}<span><b>${t(h)}</b><span>${p}</span>${tag ? `<em>${tag}</em>` : ''}</span></a>`, talked = plus.talks.filter((_, i) => S.top['talk' + (i + 1)]).length;
+    $('play').innerHTML = game('talk', 'talk', 'Conversations', t('Answer a shopkeeper, a friend or a guest in Tulu.'), talked ? t('{a} of {b} done', { a: talked, b: plus.talks.length }) : '') + game('cards', 'cards', 'Flashcards', t('Turn the card, and keep the words you save.'), '') + game('daily', 'daily', 'Daily challenge', t(day === undefined ? 'Ten questions, one scored try a day.' : 'Done for today. A new one comes tomorrow.'), day === undefined ? t('up to +{n}', { n: C.pay.daily.max }) : t('{a} of {b}', { a: day, b: C.pay.daily.max }))
+      + game('race', 'race', 'One-minute race', t('As many right answers as you can.'), S.top.race ? t('Best: {n}', { n: S.top.race }) : '') + game('pairs', 'pairs', 'Match the pairs', t('Three boards of Tulu words and meanings.'), '')
+      + game('practice', 'practice', 'Mixed practice', t(weak ? 'Ten questions, starting with words you got wrong.' : 'Ten questions from what you’ve learnt.'), weak ? t('{n} to fix', { n: weak }) : '');
+    drawMe(); plus.drawLearn();
   };
   $('lessons').addEventListener('toggle', e => { const d = e.target; if (d.dataset.u) d.open ? openUnits.add(+d.dataset.u) : openUnits.delete(+d.dataset.u); }, true);
   $('start').addEventListener('click', () => location.hash = nextStep()?.hash || 'certificate');
   // Slideshow: photo and palm-leaf word change together. A new one every five seconds, unless paused, out of sight or motion is reduced.
-  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   // Photographs: description, credit, how to show it (zoom: slow zoom, tall: shown whole), and a name for the caption. Pictures of worship stay still.
   const photos = {
     kambala: ['Two buffaloes and a runner throwing up water in a kambala race at sunset', 'Ganesh Adyapady, Pexels', 'zoom'],
@@ -101,11 +97,11 @@
     ['boats', 'ODa', 'Boat'], ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
   ];
   $('stage').insertAdjacentHTML('afterbegin', slides.map(([p]) => `<figure class="${photos[p][2]}"><img alt="${label(p)}" decoding="async"></figure>`).join('')); $('placeArt').innerHTML = Art('house');
-  const figs = $('stage').querySelectorAll('figure'); let slide = 0, playing = !calm.matches, timer;
+  const figs = $('stage').querySelectorAll('figure'); let slide = 0, playing = !isCalm(), timer;
   const ink = el => { el.classList.remove('inked'); void el.offsetWidth; el.classList.add('inked'); };
   const showSlide = n => {
     slide = (n + slides.length) % slides.length; const [, r, en] = slides[slide];
-    for (const i of [slide, (slide + 1) % slides.length]) { const img = figs[i].firstChild; if (!img.getAttribute('src')) img.src = `img/${slides[i][0]}.jpg?v=05d3c817`; } // this photo and the next, not all at once
+    for (const i of [slide, (slide + 1) % slides.length]) { const img = figs[i].firstChild; if (!img.getAttribute('src')) img.src = `img/${slides[i][0]}.jpg?v=9f03dd3d`; } // this photo and the next, not all at once
     figs.forEach((f, i) => { f.classList.toggle('on', i === slide); f.setAttribute('aria-hidden', i !== slide); });
     $('cap').innerHTML = `${tlS(r, 'keep inked')}<span><b>${T.nice(r)} &nbsp;<span lang="tcy-Knda">${T.kn(r)}</span></b><small>${M(r, en)}</small></span>`; $('cap').dataset.r = r;
   };
@@ -151,16 +147,12 @@
       art: 'gatti', words: ['gaTTi', 'pelakaayi', 'taaraayi'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' }
   ];
   const meaning = r => T.phrases.find(p => p[1] === r)[2];
-  const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=05d3c817" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
+  const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=9f03dd3d" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
     <div>${tlS(s.r, 't')}<h2>${t(s.h)}</h2>${knS(s.r)}<p>${num(inKn() ? KN.stories[s.h] : s.text[0])}</p><div class="vocab">${s.words.map(r => `<button data-r="${esc(r)}"><b>${T.nice(r)}</b><span>${M(r, meaning(r))}</span></button>`).join('')}</div><p style="font-size:14px"><a href="${s.src}">${s.by ? t('Read more: {x}', { x: s.by }) : t('Read more on Wikipedia')}</a></p></div></article>`).join('');
   $('stories').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPad(b.dataset.r); });
 
-  // Marigold and jasmine petals when a lesson is finished
-  const petals = () => {
-    if (calm.matches) return; const c = ['#f08a1d', '#f6b52c', '#fff3dc', '#d9541e'];
-    $('petals').innerHTML = Array.from({ length: 42 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${c[i % 4]};--x:${Math.random() * 160 - 80}px;--r:${Math.random() * 900 - 450}deg;animation-duration:${2.4 + Math.random() * 2.2}s;animation-delay:${Math.random() * .9}s"></i>`).join('');
-    setTimeout(() => $('petals').innerHTML = '', 6000);
-  };
+  // Marigold petals and paper when something is finished
+  const petals = () => { if (!isCalm()) Scene.burst($('petals'), { n: 110, y: .35 }); };
 
   // Lesson player. A lesson is cards with short warm-ups, then a scored check. Tests, the daily challenge and the games use the same questions.
   let run = null, ticker = 0;
@@ -187,6 +179,7 @@
   const openTest = id => { const u = C.units.find(u => u.id === id); if (!u) return go('learn'); begin({ title: () => t('Unit {n} test', { n: C.place(id) }), quiz: u.sets ? letterQuiz(10) : makeQuiz(u.groups.flatMap(g => T.groups[g]), 10, { boards: 1 }), test: id, pay: 'test', again: () => openTest(id) }); };
   const openFinal = () => { if (!C.finalOpen(S) && !C.passed(S, 'f')) return go('learn'); begin({ title: () => t('Final test'), quiz: [...makeQuiz(flat, 24, { boards: 2 }), ...letterQuiz(6)], test: 'f', pay: 'final', again: openFinal }); };
   const openDaily = () => { rnd = C.dice(C.dayNo()); let quiz; try { quiz = makeQuiz(learnt(), 10, { boards: 1 }); } finally { rnd = Math.random; } begin({ title: () => t('Daily challenge'), quiz, daily: true, pay: 'daily', again: openDaily }); };
+  const openReview = () => { const due = C.due(S, flat.map(p => p[0])).slice(0, 12).map(r => flat.find(p => p[0] === r)); if (!due.length) return go('learn'); begin({ title: () => t('Review'), quiz: shuffle(due).map((it, i) => ({ it, kind: C.stepOf(S, it[0]) < 2 ? ['mean', 'pick', 'tf'][i % 3] : kindOf(it[0], i) })), review: true, again: openReview }); };
   const openPairs = () => begin({ title: () => t('Match the pairs'), quiz: [0, 1, 2].map(() => matchOf(learnt(), 6)), pairs: true, again: openPairs });
   const openRace = () => begin({ title: () => t('One-minute race'), race: true, again: openRace });
   const startRace = () => {
@@ -216,7 +209,7 @@
       $('lPos').textContent = t('{a} of {b}', { a: at + 1, b: walk.length });
       if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div><div id="msg" aria-live="polite"></div>${foot}`; return; }
       const [r, en, src] = s.it;
-      $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="ro">${T.nice(r, true)}</div><div class="en">${esc(M(r, en))}</div>
+      $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="withacts"><div class="ro">${T.nice(r, true)}</div>${plus.acts(r)}</div><div class="en">${esc(M(r, en))}</div>
         ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
       return;
     }
@@ -253,13 +246,14 @@
   const mark = (got, text) => {
     got = +got; const q = run.quiz[run.at], secs = (performance.now() - q.t0) / 1000, r = q.it?.[0], slips = q.slips || 0, ok = got === 1;
     if (r) { if (!got) S.miss[r] = 2; else if (!ok) S.miss[r] ||= 1; else if (S.miss[r] && !--S.miss[r]) delete S.miss[r]; } // a missed word comes back until it has been right twice
-    run.answered = true; run.log.push(got); run.secs += Math.min(secs, 90); run.wrong += slips + !got; run.speed += C.quick(q.kind, secs) * got; if (ok) run.right++; else if (got) { run.part++; if (!slips) run.half += .5; }
+    if (q.kind === 'match') q.set.forEach((p, i) => C.stepOf(S, p[0]) >= 0 && C.answer(S, p[0], !q.off?.includes(i))); else if (r && (got || C.stepOf(S, r) >= 0) && (got === 1 || !got)) { if (run.l || run.review || C.stepOf(S, r) >= 0) C.answer(S, r, !!got); }
+    plus.sound(ok ? 'ok' : got ? 'part' : 'no'); run.answered = true; run.log.push(got); run.secs += Math.min(secs, 90); run.wrong += slips + !got; run.speed += C.quick(q.kind, secs) * got; if (ok) run.right++; else if (got) { run.part++; if (!slips) run.half += .5; }
     S.row = ok ? (S.row || 0) + 1 : got && !slips ? S.row : 0; C.record(S, 'row', S.row || 0); save();
-    $('card').classList.add('told'); $('msg').className = kindOfMark(got); $('msg').innerHTML = `<span>${text}</span>`; drawSegs(); if (ok && S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
+    $('card').classList.add('told'); $('msg').className = kindOfMark(got); $('msg').innerHTML = `<span>${text}${r && !run.race ? ` ${plus.sayBtn(r)}` : ''}</span>`; drawSegs(); if (ok && S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
     if (run.race) { const mine = run, at = run.at; setTimeout(() => { if (run === mine && run.at === at && performance.now() < run.until) { run.at++; drawRun(); } }, ok ? 420 : 1500); return; }
-    $('qnext').hidden = false; $('qnext').focus({ preventScroll: true }); $('qnext').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    $('qnext').hidden = false; $('qnext').focus({ preventScroll: true }); $('qnext').scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' });
   };
-  const earn = f => { const was = C.badges(S).filter(b => b[1]).map(b => b[0]), n = f() || 0; save(); acct.saved(); return { n, badges: C.badges(S).filter(b => b[1] && !was.includes(b[0])).map(b => b[0]) }; };
+  const earn = f => { const was = C.badges(S).filter(b => b[1]).map(b => b[0]), n = f() || 0; save(); acct.saved(); const badges = C.badges(S).filter(b => b[1] && !was.includes(b[0])).map(b => b[0]); plus.markWon(badges); save(); return { n, badges }; };
   const clock = s => s < 90 ? t('{n} s', { n: Math.round(s) }) : t('{a} min {b} s', { a: Math.floor(s / 60), b: Math.round(s % 60) });
   const drawEnd = again => {
     const { quiz, right, wrong, part, l, test, daily } = run, all = run.race ? right + wrong : quiz.length, pct = Math.round((right + part / 2) / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = ''; drawSegs();
@@ -267,9 +261,10 @@
       const sc = scored ? C.score(run.pay, { wrong: wrong + run.half, speed: run.speed / all }) : null; if (sc && !pass) { sc.sum -= sc.done; sc.done = 0; }
       const before = l ? C.bestOf(S, 'lesson', l.name) : test ? C.bestOf(S, run.pay, 't' + test) : 0, first = daily && C.played(S) === undefined, bestRace = S.top.race || 0;
       const e = earn(() => {
-        if (l) { if (!pass) return 0; const won = C.settle(S, 'lesson', l.name, sc.sum); if (!S.lessons.includes(l.name)) S.lessons.push(l.name); if (!wrong && !part && !S.clean.includes(l.name)) S.clean.push(l.name); C.record(S, 'speed', sc.fast); return won; } // paid before it is marked as done
+        if (l) { if (!pass) return 0; const won = C.settle(S, 'lesson', l.name, sc.sum); if (!S.lessons.includes(l.name)) S.lessons.push(l.name); for (const p of l.items) if (C.stepOf(S, p[0]) < 0) C.answer(S, p[0], true); plus.did('lesson'); if (!wrong && !part && !S.clean.includes(l.name)) S.clean.push(l.name); C.record(S, 'speed', sc.fast); return won; } // paid before it is marked as done
         if (daily) { if (!first) return C.practise(S, right); S.daily[C.key(C.dayNo())] = sc.sum; return C.award(S, sc.sum); }
         if (run.race) { C.record(S, 'race', right); return C.practise(S, right); }
+        if (run.review) plus.did('review');
         if (run.pairs) return C.practise(S, Math.max(2, 12 - wrong));
         if (!test) return C.practise(S, right + (wrong || part ? 0 : 5));
         const won = pass ? C.settle(S, run.pay, 't' + test, sc.sum) : C.practise(S, right); S.tests[test] = Math.max(S.tests[test] || 0, pct);
@@ -282,7 +277,7 @@
     const title = run.race ? t('{n} right in one minute', { n: right }) : run.pairs ? t('All matched in {x}', { x: clock(run.secs) }) : t('{a} of {b} right', { a: right, b: all });
     const say = run.race ? (right > bestRace && bestRace ? 'That’s your best so far.' : right ? 'Play again and try to beat it.' : 'Finish a few lessons first, then try again.') : run.pairs ? (wrong ? 'Play again and try for no mistakes.' : 'Not one mistake.')
       : test === 'f' ? (pass ? 'You finished the course. Your certificate is ready.' : 'You need 24 out of 30 to pass. Practise the words you missed and try again.') : test ? (pass ? 'You passed.' : 'You need eight out of ten to pass. Practise the words you missed and try again.')
-      : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get five right to finish the lesson. Go through the cards once more, at your own pace.' : wrong || part ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
+      : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get five right to finish the lesson. Go through the cards once more, at your own pace.' : run.review ? (wrong || part ? 'The ones you missed will come back sooner.' : 'You know these well. They’ll come back later.') : wrong || part ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
     const table = sc && (pass || first) ? `<table class="sums"><tbody>${line(t(daily ? 'Finished the challenge' : test ? 'Passed the test' : 'Finished the lesson'), pass ? '' : t('needs 6 right'), sc.done)}${line(t('Care'), [wrong ? t(wrong === 1 ? '1 wrong answer' : '{n} wrong answers', { n: wrong }) : part ? '' : t('no wrong answers'), run.half ? t('partly right: {n}', { n: run.half * 2 }) : ''].filter(Boolean).join(', '), sc.care)}${line(t('Speed'), t('{x} in all', { x: clock(run.secs) }), sc.fast)}</tbody><tfoot><tr><th scope="row">${t('Score')}</th><td>${starRow(C.stars(sc.sum, sc.max))}</td><td>${t('{a} of {b}', { a: sc.sum, b: sc.max })}</td></tr></tfoot></table>` : '';
     const note = !sc || daily || !pass || !before ? '' : sc.sum > before ? t('Better than your last score of {n}. You get the difference.', { n: before }) : t('Your best score is still {n}. Repeats give a few practice points.', { n: before });
     const miss = all - right - part, tally = run.pairs || run.race ? '' : `<ul class="tally">${right ? `<li class="ok">✓ ${t('Right: {n}', { n: right })}</li>` : ''}${part ? `<li class="part">≈ ${t('Partly right: {n}', { n: part })}</li>` : ''}${miss ? `<li class="no">✕ ${t('Wrong: {n}', { n: miss })}</li>` : ''}</ul>`;
@@ -290,7 +285,7 @@
       <div class="won">${n ? `<b>${t('+{n} points', { n })}</b>` : (l && !pass) ? '' : S.prac?.n >= C.P.practice ? `<span class="dim">${t('You’ve reached today’s limit for practice points.')}</span>` : ''}<span>${t('{n} points this week', { n: C.thisWeek(S) })}</span></div>${note ? `<p class="dim">${note}</p>` : ''}${badges.length ? `<h3 style="margin-top:22px">${t(badges.length > 1 ? 'New badges' : 'New badge')}</h3><div class="badges">${badges.map(b => acct.badge(b)).join('')}</div>` : ''}
       <div class="row" style="margin-top:26px">${test === 'f' && pass ? `<a class="btn go" href="#certificate">${t('See your certificate')}</a>` : run.race || run.pairs ? '' : nx && (pass || !(l || test)) ? `<a class="btn go" href="#${nx.hash}">${t('Next: {x}', { x: nx.label() })}</a>` : ''}<button class="btn ${(l || test) && !pass || run.race || run.pairs ? 'go' : ''}" id="again">${t(run.race || run.pairs ? 'Play again' : (l || test) && !pass ? 'Try again' : 'Do it again')}</button>${test && !pass ? `<a class="btn" href="#practice">${t('Start practice')}</a>` : ''}<a class="btn" href="#learn">${t('All lessons')}</a></div>
       ${acct.on && !acct.isIn() && C.total(S) ? `<p class="dim" style="margin-top:22px">${t('These points are only on this device.')} <a href="#signin">${t('Sign in to keep them')}</a></p>` : ''}`;
-    if (again === true) return; $('card').querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); if (pass && (l || test || daily) || badges.length) petals();
+    if (again === true) return; $('card').querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); plus.medals($('card')); if (badges.length) setTimeout(() => !$('v-lesson').hidden && $('card').querySelector('h1') ? plus.unlock(badges) : plus.toast(t('New badge: {x}', { x: acct.badgeName(badges[0]) })), 500); if (pass && (l || test || daily || run.review)) { petals(); if (!badges.length) plus.sound('done'); }
   };
   // How many letters apart two spellings are
   const apart = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let was = row[0]; row[0] = i; for (let j = 1; j <= b.length; j++) { const up = row[j]; row[j] = Math.min(up + 1, row[j - 1] + 1, was + (a[i - 1] !== b[j - 1])); was = up; } } return row[b.length]; };
@@ -429,17 +424,19 @@
   $('ends').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.who = +b.dataset.i; drawSent(); } });
 
   // Phrasebook
-  const unitOf = Object.fromEntries(C.units.flatMap(u => (u.groups || []).map(g => [g, u.name]))), cats = ['All', ...C.units.filter(u => u.groups).map(u => u.name)]; if (!cats.includes(S.cat)) S.cat = 'First words';
+  const unitOf = Object.fromEntries(C.units.flatMap(u => (u.groups || []).map(g => [g, u.name]))), cats = ['All', 'Saved words', ...C.units.filter(u => u.groups).map(u => u.name)]; if (!cats.includes(S.cat)) S.cat = 'First words';
   const drawList = () => {
     const q = $('q').value.trim().toLowerCase().replace(/[೦-೯]/g, d => d.charCodeAt(0) - 0xCE6), lq = q && T.loose(q);
     $('cats').innerHTML = cats.map(c => `<button class="chip" data-c="${c}" aria-pressed="${!q && c === S.cat}">${t(c)}</button>`).join('');
-    const hit = T.phrases.filter(([g, r, en]) => (q || S.cat === 'All' || unitOf[g] === S.cat) && (!q || en.toLowerCase().includes(q) || KN.phrases[r]?.includes(q) || (KN.ui[g] || '').includes(q) || g.toLowerCase().includes(q) || T.kn(r).includes(q) || (lq && T.loose(r).includes(lq)))); let was = '';
-    $('list').innerHTML = hit.map(([g, r, en, src]) => `${g !== was && (was = g) ? `<h3>${t(g)}</h3>` : ''}<button data-r="${esc(r)}"><span class="ro">${T.nice(r, true)}</span><span class="en">${esc(M(r, en))}</span>${knS(r)}${tlS(r)}<span class="src ${src === 'built' ? 'b' : ''}">${t(T.sources[src][0])}</span></button>`).join('') || `<p>${t('No phrase matches. Try a word such as “name” or “bus”.')}</p>`;
+    const hit = T.phrases.filter(([g, r, en]) => (q || S.cat === 'All' || (S.cat === 'Saved words' ? C.isFav(S, r) : unitOf[g] === S.cat)) && (!q || en.toLowerCase().includes(q) || KN.phrases[r]?.includes(q) || (KN.ui[g] || '').includes(q) || g.toLowerCase().includes(q) || T.kn(r).includes(q) || (lq && T.loose(r).includes(lq)))); let was = '';
+    $('list').innerHTML = hit.map(([g, r, en, src]) => `${g !== was && (was = g) ? `<h3>${t(g)}</h3>` : ''}<div class="pr"><button data-r="${esc(r)}"><span class="ro">${T.nice(r, true)}</span><span class="en">${esc(M(r, en))}</span>${knS(r)}${tlS(r)}<span class="src ${src === 'built' ? 'b' : ''}">${t(T.sources[src][0])}</span></button>${plus.acts(r)}</div>`).join('') || `<p>${t(!q && S.cat === 'Saved words' ? 'Nothing saved yet. Tap the bookmark next to a word to keep it here.' : 'No phrase matches. Try a word such as “name” or “bus”.')}</p>`;
+    $('deckGo').hidden = hit.length < 4;
     $('num').hidden = !!q || S.cat !== unitOf.Numbers; save();
   };
   $('q').addEventListener('input', drawList);
   $('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const x = $('cats').scrollLeft; S.cat = b.dataset.c; $('q').value = ''; drawList(); $('cats').scrollLeft = x; } });
-  $('list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPad(b.dataset.r); });
+  $('list').addEventListener('click', e => { const b = e.target.closest('button[data-r]'); if (b) openPad(b.dataset.r); });
+  $('deckGo').addEventListener('click', () => { const l = [...$('list').querySelectorAll('button[data-r]')].map(b => b.dataset.r); plus.setDeck(C.units.find(u => u.name === S.cat && u.groups)?.id + '', l); go('cards'); });
   const drawNum = () => { const r = T.number(S.n); $('n').value = S.n; $('nBig').textContent = num(S.n); $('nRo').innerHTML = T.nice(r, true); $('nTl').innerHTML = tlW(r); $('nKn').textContent = T.kn(r); $('nLab').textContent = t('{n}. Slide to any number up to 100.', { n: S.n }); save(); };
   $('n').addEventListener('input', e => { S.n = +e.target.value; drawNum(); });
 
@@ -526,7 +523,8 @@
     const ai = knows ? t('The AI reads it as {x} and is {p}% sure.', { x: `<b>${name(k)}</b>`, p: sure }) : top.k === null ? t('The AI can’t read it as a letter yet.') : t('The AI reads it as {a}, not {b}.', { a: `<b>${name(top.k)}</b>`, b: `<b>${name(k)}</b>` });
     $('tNum').textContent = num(value); $('tNum').hidden = false; $('tNum').className = good ? 'good' : value >= 60 ? 'near' : 'low';
     $('tMsg').innerHTML = [t(reads ? word : S.free ? 'Look at the letter in the list and try again.' : 'Part of the letter is missing or wrong.'), ai, gap && shown ? t('White dots show what you missed.') : '', won?.n ? `<b>${t('+{n} points', { n: won.n })}</b>` : '', won?.badges.length ? t('New badge: {x}', { x: won.badges.map(b => acct.badgeName(b)).join(', ') }) : ''].filter(Boolean).join(' ');
-    $('tOut').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    plus.sound(good ? 'ok' : value >= 60 ? 'part' : 'no'); if (won?.badges.length) plus.unlock(won.badges);
+    $('tOut').scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' });
   });
 
   const drawSrcs = () => $('srcs').innerHTML = Object.entries(T.sources).filter(([, s]) => s[1]).map(([k, [n, u]]) => `<li><a href="${u}">${t(n)}</a>: ${t('{n} entries', { n: T.phrases.filter(p => p[3] === k).length })}</li>`).join('') + `<li><a href="https://www.omniglot.com/language/numbers/tulu.htm">Omniglot</a>: ${t('number spellings, cross-checked')}</li>`;
@@ -534,7 +532,7 @@
   // Fixed text in the page: remember the English once, then swap in either language
   const fixed = [];
   for (const el of document.querySelectorAll('body *')) {
-    if (el.closest('script,style,#lang,#aboutBody,#aboutTitle,footer,#theme,#lSeg,#stage figure,#page,#lessons,#strip,#finalBox,#play,#courseTxt,#meBtn')) continue;
+    if (el.closest('script,style,#lang,#aboutBody,#aboutTitle,footer,#theme,#lSeg,#stage figure,#page,#lessons,#planBox,#newBox,#badgeRow,#faqBox,#finalBox,#play,#courseTxt,#meBtn,dialog')) continue;
     for (const a of ['aria-label', 'placeholder']) if (KN.ui[el.getAttribute(a)]) { const en = el.getAttribute(a); fixed.push(() => el.setAttribute(a, t(en))); }
     for (const n of el.childNodes) if (n.nodeType === 3 && KN.ui[n.data.trim()]) { const en = n.data.trim(); fixed.push(() => n.data = t(en)); }
   }
@@ -543,31 +541,39 @@
     S.lang = g; save(); document.documentElement.lang = g;
     for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.g === g);
     fixed.forEach(f => f()); for (const [id, en] of blocks) $(id).innerHTML = num(inKn() ? KN.html[id] : en);
-    figs.forEach((f, i) => f.firstChild.alt = label(slides[i][0])); document.title = t('Tulu Kalpuga');
+    figs.forEach((f, i) => f.firstChild.alt = label(slides[i][0])); titled();
     drawSrcs(); drawLearn(); drawDay(); drawStories(); showSlide(slide); drawPlay(); drawKb(); drawPad(); drawSent(); drawList(); drawNum(); pickLetter(S.letter);
     if (run) { if (run.quiz && run.answered && run.at < run.quiz.length) run.at++; if (run.quiz && run.at >= run.quiz.length) drawEnd(true); else drawRun(); $('lTitle').textContent = run.title(); }
-    acct.draw(); info.draw(); drawTheme();
+    acct.draw(); info.draw(); drawTheme(); $('q').placeholder = t('Search in English or Tulu');
   };
   $('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.picked = true; setLang(b.dataset.g); ($('lang').querySelector('[aria-pressed=false]')).focus(); } });
 
-  const info = Info({ S, $, t, num, esc, save, inKn, T, setTheme });
-  const acct = Account({ info, S, $, esc, t, num, T, save, go: h => location.hash = h, inKn, tlW, petals, savePicture, redraw: () => { drawLearn(); drawGrid(); } });
+  const plus = Plus({ S, $, esc, t, num, T, M, flat, lessons, tlS, knS, both, glossOf, save, inKn, isCalm, go: h => location.hash = h, nextStep: () => nextStep(), next: () => nextStep()?.hash || 'certificate', acct: () => acct, redraw: () => drawLearn(), drawPage: () => acct.draw(), setLang: (g, pick) => { if (pick) S.picked = true; setLang(g); }, setShow: chooseShow, setTheme, setMotion, favChanged: () => { if (S.cat === 'Saved words' && !$('q').value) drawList(); }, openWord: r => { location.hash = 'phrases'; $('q').value = T.typed(r); drawList(); setTimeout(() => $('list').querySelector('button')?.focus({ preventScroll: true }), 60); } });
+  const info = Info({ S, $, t, num, esc, save, inKn, T, setTheme, canInstall: plus.canInstall });
+  const acct = Account({ info, plus, S, $, esc, t, num, T, save, go: h => location.hash = h, inKn, tlW, petals, savePicture, redraw: () => { drawLearn(); drawGrid(); } });
 
   // Views follow the address: #write, #lesson-3 and so on
-  const views = ['learn', 'write', 'sentences', 'phrases', 'letters', 'tulunadu', 'about'], own = ['signin', 'me', 'top', 'certificate', 'privacy', 'terms', 'copyright'], moved = { numbers: 'phrases', practise: 'practice' };
-  const go = h => location.hash = h, games = { practice: openPractice, final: openFinal, daily: openDaily, race: openRace, pairs: openPairs };
+  const views = ['learn', 'write', 'sentences', 'phrases', 'letters', 'tulunadu', 'about'], own = ['signin', 'me', 'top', 'certificate', 'privacy', 'terms', 'copyright', 'help', 'cards', 'talk'], moved = { numbers: 'phrases', practise: 'practice' };
+  const go = h => location.hash = h, games = { review: openReview, practice: openPractice, final: openFinal, daily: openDaily, race: openRace, pairs: openPairs };
+  const titled = () => { const v = [...document.querySelectorAll('main > section')].find(s => !s.hidden), h = v?.id !== 'v-learn' && v?.querySelector('[tabindex="-1"]')?.textContent.trim(); document.title = h ? `${h} | ${t('Tulu Kalpuga')}` : t('Tulu Kalpuga'); };
   const route = first => {
     let h = location.hash.slice(1) || 'learn'; h = moved[h] || h;
-    const m = /^(lesson|test|letters)-(\d+)$/.exec(h), view = m ? (m[1] === 'letters' ? 'letters' : 'lesson') : games[h] ? 'lesson' : own.includes(h) ? 'page' : views.includes(h) ? h : 'learn';
+    const m = /^(lesson|test|letters|talk)-(\d+)$/.exec(h), view = m ? (m[1] === 'letters' ? 'letters' : m[1] === 'talk' ? 'page' : 'lesson') : games[h] ? 'lesson' : own.includes(h) ? 'page' : views.includes(h) ? h : 'learn';
     for (const v of [...views, 'lesson', 'page']) $('v-' + v).hidden = v !== view;
     document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (view === 'lesson' || view === 'page' ? 'learn' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    acct.hide(); if (view === 'page') acct.show(h);
+    acct.hide(); if (view === 'page') { plus.leaveTalk(); acct.show(m ? 'talk' : h); }
     if (m && m[1] === 'letters') { const set = C.abc.sets[m[2] - 1]; if (set) { S.script = 'tl'; pickLetter(set.find(k => !(S.marks['tl' + k] >= 85)) || set[0]); } }
     if (m && m[1] === 'lesson') openLesson(+m[2]); else if (m && m[1] === 'test') openTest(+m[2]); else if (games[h]) games[h](); else if (view === 'learn') { drawLearn(); wind(); } else if (view === 'letters') { drawCv(); wake().catch(() => {}); }
+    titled();
     if (first !== true) { window.scrollTo(0, 0); $('v-' + view).querySelector('[tabindex="-1"]')?.focus({ preventScroll: true }); }
   };
   addEventListener('hashchange', route);
 
+  // Lessons finished before words came back for review: bring theirs in over the next few days
+  if (S.lessons.length && !Object.keys(S.srs).length) { let i = 0; for (const l of lessons) if (S.lessons.includes(l.name)) for (const p of l.items) C.answer(S, p[0], true, Date.now() + 864e5 * (Math.floor(i++ / 12) - 1)); }
+  for (const b of C.badges(S)) if (b[1]) S.won[b[0]] ??= 0;
+  Scene.still(isCalm); document.documentElement.classList.toggle('calm', isCalm()); $('drift').hidden = isCalm(); Scene.coast($('coast'));
+  document.fonts?.load?.('40px Mallige', T.tl('ka')).then(() => ambient = Scene.drift($('drift'), ['a', 'aa', 'i', 'u', 'k', 'g', 't', 'L', 'm', 'p', 'j', 'D', 'n', 'b', 'sh', 'h'].map(k => T.cp(T.V[k] ? T.V[k][2] : T.C[k][1])), () => isDark() ? '#f29a83' : '#8c2315'), () => {});
   if (innerWidth <= 860) $('kb').open = false;
   setShow(S.show); pad.value = S.pad; setLang(S.lang); route(true); acct.start(); document.documentElement.classList.remove('wait');
   const redo = () => { boxes = {}; drawCv(); };

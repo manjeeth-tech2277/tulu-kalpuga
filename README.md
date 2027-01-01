@@ -7,7 +7,15 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 - **Learn:** a course of 114 lessons in 18 units: 105 word and sentence lessons and nine sets of Tulu letters. They cover greetings, family, numbers and time, the house, fruits, vegetables, food, animals, birds, fish, nature, festivals, and making sentences. A lesson is cards with short warm-ups and then eight questions: match the pairs, true or not, fill the gap, build the sentence, read Tulu lipi, type it. Each unit ends with a test. Finishing every lesson and test opens the final test, which leads to the certificate.
 - **Points:** every lesson and test pays for finishing, for care (less for each wrong answer) and for speed. Answers are marked green (right), orange (partly right: a near spelling, a board matched with slips, or a sentence with some words in place) or red (wrong), and partly right counts as half. The best score counts, and doing one again pays the difference. The numbers are in `pay` in `course.js`.
 - **Games:** a daily challenge with one scored try, a one-minute race, match the pairs, and mixed practice that starts with the words a learner got wrong.
-- **Levels, streaks and 30 badges**, each with its progress shown.
+- **Levels, streaks and 30 badges.** The badges are real 3D models that turn, and can be turned by hand. Where a device can't draw them, pictures of them show instead.
+- **Today:** a returning learner sees one plan: the next lesson, words to review, and the daily challenge, with a ring for the day's goal.
+- **Review:** words from finished lessons come back after 1, 3, 7, 16, 35 and 90 days. A wrong answer starts the word again. The schedule is `GAP` in `course.js`.
+- **Flashcards:** saved words, words due for review, or any unit. Turn a card with a tap or the space bar, and swipe or use the arrow keys to answer.
+- **Conversations:** seven short ones, such as a shop, a hotel and asking the way. Every line is an entry of the phrasebook.
+- **Listen:** a speaker button reads a word with the device's own Kannada voice, where there is one. It isn't a Tulu recording, and some sounds differ.
+- **Search** (`/` or Ctrl+K), **Settings** (script, daily goal, light or dark, moving pictures, sounds) and a **Help** page.
+- **Moving backgrounds:** the coast at the top changes with the visitor's time of day. They stop when the device asks for less motion, or from Settings.
+- **Install and offline:** the site can be added to a home screen, and lessons open without internet after the first visit.
 - **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
 - **Write:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
 - **Sentences:** pick who, what and when, and see how the verb ending changes.
@@ -15,7 +23,7 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 - **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing green on the line, orange just off it and red away from it.
 - **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
 
-- **Light and dark:** the page follows the device, and the button in the header or the footer changes it.
+- **Light and dark:** the page follows the device. Settings and the footer can change it.
 - **Footer:** contact address, a suggestion box, and the privacy policy, terms of use and copyright pages.
 
 ## Run it
@@ -41,9 +49,16 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `info.js` | Footer, suggestion box, privacy policy, terms of use and copyright page, in both languages |
 | `firebase-config.js` | Settings of the Firebase project that holds the accounts |
 | `database.rules.json` | Security rules for that project's database |
+| `plus.js` | Today's plan, search, settings, sounds, flashcards, conversations, badge windows and help |
+| `scene.js` | Moving backgrounds and confetti |
+| `medals.js` | The 3D badges, packed with [three.js](https://threejs.org) (MIT licence, `THREE-LICENSE.txt`). It loads only when badges come into view |
+| `badges/` | The badge models before packing. To pack them: `npm i`, then `npx esbuild medals.js --bundle --minify --outfile=../medals.js` |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline copy and home-screen app. `sw.js` lists the files with a version tag, so build a new one after changing a script |
+| `share.jpg` | The picture that chat apps show with the link |
+| `404.html`, `sitemap.xml`, `robots.txt` | Error page, and files for search engines |
 | `hand.js` | The letter checker: trained network, letter centre lines and scoring |
 | `train/` | How the checker was trained and tested (the website doesn't need this folder) |
-| `img/` | Photographs, listed below |
+| `img/` | Photographs, listed below. `img/b` and `img/i` are pictures of the 3D badges and icons, made for this site |
 | `art.js` | Drawings, made for this site with the help of AI |
 | `icon.svg` | Browser tab icon |
 | `mallige.woff2` | Tulu lipi font, reduced to the characters used here |
@@ -118,7 +133,7 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `niir` so
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
 - Confirm the 25 entries marked "Built from lesson rules" first. Each word was found in published Tulu, but those exact sentences were not.
-- Add recordings from a Tulu speaker. There is no audio yet.
+- Add recordings from a Tulu speaker. The speaker button uses a Kannada voice for now.
 
 The spellings follow common Mangalore Tulu. Other dialects differ.
 

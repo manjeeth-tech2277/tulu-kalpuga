@@ -1,0 +1,43 @@
+{
+ "name": "ತುಳು ಕಲ್ಪುಗ | Tulu Kalpuga",
+ "short_name": "ತುಳು ಕಲ್ಪುಗ",
+ "description": "Learn to understand and write Tulu.",
+ "lang": "kn",
+ "id": "/tulu-kalpuga/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#8c2315",
+ "theme_color": "#8c2315",
+ "categories": [
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "ಪುನರಾವರ್ತನೆ | Review",
+   "url": "./#review"
+  },
+  {
+   "name": "ದಿನದ ಸವಾಲು | Daily challenge",
+   "url": "./#daily"
+  }
+ ]
+}
