@@ -56,7 +56,7 @@ const Info = app => {
   const report = about => { form.kind = 'word'; form.text = about + '\n'; note = noteIs = ''; draw(); $('fHelp').scrollIntoView({ block: 'center' }); const x = $('hText'); x.focus({ preventScroll: true }); x.setSelectionRange(x.value.length, x.value.length); };
 
   // Policy pages: [heading, paragraphs or lists]
-  const page = (en, kn) => () => { const [h, intro, parts] = inKn() ? kn : en; return `<h1 tabindex="-1">${h}</h1><div class="read"><p class="dim">${num(intro)}</p>${parts.map(([h2, ...ps]) => `<h2>${h2}</h2>${ps.map(p => Array.isArray(p) ? `<ul>${p.map(x => `<li>${num(x)}</li>`).join('')}</ul>` : `<p>${num(p)}</p>`).join('')}`).join('')}</div>`; };
+  const page = (en, kn) => () => { const [h, intro, parts] = inKn() ? kn : en; return `<h1 tabindex="-1">${h}</h1><div class="read"><p class="dim">${num(intro)}</p>${parts.map(([h2, ...ps]) => `<h2>${num(h2)}</h2>${ps.map(p => Array.isArray(p) ? `<ul>${p.map(x => `<li>${num(x)}</li>`).join('')}</ul>` : `<p>${num(p)}</p>`).join('')}`).join('')}</div>`; };
   const privacy = page(['Privacy policy', 'Last updated: 1 January 2027', [
     ['In short', 'You can use every lesson without an account. We show no ads, we don’t sell anything about you, and we set no advertising or tracking cookies.'],
     ['If you don’t sign in', 'Your progress and settings stay in this browser. Clearing the browser’s data removes them.'],
