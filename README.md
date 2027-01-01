@@ -4,10 +4,12 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 
 ## What it does
 
-- **Learn:** 13 short lessons with cards and a quick check, plus mixed practice.
+- **Learn:** a course in five units: 13 lessons with cards and a quick check, nine sets of Tulu letters, a test at the end of each unit, a final test and a certificate. Mixed practice starts with the words a learner got wrong.
+- **Points and streaks:** points for lessons, letters and tests, levels, a daily goal, days in a row and nine badges.
+- **Accounts (off until set up):** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
 - **Write:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
 - **Sentences:** pick who, what and when, and see how the verb ending changes.
-- **Phrases:** 121 entries to browse and search, each with its source, and numbers up to 100.
+- **Phrases:** 124 entries to browse and search, each with its source, and numbers up to 100.
 - **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing which parts left the line.
 - **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
 
@@ -29,6 +31,10 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `tulu.js` | The language part: script conversion, verb endings, numbers, phrases and word meanings |
 | `kn.js` | Kannada version: labels, meanings and stories |
 | `app.js` | Page behaviour: lessons, writing pad, picture maker, sentence builder and letter tracing |
+| `course.js` | The course: units, points, streaks, levels and badges |
+| `account.js` | Sign-in, profile, saved progress, leaderboard and certificate |
+| `firebase-config.js` | Settings of the Firebase project that holds the accounts |
+| `database.rules.json` | Security rules for that project's database |
 | `hand.js` | The letter checker: trained network, letter centre lines and scoring |
 | `train/` | How the checker was trained and tested (the website doesn't need this folder) |
 | `img/` | Photographs, listed below |
@@ -38,6 +44,37 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `OFL.txt` | Licence for the font |
 
 To add a phrase, add a line to `groups` in `tulu.js` with its spelling, meaning and source. Both scripts are worked out from the English-letter spelling. Add its Kannada meaning to `phrases` in `kn.js`.
+
+## Accounts and leaderboard
+
+The site works without accounts: each visitor's progress stays in their own browser. To switch accounts on, make a free Firebase project (the Spark plan needs no card).
+
+1. Open <https://console.firebase.google.com> and create a project. Google Analytics isn't needed.
+2. **Authentication → Get started → Email/Password → Enable → Save.** Leave "Email link" off.
+3. **Realtime Database → Create database.** Choose Singapore, then "locked mode".
+4. Open the database's **Rules** tab, replace everything with the contents of `database.rules.json`, and press **Publish**.
+5. **Project settings → Your apps → Web (`</>`)**, register the app, and copy the `firebaseConfig` values into `firebase-config.js`:
+
+```js
+const FIREBASE = {
+  apiKey: '...',
+  authDomain: '...',
+  databaseURL: 'https://...-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: '...',
+  appId: '...'
+};
+```
+
+These values are not secret. Every Firebase website sends them to the browser, and the rules are what protect the data. Never put a service account key here.
+
+How it works:
+
+- Firebase has no free sign-in with a phone number and password, so the number is stored as an address such as `919876543210@phone.PROJECT.firebaseapp.com`. Nothing is ever sent to it. Numbers are not checked by SMS, because that costs money.
+- People can't reset a forgotten password. A way back in through a Google account is written but off, because it hasn't been tested on a live project. To try it: enable Google under Authentication, add the site's address under Authentication → Settings → Authorized domains, and add `google: true` to `FIREBASE`.
+- The rules let each person read and change only their own record. Signed-in learners can read names and points on the leaderboard, never numbers.
+- Points are counted in the browser. The rules limit how fast they can grow, but a determined person could still cheat.
+- To remove someone from the leaderboard, delete their entry under `board` and `weeks` in the Firebase console, and disable the account under Authentication.
+- India's data protection rules on consent, and on a parent's consent for anyone under 18, start in May 2027. Get advice on them before then if the site has many users.
 
 ## Typing Tulu
 
@@ -69,7 +106,8 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `neer` so
 ## Still to do
 
 - Add the names of the photographers of `kola.jpg` and `dasara.jpg`.
-- Have a fluent Kannada reader check `kn.js`.
+- Have a fluent Kannada reader check `kn.js`, including the course and account text.
+- Test the Google way back in on the live project.
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
 - Confirm the entries marked "Built from lesson rules", and the spelling of `irena` ("your", respectful).

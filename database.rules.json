@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['en', 'kn', 'hide', 'data', 'at'])",
+        "en": { ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z][A-Za-z .'-]*$/)" },
+        "kn": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && !newData.val().matches(/[A-Za-z0-9<>@#:&]/)" },
+        "hide": { ".validate": "newData.isBoolean()" },
+        "data": { ".validate": "newData.isString() && newData.val().length <= 60000" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "board": {
+      ".read": "auth != null",
+      ".indexOn": ["x"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n', 'k', 'x'])",
+        "n": { ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z][A-Za-z .'-]*$/)" },
+        "k": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && !newData.val().matches(/[A-Za-z0-9<>@#:&]/)" },
+        "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200000 && newData.val() <= (data.exists() ? data.val() + 1500 : 3000)" },
+        "$other": { ".validate": false }
+      }
+    },
+    "weeks": {
+      "$week": {
+        ".read": "auth != null",
+        ".indexOn": ["x"],
+        ".validate": "$week.matches(/^w[0-9][0-9][0-9][0-9]$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['n', 'k', 'x'])",
+          "n": { ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z][A-Za-z .'-]*$/)" },
+          "k": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && !newData.val().matches(/[A-Za-z0-9<>@#:&]/)" },
+          "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1500" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
