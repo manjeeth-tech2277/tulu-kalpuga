@@ -11,7 +11,7 @@ const Account = app => {
     await auth.authStateReady(); user = auth.currentUser; return fb = { ...m, auth };
   })().catch(e => { ready = null; throw e; });
   const db = async (method, path, body, query = '') => {
-    const r = await fetch(`${F.databaseURL}/${path}.json?auth=${await user.getIdToken()}${query}`, { method, body: body === undefined ? undefined : JSON.stringify(body), keepalive: method === 'PATCH' });
+    const r = await fetch(`${F.databaseURL}/${path}.json?auth=${await user.getIdToken()}${query}`, { method, body: body === undefined ? undefined : JSON.stringify(body), keepalive: method !== 'GET' });
     if (!r.ok) throw Object.assign(Error('Database ' + r.status), { code: 'db/' + r.status }); return r.json();
   };
 
@@ -24,8 +24,13 @@ const Account = app => {
       if (was) Object.assign(S, C.merge(C.pick(S), was));
       if (d && (was?.meAt || 0) >= (S.me?.at || 0)) S.me = { en: d.en, kn: d.kn, hide: !!d.hide, at: was?.meAt || 0 };
       save(); if (!S.me?.en) { setState(''); return false; }
-      const { en, kn, hide, at } = S.me, data = JSON.stringify({ ...C.pick(S), meAt: at }), uid = user.uid, w = C.week(), x = Math.min(1500, C.thisWeek(S)), all = C.total(S);
-      if (data !== d?.data) await db('PATCH', '', { ['users/' + uid]: { en, kn, hide: !!hide, data, at: Date.now() }, ['board/' + uid]: hide || !all ? null : { n: en, k: kn, x: all }, [`weeks/${w}/${uid}`]: hide || !x ? null : { n: en, k: kn, x } });
+      const { en, kn, hide, at } = S.me, data = JSON.stringify({ ...C.pick(S), meAt: at }), uid = user.uid, w = C.week(), x = Math.min(5000, C.thisWeek(S)), all = C.total(S);
+      if (data !== d?.data) {
+        // Progress goes first and on its own, so a limit on the leaderboard can never hold it back
+        await db('PUT', 'users/' + uid, { en, kn, hide: !!hide, data, at: Date.now() });
+        const place = (path, n) => db('PUT', `${path}/${uid}`, hide || !n ? null : { n: en, k: kn, x: n }).catch(async e => { if (!/40[13]/.test(e.code)) throw e; const most = path === 'board' ? ((await db('GET', `board/${uid}/x`)) || 0) + 1500 : 1500; return n > most ? place(path, most) : null; });
+        await place('weeks/' + w, x); await place('board', all);
+      }
       cache = {}; setState('saved'); return true;
     } catch (e) { setState('wait'); throw e; }
   })().finally(() => { busy = null; if (again) { again = false; saved(); } });
@@ -75,17 +80,26 @@ const Account = app => {
       ${phoneIn()}${tab === 'up' ? pass('pw', 'Choose a password', 'new-password', google ? 'At least 8 characters. Don’t reuse your bank or email password.' : 'At least 8 characters, and not your bank or email password. Write it down: it can’t be reset.') : pass('pw', 'Password', 'current-password')}${err}
       <button class="btn go">${t(tab === 'up' ? 'Make my account' : 'Sign in')}</button>${tab === 'in' ? `<button type="button" class="plain" id="forgot">${t('Forgot your password?')}</button>` : `<small>${t('Your number is used only for signing in and is never shown to other learners. Under 18? Ask a parent first.')} <a href="#privacy">${t('What we store')}</a></small>`}</form>`;
 
-  const icons = { first: 'M6 4h9l3 3v13H6zM9 11h6M9 15h6', days3: 'M12 3c4 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3 0-6 1-9z', days7: 'M12 3c4 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3 0-6 1-9z', days30: 'M12 3c4 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3 0-6 1-9z', xp500: 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z', perfect: 'M4 12l5 5L20 6', vowels: 'M5 9c0-5 7-5 7 0v3c0 4-6 4-6 0s6-4 6 0M12 9c0-5 7-5 7 0v8', letters: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', course: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 20h8' };
-  const badgeName = { first: 'First lesson', days3: '3 days in a row', days7: '7 days in a row', days30: '30 days in a row', xp500: '500 points', perfect: 'A perfect test', vowels: 'All the vowels', letters: 'Every Tulu letter', course: 'Course finished' };
-  const badge = (id, got = true) => `<div class="badge ${got ? 'got' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[id]}"/></svg><span>${t(badgeName[id])}${got ? '' : `<i class="sr">, ${t('not yet')}</i>`}</span></div>`;
+  const flame = 'M12 3c4 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3 0-6 1-9z', star = 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z', book = 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14', tick = 'M4 12l5 5L20 6', bolt = 'M13 3L5 14h6l-1 7 8-11h-6z', cup = 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 20h8', dayIcon = 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5M9 15l2 2 4-4', chain = 'M9 12h6M10 8H8a4 4 0 0 0 0 8h2M14 8h2a4 4 0 0 1 0 8h-2', watch = 'M12 8v5l3 2M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 1h6', gem = 'M6 4h12l4 6-10 11L2 10zM2 10h20M9 10l3 11 3-11';
+  // [icon, name, how to win it]
+  const badges = {
+    first: [book, 'First lesson', 'Finish a lesson'], l10: [book, 'Ten lessons', 'Finish 10 lessons'], l25: [book, 'Twenty-five lessons', 'Finish 25 lessons'], l50: [book, 'Fifty lessons', 'Finish 50 lessons'],
+    days3: [flame, '3 days in a row', 'Earn points 3 days running'], days7: [flame, '7 days in a row', 'Earn points 7 days running'], days14: [flame, '14 days in a row', 'Earn points 14 days running'], days30: [flame, '30 days in a row', 'Earn points 30 days running'],
+    xp500: [gem, '500 points', 'Earn 500 points in all'], xp1500: [gem, '1500 points', 'Earn 1500 points in all'], xp3000: [gem, '3000 points', 'Earn 3000 points in all'],
+    clean5: [tick, 'Careful hand', 'Finish 5 lessons with no wrong answers'], star10: [star, 'Bright star', 'Get three stars in 10 lessons'], star30: [star, 'Sky full of stars', 'Get three stars in 30 lessons'],
+    speed: [bolt, 'Kambala speed', 'Get 9 speed points in one lesson'], row10: [chain, 'Ten in a row', 'Answer 10 questions right in a row'], row25: [chain, 'Twenty-five in a row', 'Answer 25 questions right in a row'], race15: [watch, 'Race winner', 'Get 15 right in the one-minute race'],
+    daily1: [dayIcon, 'First challenge', 'Play a daily challenge'], daily7: [dayIcon, 'Seven challenges', 'Play the daily challenge on 7 days'], daily30: [dayIcon, 'Thirty challenges', 'Play the daily challenge on 30 days'],
+    perfect: [tick, 'A perfect test', 'Get 100% in a test'], tests5: [cup, 'Five tests passed', 'Pass 5 unit tests'], vowels: ['M5 9c0-5 7-5 7 0v3c0 4-6 4-6 0s6-4 6 0M12 9c0-5 7-5 7 0v8', 'All the vowels', 'Write every Tulu vowel well'], letters: ['M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', 'Every Tulu letter', 'Write all 42 Tulu letters well'], course: [cup, 'Course finished', 'Pass the final test']
+  };
+  const badge = (id, got = true, at, of) => `<div class="badge ${got ? 'got' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${badges[id][0]}"/></svg><span><b>${t(badges[id][1])}</b><small>${t(badges[id][2])}</small>${got || !of ? '' : `<i class="meter"><i style="width:${at / of * 100}%"></i></i><small>${t('{a} of {b}', { a: at, b: of })}</small>`}</span></div>`;
   const linked = () => google && !!user?.providerData.some(p => p.providerId === 'google.com');
   const me = () => {
     const xp = C.total(S), l = C.level(xp), n0 = C.dayNo() - (C.dayNo() + 3) % 7, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return `${S.me ? `<div class="leaf tl keep who" lang="tcy-Tutg">${leafName(S.me.kn)}</div><h1 tabindex="-1">${esc(myName())}</h1>` : h1('Your progress')}
       ${user ? `<p class="dim" id="saveState" aria-live="polite"></p>${google && S.me && !linked() ? `<div class="mix"><div><h3>${t('Don’t lose your account')}</h3><p class="dim">${t('Add your Google account now. If you forget your password, it’s the only way back in.')}</p><p class="err" id="gErr" role="alert"></p></div>${btn('gAdd', 'Add Google account', 'go')}</div>` : ''}` : on ? `<div class="mix"><div><h3>${t('Save your progress')}</h3><p class="dim">${t('It’s only on this device now. Sign in to keep it and to join the leaderboard.')}</p></div>${link('signin', 'Sign in', 'go')}</div>` : `<p class="dim">${t('Your progress is saved on this device.')}</p>`}
-      <dl class="stats"><div><dt>${t('Level')}</dt><dd>${num(l.n)}</dd></div><div><dt>${t('Points')}</dt><dd>${num(xp)}</dd></div><div><dt>${t('Days in a row')}</dt><dd>${num(C.streak(S))}</dd></div><div><dt>${t('Longest run')}</dt><dd>${num(C.best(S))}</dd></div><div><dt>${t('Lessons')}</dt><dd>${num(S.lessons.length)}</dd></div><div><dt>${t('Tulu letters')}</dt><dd>${num(C.letters.filter(k => S.marks['tl' + k] >= 85).length)}</dd></div></dl>
+      <dl class="stats"><div><dt>${t('Level')}</dt><dd>${num(l.n)}</dd></div><div><dt>${t('Points')}</dt><dd>${num(xp)}</dd></div><div><dt>${t('Days in a row')}</dt><dd>${num(C.streak(S))}</dd></div><div><dt>${t('Longest run')}</dt><dd>${num(C.best(S))}</dd></div><div><dt>${t('Lessons')}</dt><dd>${num(C.lessonsDone(S))}</dd></div><div><dt>${t('Tulu letters')}</dt><dd>${num(C.letters.filter(k => S.marks['tl' + k] >= 85).length)}</dd></div></dl>
       <h2>${t('This week')}</h2><ol class="week">${days.map((d, i) => { const n = C.on(S, n0 + i); return `<li class="${n >= C.P.goal ? 'full' : n ? 'some' : ''} ${n0 + i === C.dayNo() ? 'now' : ''}"><b>${n ? num(n) : '·'}</b>${t(d)}</li>`; }).join('')}</ol><p class="dim">${t('A day turns gold at {n} points.', { n: C.P.goal })}</p>
-      <h2>${t('Badges')}</h2><div class="badges">${C.badges(S).map(([id, got]) => badge(id, got)).join('')}</div>
+      ${(all => `<h2>${t('Badges')} <small class="dim">${t('{a} of {b}', { a: all.filter(b => b[1]).length, b: all.length })}</small></h2><div class="badges">${[...all.filter(b => b[1]), ...all.filter(b => !b[1]).sort((a, b) => b[2] / b[3] - a[2] / a[3])].map(b => badge(...b)).join('')}</div>`)(C.badges(S))}
       <div class="row" style="margin-top:28px">${on ? link('top', 'Leaderboard', 'go') : ''}${S.cert ? link('certificate', 'My certificate') : ''}${link('learn', 'Go to the course')}</div>
       ${user ? `<h2>${t('Account')}</h2><div class="acc"><details id="dName"><summary>${t('Change name or leaderboard setting')}</summary>${nameForm('Save', true)}</details>
         ${linked() ? `<details><summary>${t('If you forget your password')}</summary><p>${t('Your Google account is added. You can use it to choose a new password.')}</p></details>` : ''}
@@ -98,7 +112,8 @@ const Account = app => {
     <div class="seg two" role="group" aria-label="${t('Leaderboard')}"><button data-board="week" aria-pressed="${board === 'week'}">${t('This week')}</button><button data-board="all" aria-pressed="${board === 'all'}">${t('All time')}</button></div>
     <div id="rank" aria-live="polite">${user ? `<p class="dim">${t('Loading…')}</p>` : ''}</div>
     <div class="row">${btn('invite', 'Invite friends')}${link('learn', 'Earn points', 'go')}</div>
-    <h2>${t('How points work')}</h2><ul class="how">${[['A new lesson', C.P.lesson], ['No mistakes in its check', C.P.clean], ['A Tulu letter written well', C.P.letter], ['A star for that letter', C.P.star], ['Passing a unit test', C.P.test], ['Passing the final test', C.P.final]].map(([s, n]) => `<li>${t(s)} <b>+${num(n)}</b></li>`).join('')}<li>${t('Practice and repeats give up to {n} points a day.', { n: C.P.practice })}</li></ul>`;
+    <h2>${t('How points work')}</h2><p>${t('Every lesson and test pays three ways:')}</p><div class="wide"><table class="sums pays"><thead><tr><td></td>${['Finishing', 'Care', 'Speed', 'Most'].map(h => `<th scope="col">${t(h)}</th>`).join('')}</tr></thead><tbody>${[['A lesson', 'lesson'], ['A unit test', 'test'], ['The final test', 'final'], ['Daily challenge', 'daily']].map(([n, k]) => `<tr><th scope="row">${t(n)}</th>${['done', 'care', 'fast', 'max'].map(f => `<td>${num(C.pay[k][f])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <ul class="how">${['Care: each wrong answer takes away 2 points in a lesson, 5 in a test and 1 in the daily challenge.', 'Speed: answer quickly and correctly for the full amount. A slow answer loses nothing else.', 'Your best score counts. Do a lesson again and you get the difference.'].map(s => `<li>${t(s)}</li>`).join('')}<li>${t('A Tulu letter written well')} <b>+${num(C.P.letter)}</b></li><li>${t('A star for that letter')} <b>+${num(C.P.star)}</b></li><li>${t('Practice, games and repeats give up to {n} points a day.', { n: C.P.practice })}</li></ul>`;
   const drawRank = async () => {
     const box = $('rank'), which = board; if (!box) return;
     if (!on) { box.innerHTML = ''; return; }
@@ -116,13 +131,13 @@ const Account = app => {
 
   const privacy = () => `${h1('What we store')}<div class="read">${[
     ['If you don’t sign in', ['Your progress stays in this browser. Nothing is sent to us.']],
-    ['If you make an account', ['Your phone number and password, for signing in. The password is stored scrambled, so nobody can read it, and your number is not shown to other learners.', 'Your name in English and Kannada, your points, lessons, letter scores, test results and words to review.', 'Your name and points appear on the leaderboard to other signed-in learners. You can turn that off on your profile.', ...(google ? ['If you add a Google account, its email address and name, so that you can get back in.'] : [])]],
+    ['If you make an account', ['Your phone number and password, for signing in. The password is stored scrambled, so nobody can read it, and your number is not shown to other learners.', 'Your name in English and Kannada, your points, lessons, letter scores, test and game results and words to review.', 'Your name and points appear on the leaderboard to other signed-in learners. You can turn that off on your profile.', ...(google ? ['If you add a Google account, its email address and name, so that you can get back in.'] : [])]],
     ['Where it’s kept', ['In Google Firebase, in Singapore. We don’t sell it, show ads or share it with anyone else. The person who runs this site can see it in order to fix problems.']],
     ['Removing it', ['Open your profile and choose “Delete my account”. Everything is removed at once.']],
     ['Under 18?', ['Ask a parent before making an account. You can use every lesson without one.']]
   ].map(([h, ps]) => `<h2>${t(h)}</h2>${ps.map(p => `<p>${t(p)}</p>`).join('')}`).join('')}<h2>${t('Questions')}</h2><p>${t('Write to us here:')} <a href="https://github.com/manjeeth-tech2277/tulu-kalpuga/issues">GitHub</a></p></div>`;
 
-  const certificate = () => !S.cert ? `${h1('Certificate')}<p>${t('Pass the five unit tests and the final test to earn it.')}</p><div class="row">${link('learn', 'Go to the course', 'go')}</div>`
+  const certificate = () => !S.cert ? `${h1('Certificate')}<p>${t('Finish every lesson, pass every unit test and then the final test to earn it.')}</p><div class="row">${link('learn', 'Go to the course', 'go')}</div>`
     : !S.me?.en ? `${h1('Your certificate')}<p class="dim">${t('Which name should it carry?')}</p>${nameForm('Make my certificate', false)}`
     : `${h1('Your certificate')}<img id="certImg" alt="${esc(t('Certificate for {x}', { x: myName() }))}"><p id="certMsg" class="dim" aria-live="polite"></p><div class="row">${btn('certSave', 'Save picture', 'go')}${on ? link('top', 'Leaderboard') : ''}</div>`;
   let certBlob = null;
@@ -137,7 +152,7 @@ const Account = app => {
     line(T.tl('tuLu kalpuga'), 82, 'Mallige', '#8c2315', 0); line('ತುಳು ಕಲ್ಪುಗ  |  Tulu Kalpuga', 38, K, '#66554e', 20);
     line(tl, 108, 'Mallige', '#241109', 64); line(S.me.kn, tl ? 58 : 88, K, '#241109', 26); line(S.me.en, 50, K, '#8c2315', 24);
     line('ತುಳು ಕಲ್ಪುಗ ಕೋರ್ಸ್ ಪೂರ್ಣಗೊಳಿಸಿದ್ದಾರೆ', 44, K, '#241109', 56); line('has finished the Tulu Kalpuga course', 36, K, '#241109', 18);
-    line(`${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}  |  Final test ${S.tests.f}%`, 30, K, '#66554e', 40); line('A record of learning from tulu-kalpuga, not an official qualification', 23, K, '#66554e', 16);
+    line(`${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}  |  ${C.lessonsDone(S) + C.abc.sets.filter(s => C.setDone(S, s)).length} lessons  |  Final test ${S.tests.f}%`, 30, K, '#66554e', 40); line('A record of learning from tulu-kalpuga, not an official qualification', 23, K, '#66554e', 16);
     const tall = L.reduce((a, l) => a + l.gap + l.up + l.down, 0), k = Math.min(1, (H - 250) / tall); let y = (H - tall * k) / 2;
     for (const l of L) { y += (l.gap + l.up) * k; x.save(); x.translate(W / 2, y); x.scale(k, k); x.font = l.font; x.fillStyle = l.fill; x.fillText(l.s, 0, 0); x.restore(); y += l.down * k; }
     certBlob = await new Promise(r => c.toBlob(r, 'image/png')); if ($('certImg')) $('certImg').src = URL.createObjectURL(certBlob);
@@ -203,5 +218,5 @@ const Account = app => {
 
   // Someone who signed in before: fetch their progress once the page has drawn
   const start = () => { if (on && S.uid) load().then(async () => { if (!user) { S.uid = ''; save(); return redraw(); } redraw(); await sync(); redraw(); if (page) draw(); }).catch(() => {}); };
-  return { on, show, draw, saved, start, badge, badgeName: id => t(badgeName[id]), hide: () => page = '', isIn: () => !!user || !!S.uid, name: myName, phone, toKn, toEn, lipi };
+  return { on, show, draw, saved, start, badge, badgeName: id => t(badges[id][1]), hide: () => page = '', isIn: () => !!user || !!S.uid, name: myName, phone, toKn, toEn, lipi };
 };

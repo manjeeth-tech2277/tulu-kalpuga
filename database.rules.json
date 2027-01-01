@@ -23,7 +23,7 @@
         ".validate": "newData.hasChildren(['n', 'k', 'x'])",
         "n": { ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z][A-Za-z .'-]*$/)" },
         "k": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && !newData.val().matches(/[A-Za-z0-9<>@#:&]/)" },
-        "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200000 && newData.val() <= (data.exists() ? data.val() + 1500 : 3000)" },
+        "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200000 && newData.val() <= (data.exists() ? data.val() + 5000 : 5000)" },
         "$other": { ".validate": false }
       }
     },
@@ -37,7 +37,7 @@
           ".validate": "newData.hasChildren(['n', 'k', 'x'])",
           "n": { ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^[A-Za-z][A-Za-z .'-]*$/)" },
           "k": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && !newData.val().matches(/[A-Za-z0-9<>@#:&]/)" },
-          "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1500" },
+          "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000" },
           "$other": { ".validate": false }
         }
       }

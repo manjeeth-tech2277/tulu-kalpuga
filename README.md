@@ -4,12 +4,14 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 
 ## What it does
 
-- **Learn:** a course in five units: 13 lessons with cards and a quick check, nine sets of Tulu letters, a test at the end of each unit, a final test and a certificate. Mixed practice starts with the words a learner got wrong.
-- **Points and streaks:** points for lessons, letters and tests, levels, a daily goal, days in a row and nine badges.
+- **Learn:** a course of 74 lessons in 14 units: 65 word and sentence lessons and nine sets of Tulu letters. A lesson is cards with short warm-ups and then eight questions: match the pairs, true or not, fill the gap, build the sentence, read Tulu lipi, type it. Each unit ends with a test. Finishing every lesson and test opens the final test, which leads to the certificate.
+- **Points:** every lesson and test pays for finishing, for care (less for each wrong answer) and for speed. The best score counts, and doing one again pays the difference. The numbers are in `pay` in `course.js`.
+- **Games:** a daily challenge with one scored try, a one-minute race, match the pairs, and mixed practice that starts with the words a learner got wrong.
+- **Levels, streaks and 26 badges**, each with its progress shown.
 - **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
 - **Write:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
 - **Sentences:** pick who, what and when, and see how the verb ending changes.
-- **Phrases:** 124 entries to browse and search, each with its source, and numbers up to 100.
+- **Phrases:** 541 entries to browse and search, each with its source, and numbers up to 100.
 - **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing which parts left the line.
 - **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
 
@@ -72,7 +74,7 @@ How it works:
 - Firebase has no free sign-in with a phone number and password, so the number is stored as an address such as `919876543210@phone.PROJECT.firebaseapp.com`. Nothing is ever sent to it. Numbers are not checked by SMS, because that costs money.
 - A forgotten password can only be replaced through a Google account that the learner added on their profile page beforehand. This needs Google enabled under Authentication, the site's address under Authentication → Settings → Authorized domains, and `google: true` in `FIREBASE`.
 - The rules let each person read and change only their own record. Signed-in learners can read names and points on the leaderboard, never numbers.
-- Points are counted in the browser. The rules limit how fast they can grow, but a determined person could still cheat.
+- Points are counted in the browser. The rules cap them at 5,000 a week, but a determined person could still cheat.
 - To remove someone from the leaderboard, delete their entry under `board` and `weeks` in the Firebase console, and disable the account under Authentication.
 - India's data protection rules on consent, and on a parent's consent for anyone under 18, start in May 2027. Get advice on them before then if the site has many users.
 
@@ -101,16 +103,15 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `neer` so
 | `field.jpg` | Vinod Thayat, taken in Malappuram, Kerala | [Pexels 12518599](https://www.pexels.com/photo/12518599/), Pexels licence |
 | `gatti.jpg` | Saveurs Secretes | [Pexels 12392923](https://www.pexels.com/photo/12392923/), Pexels licence |
 | `dosa.jpg` | Saveurs Secretes | [Pexels 12392915](https://www.pexels.com/photo/12392915/), Pexels licence |
-| `kola.jpg`, `dasara.jpg` | Name to be added | Used with the photographer's permission |
+| `kola.jpg`, `dasara.jpg` | Manvith S | Used with the photographer's permission |
 
 ## Still to do
 
-- Add the names of the photographers of `kola.jpg` and `dasara.jpg`.
 - Have a fluent Kannada reader check `kn.js`, including the course and account text.
 - If the site moves to a new address, add it to the authorized domains.
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
-- Confirm the entries marked "Built from lesson rules", and the spelling of `irena` ("your", respectful).
+- Confirm the 44 entries marked "Built from lesson rules" first. Nobody has published those exact sentences.
 - Add recordings from a Tulu speaker. There is no audio yet.
 
 The spellings follow common Mangalore Tulu. Other dialects differ.
@@ -123,5 +124,9 @@ The spellings follow common Mangalore Tulu. Other dialects differ.
 - [Tulu-English Dictionary, 1886](https://tcy.wikisource.org/wiki/Tulu-English_and_English-Tulu_dictionary)
 - [Tulu Patero, on Wikisource](https://wikisource.org/wiki/Page:Tulu_Patero_2017bmr.pdf/125)
 - [Culture of Mangaluru, on Wikipedia](https://en.wikipedia.org/wiki/Culture_of_Mangaluru)
+- [PES University Tulu word list](https://github.com/SujayAmbekar/Natural-Language-Learning-By-Bots-Using-Audio-Text-Based-Limited-Dataset-For-Tulu) by Sujay Ambekar and team, MIT licence
+- [DravLex](https://doi.org/10.5281/zenodo.1181715), a word list of Dravidian languages (Kolipakam and others, 2018)
+- [Wikivoyage Tulu phrasebook](https://en.wikivoyage.org/wiki/Tulu_phrasebook), [Tulu Wikipedia](https://tcy.wikipedia.org/) and [Tulu Wikisource](https://tcy.wikisource.org/)
+- Spellings were compared with Tulu text gathered by [Tulu-translator](https://github.com/Jayantha1028/Tulu-translator)
 - [Tulu numbers on Omniglot](https://www.omniglot.com/language/numbers/tulu.htm)
 - Tulu lipi font: [Mallige Unicode](https://github.com/TantryTuluFonts/Mallige_unicode) by Prahlad Prasad Tantry, under the SIL Open Font License 1.1. The copy here is reduced to fewer characters and converted to WOFF2.
