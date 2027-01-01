@@ -70,7 +70,7 @@ These values are not secret. Every Firebase website sends them to the browser, a
 How it works:
 
 - Firebase has no free sign-in with a phone number and password, so the number is stored as an address such as `919876543210@phone.PROJECT.firebaseapp.com`. Nothing is ever sent to it. Numbers are not checked by SMS, because that costs money.
-- People can't reset a forgotten password. A way back in through a Google account is written but off, because it hasn't been tested on a live project. To try it: enable Google under Authentication, add the site's address under Authentication → Settings → Authorized domains, and add `google: true` to `FIREBASE`.
+- A forgotten password can only be replaced through a Google account that the learner added on their profile page beforehand. This needs Google enabled under Authentication, the site's address under Authentication → Settings → Authorized domains, and `google: true` in `FIREBASE`.
 - The rules let each person read and change only their own record. Signed-in learners can read names and points on the leaderboard, never numbers.
 - Points are counted in the browser. The rules limit how fast they can grow, but a determined person could still cheat.
 - To remove someone from the leaderboard, delete their entry under `board` and `weeks` in the Firebase console, and disable the account under Authentication.
@@ -107,7 +107,7 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `neer` so
 
 - Add the names of the photographers of `kola.jpg` and `dasara.jpg`.
 - Have a fluent Kannada reader check `kn.js`, including the course and account text.
-- Test the Google way back in on the live project.
+- If the site moves to a new address, add it to the authorized domains.
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
 - Confirm the entries marked "Built from lesson rules", and the spelling of `irena` ("your", respectful).

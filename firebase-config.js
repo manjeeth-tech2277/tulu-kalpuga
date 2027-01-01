@@ -5,5 +5,6 @@ const FIREBASE = {
   authDomain: 'tulu-kalpuga-fc1c1.firebaseapp.com',
   databaseURL: 'https://tulu-kalpuga-fc1c1-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'tulu-kalpuga-fc1c1',
-  appId: '1:941440120921:web:cd1f1b3c2bbb6900e35948'
+  appId: '1:941440120921:web:cd1f1b3c2bbb6900e35948',
+  google: true // lets people add a Google account, as a way back in after a forgotten password
 };
