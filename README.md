@@ -87,12 +87,12 @@ How it works:
 
 | Type | Sound |
 |---|---|
-| `aa` `ee` `oo` `E` `O` | long a, i, u, e, o |
+| `aa` `ii` `uu` `E` `O` | long a, i, u, e, o (`ee` and `oo` also work for long i and u) |
 | `ae` | the a in "man" |
 | `T` `D` `N` `L` | said with the tongue curled back |
 | `ch` `sh` | as in English |
 
-A word ending in a consonant carries a short "uh" that isn't typed, so `neer` sounds like neer-ŭ.
+A word ending in a consonant carries a short "uh" that isn't typed, so `niir` sounds like nīr-ŭ.
 
 ## Photographs
 
@@ -117,7 +117,7 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `neer` so
 - If the site moves to a new address, add it to the authorized domains.
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
-- Confirm the 45 entries marked "Built from lesson rules" first. Nobody has published those exact sentences.
+- Confirm the 25 entries marked "Built from lesson rules" first. Each word was found in published Tulu, but those exact sentences were not.
 - Add recordings from a Tulu speaker. There is no audio yet.
 
 The spellings follow common Mangalore Tulu. Other dialects differ.

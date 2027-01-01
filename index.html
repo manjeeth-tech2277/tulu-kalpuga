@@ -207,7 +207,7 @@ button.me{background:none;padding:0}.me{display:grid;place-items:center;flex:non
   <div class="row" style="margin-top:14px" id="tScr"></div>
   <div class="trace">
     <div><div class="seg" id="tMode" role="group" aria-label="How to practise"></div><canvas id="cv" aria-label="Tracing area"></canvas>
-      <div class="row" style="margin-top:12px"><button class="btn go" id="tChk">Check</button><button class="btn" id="tClr">Clear</button><button class="btn" id="tNxt">Next letter</button></div><div id="tOut"><b id="tNum" hidden></b><p id="tMsg" aria-live="polite"></p></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn go" id="tChk">Check</button><button class="btn" id="tClr">Clear</button><button class="btn" id="tNxt">Next letter</button></div><div id="tOut"><b id="tNum" hidden></b><p id="tMsg" aria-live="polite"></p></div><p class="dim" id="tOld" hidden style="font-size:15px"><span>Old manuscripts draw this letter differently.</span> <a href="https://www.unicode.org/charts/PDF/U11380.pdf">See the Unicode chart</a></p></div>
     <div><h3>Vowels</h3><div class="grid" id="gV"></div><h3>Consonants</h3><div class="grid" id="gC"></div></div>
   </div>
   <h2 id="gTitle"></h2><p class="dim">Add a vowel sign and the consonant changes its sound. Kannada schools call this table kāguṇita.</p>
@@ -255,13 +255,14 @@ footer{background:var(--red);color:#fff;font-size:15px}footer .temple{transform:
   <h1 tabindex="-1" id="aboutTitle">About this site</h1>
   <div class="about" id="aboutBody">
     <div><h2>What is checked, and what isn’t</h2>
-      <p>Most words and phrases here come from the published sources listed, and each one shows its source in the Phrasebook. Those marked “Built from lesson rules” were put together from grammar lessons, and so were the forms in Sentences. Spellings were also compared with Tulu Wikipedia, Tulu books and plays, using text gathered by the <a href="https://github.com/Jayantha1028/Tulu-translator">Tulu-translator</a> project.</p>
+      <p>Most words and phrases here come from the published sources listed, and each one shows its source in the Phrasebook. Those marked “Built from lesson rules” were put together from grammar lessons, and so were the forms in Sentences. For those phrases, each word was found in published Tulu, but not the whole sentence. Spellings were also compared with Tulu Wikipedia, Tulu books and plays, using text gathered by the <a href="https://github.com/Jayantha1028/Tulu-translator">Tulu-translator</a> project, and with <a href="https://huggingface.co/datasets/google/smol">Google’s GATITOS</a> word list.</p>
       <p>No Tulu scholar has reviewed the site yet, and the Kannada version still needs checking too. Spellings follow common Mangalore Tulu; Brahmin, Jain and other varieties differ.</p>
       <p>The checker in Letters is a small AI model. It learned from handwriting made by a computer out of the printed letters, not from people’s writing, so it can be wrong. It runs on your own device, and your drawings are never sent anywhere.</p></div>
     <div><h2>Sources</h2><ul id="srcs"></ul></div>
     <div><h2>The script</h2>
-      <p>Tulu lipi, also called Tulu-Tigalari, descends from Brahmi through Grantha. The oldest known inscription in Tulu language and script is dated 1159, at the Sri Veeranarayana Temple in Kulashekara (<a href="https://www.easytulu.com/p/tulu-lipi-alphabets.html">Easy Tulu</a>). It joined the Unicode standard in September 2024, so many phones still can’t show it.</p>
-      <p>The standard has one sign for short and long e, and one for short and long o. It has no separate sign for æ, so “I come” and “he comes” look alike in writing.</p></div>
+      <p>Tulu lipi, also called Tulu-Tigalari, descends from Brahmi through Grantha. Most old manuscripts in it are in Sanskrit. Only about nine in Tulu have been identified, and about 20 inscriptions contain Tulu (<a href="https://www.academia.edu/48672076/Naming_the_Tulu_Tigalari_Script">Vaishnavi Murthy, 2021</a>). The oldest inscription reported so far in Tulu language and script is at the Sri Veeranarayana Temple in Kulashekara and mentions the year 1159 (<a href="https://www.deccanchronicle.com/nation/in-other-news/240219/oldest-tulu-inscription-found-in-mangaluru-temple.html">Deccan Chronicle</a>). The script joined the Unicode standard in September 2024, so many phones still can’t show it.</p>
+      <p>The standard has one sign for short and long e, and one for short and long o. It has no separate letter for æ. Some scholars mark it with a small crescent over the e sign. This site leaves that out, so “I come” and “he comes” look alike here.</p>
+      <p>The letter shapes here are those of Mallige Unicode, a modern font. Old palm-leaf manuscripts and the <a href="https://www.unicode.org/charts/PDF/U11380.pdf">Unicode chart</a> draw some letters differently, such as i, u, ya and sa. Most joined letters here match a <a href="https://www.unicode.org/L2/L2021/21211-tulu-tigalari-conjuncts.pdf">list made from manuscripts</a>. Some that Tulu needs, such as ḷḷa and lta, are not in that list.</p></div>
     <div><h2>Pictures</h2><p>Photographs from Pexels, free to use under its licence: <a href="https://www.pexels.com/photo/exciting-kambala-race-in-mangaluru-india-30302414/">kambala</a> by Ganesh Adyapady, <a href="https://www.pexels.com/photo/39600927/">tiger dance</a>, <a href="https://www.pexels.com/photo/39600925/">Sri Krishna Matha</a> and <a href="https://www.pexels.com/photo/36413012/">temple car</a> by Sachin Shettigar, <a href="https://www.pexels.com/photo/2099194/">the coast</a> by Harshit Patel, <a href="https://www.pexels.com/photo/29345530/">Yakshagana</a> by Srivathsa, <a href="https://www.pexels.com/photo/20158108/">fishing boats</a> by Saurabh Kumar, <a href="https://www.pexels.com/photo/12518599/">the paddy field</a> (in Malappuram, Kerala) by Vinod Thayat, and <a href="https://www.pexels.com/photo/12392915/">masala dosa</a> and <a href="https://www.pexels.com/photo/12392923/">gatti</a> by Saveurs Secretes. The Bhuta Kola and Sharada Amma photographs are by Manvith S.</p><p>The red and white drawing of a house was made for this site with the help of AI, after the coast’s kaavi wall paintings.</p></div>
     <div><h2>Reading the English spelling</h2><ul>
       <li>A line means a long vowel: ā as in car, ī as in see, ū as in moon.</li><li>A dot under a letter means the tongue curls back: ṭ ḍ ṇ ḷ.</li><li>æ is the a in “man”.</li><li>A small <span class="h">ŭ</span> is a faint “uh” that Tulu speakers add after a final consonant.</li></ul></div>
@@ -271,13 +272,13 @@ footer{background:var(--red);color:#fff;font-size:15px}footer .temple{transform:
 <footer><div class="temple"></div><div id="foot"></div></footer>
 
 <div id="petals" aria-hidden="true"></div>
-<script src="tulu.js?v=c2f2f6f7"></script>
-<script src="kn.js?v=29358760"></script>
+<script src="tulu.js?v=15c2ed89"></script>
+<script src="kn.js?v=0627fadc"></script>
 <script src="art.js?v=5206c015"></script>
 <script src="course.js?v=3767c64b"></script>
 <script src="firebase-config.js?v=e04abdc4"></script>
 <script src="info.js?v=d7ffe5b8"></script>
 <script src="account.js?v=d8b95b27"></script>
-<script src="app.js?v=871277e5"></script>
+<script src="app.js?v=2bb4c07c"></script>
 </body>
 </html>

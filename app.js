@@ -127,11 +127,11 @@
 
   // Tulunadu stories
   const stories = [
-    { r: 'kambaLa', h: 'Kambala', text: ['Pairs of buffaloes race through a flooded paddy field with a runner behind them. The season runs from about November to March, and coastal Karnataka holds more than 45 races a year.'],
-      art: 'kambala', words: ['kambaLa'], src: 'https://en.wikipedia.org/wiki/Kambala' },
+    { r: 'kambaLa', h: 'Kambala', text: ['Pairs of buffaloes race through a flooded paddy field with a runner behind them. The season usually runs from November to March. About 25 large races are held each season, and many villages hold smaller ones of their own.'],
+      art: 'kambala', words: ['kambaLa'], by: 'Open magazine', src: 'https://openthemagazine.com/art-culture/mudslinging-time-a-proposal-to-hold-a-coastal-buffalo-race-has-ignited-a-culture-war-in-karnataka' },
     { r: 'pili Esa', h: 'Tiger dance', text: ['Dancers paint their bodies as tigers and leopards and move to loud drumming. You see it at Dasara, which Tulu speakers call mārnemi, and at Krishna Janmashtami.'],
       art: 'tiger', words: ['pili', 'pili Esa', 'maarnemi'], src: 'https://en.wikipedia.org/wiki/Pili_Yesa' },
-    { r: 'aaTa', h: 'Yakshagana', text: ['A night of theatre with song, drums, dance and dialogue. In Tulu it is often just called āṭa, “the play”. The southern style, tenkutittu, belongs to this region.'],
+    { r: 'aaTa', h: 'Yakshagana', text: ['A night of theatre with song, drums, dance and dialogue. In Tulu it is often just called āṭa, “the play”. The southern style, tenkutittu, belongs to Dakshina Kannada and Kasaragod.'],
       art: 'yakshagana', words: ['aaTa'], src: 'https://en.wikipedia.org/wiki/Yakshagana' },
     { r: 'kOla', h: 'Bhuta Kola', text: ['This is worship, not a show. Families and villages honour daivas, the spirits who guard them, and a daiva speaks through the performer. People bring disputes to be settled, and the long songs that tell each daiva’s story are in old Tulu.'],
       art: 'kola', words: ['daiva', 'kOla', 'nEma', 'paaDdana'], src: 'https://en.wikipedia.org/wiki/Buta_Kola' },
@@ -139,20 +139,20 @@
       art: 'udupi', words: ['oDipu', 'pili Esa'], src: 'https://en.wikipedia.org/wiki/Udupi' },
     { r: 'tEr', h: 'Temple car festival', text: ['Once a year a temple’s deity rides out on a tall wooden car, and devotees pull it by rope through the streets. In Tulu the car is called tēr. At the Krishna temple in Udupi the festival lasts seven days in January.'],
       art: 'ter', words: ['tEr'], src: 'https://en.wikipedia.org/wiki/Temple_car' },
-    { r: 'maarnemi', h: 'Mangaluru Dasara', text: ['Dasara is called mārnemi in Tulu. In Mangaluru it brings lit streets, processions and tiger dancers, and the goddess Sharada, whom people call Sharada Amma, is worshipped for about a week.'],
+    { r: 'maarnemi', h: 'Mangaluru Dasara', text: ['Dasara is called mārnemi in Tulu. In Mangaluru it brings lit streets, processions and tiger dancers, and the goddess Sharada, whom people call Sharada Amma, is worshipped for a week or more.'],
       art: 'dasara', words: ['maarnemi', 'pili Esa'], src: 'https://en.wikipedia.org/wiki/Mangaluru_Dasara' },
-    { r: 'kaDal', h: 'Fishing on the coast', text: ['Fishing is daily work along this coast, and Malpe, near Udupi, is one of its big harbours. From 1 June to 31 July each year the motor boats stay tied up so that the fish can breed.'],
+    { r: 'kaDal', h: 'Fishing on the coast', text: ['Fishing is daily work along this coast, and Malpe, near Udupi, is one of its big harbours. From 1 June to 31 July each year, boats with engines above 10 horsepower stay ashore so that the fish can breed. Small country boats may still go out.'],
       art: 'boats', words: ['kaDal', 'ODa', 'meen'], src: 'https://en.wikipedia.org/wiki/Malpe' },
     { r: 'kaNDa', h: 'Paddy fields', text: ['A paddy field is kaṇḍa in Tulu. The three rice crops of the year have their own names: ēṇel, suggi and koḷake. On the day of Kori Kambla, neighbours come with their animals and plough and plant for ēṇel together.'],
       art: 'field', words: ['kaNDa', 'nuppu', 'maryaala'], src: 'https://en.wikipedia.org/wiki/Kori_Kambla' },
-    { r: 'dOse', h: 'Dosa', text: ['Masala dosa, folded around spiced potato, comes from Udupi. A thinner one, neer dosa, is made from ground rice and takes its name from nīr, the Tulu word for water.'],
+    { r: 'dOse', h: 'Dosa', text: ['Masala dosa, folded around spiced potato, is usually traced to Udupi. A thinner one, neer dosa, is made from ground rice and takes its name from nīr, the Tulu word for water.'],
       art: 'dosa', words: ['dOse', 'neer dOse', 'neer'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' },
     { r: 'gaTTi', h: 'Gatti', text: ['Gatti is ground rice wrapped in a leaf and steamed into a dense cake. Pelakāyi gatti has ripe jackfruit in it. Another kind, filled with coconut and jaggery, is steamed in turmeric leaves.'],
       art: 'gatti', words: ['gaTTi', 'pelakaayi', 'taaraayi'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' }
   ];
   const meaning = r => T.phrases.find(p => p[1] === r)[2];
   const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=05d3c817" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
-    <div>${tlS(s.r, 't')}<h2>${t(s.h)}</h2>${knS(s.r)}<p>${num(inKn() ? KN.stories[s.h] : s.text[0])}</p><div class="vocab">${s.words.map(r => `<button data-r="${esc(r)}"><b>${T.nice(r)}</b><span>${M(r, meaning(r))}</span></button>`).join('')}</div><p style="font-size:14px"><a href="${s.src}">${t('Read more on Wikipedia')}</a></p></div></article>`).join('');
+    <div>${tlS(s.r, 't')}<h2>${t(s.h)}</h2>${knS(s.r)}<p>${num(inKn() ? KN.stories[s.h] : s.text[0])}</p><div class="vocab">${s.words.map(r => `<button data-r="${esc(r)}"><b>${T.nice(r)}</b><span>${M(r, meaning(r))}</span></button>`).join('')}</div><p style="font-size:14px"><a href="${s.src}">${s.by ? t('Read more: {x}', { x: s.by }) : t('Read more on Wikipedia')}</a></p></div></article>`).join('');
   $('stories').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPad(b.dataset.r); });
 
   // Marigold and jasmine petals when a lesson is finished
@@ -217,7 +217,7 @@
       if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div><div id="msg" aria-live="polite"></div>${foot}`; return; }
       const [r, en, src] = s.it;
       $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="ro">${T.nice(r, true)}</div><div class="en">${esc(M(r, en))}</div>
-        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(r)}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${r} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
+        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
       return;
     }
     if (at >= quiz.length) return drawEnd();
@@ -228,7 +228,7 @@
       q.opts ||= shuffle([q.k, ...shuffle(C.letters.filter(k => k !== q.k)).slice(0, 3)]);
       html = kind === 'see'
         ? `${ask('Which letter is this?')}<div class="leaf tl keep one" lang="tcy-Tutg"><span class="inked">${tl(q.k)}</span></div><div class="opts two">${q.opts.map(k => `<button data-ok="${k === q.k ? 1 : ''}"><span class="kn keep" style="font-size:26px">${(T.V[k] || T.C[k])[0]}</span> &nbsp; ${abc(k)}</button>`).join('')}</div>`
-        : `${ask('Find this letter in Tulu lipi')}<h2><span class="kn keep">${(T.V[q.k] || T.C[q.k])[0]}</span> &nbsp; ${abc(q.k)}</h2><div class="opts two">${q.opts.map(k => `<button data-ok="${k === q.k ? 1 : ''}" aria-label="${T.V[k] ? k : k + 'a'}"><span class="tl keep" style="font-size:36px">${tl(k)}</span></button>`).join('')}</div>`;
+        : `${ask('Find this letter in Tulu lipi')}<h2><span class="kn keep">${(T.V[q.k] || T.C[q.k])[0]}</span> &nbsp; ${abc(q.k)}</h2><div class="opts two">${q.opts.map(k => `<button data-ok="${k === q.k ? 1 : ''}" aria-label="${abc(k)}"><span class="tl keep" style="font-size:36px">${tl(k)}</span></button>`).join('')}</div>`;
     } else if (kind === 'match') html = `${ask('Tap a Tulu word, then its meaning')}<div class="pairs" id="board">${board(q)}</div>`;
     else {
       const [r, en] = q.it, h2 = `<h2>${esc(M(r, en))}</h2>`; if (!q.opts && !['build', 'type', 'gap', 'tf'].includes(kind)) q.opts = shuffle([q.it, ...others(q.it)]);
@@ -297,7 +297,7 @@
   const checkTyped = () => {
     if (run.answered) return; const mine = $('ans').value.trim(), [r] = run.quiz[run.at].it, bare = s => T.kn(s).replace(/[\s,?.!]/g, '');
     if (!mine) { $('msg').className = ''; $('msg').textContent = t('Type your answer first.'); return; }
-    const full = `<b>${esc(r)}</b> &nbsp; ${both(r)}`;
+    const full = `<b>${esc(T.typed(r))}</b> &nbsp; ${both(r)}`;
     const a = T.loose(mine), b = T.loose(r), near = a === b || (b.length > 3 && apart(a, b) <= (b.length > 7 ? 2 : 1));
     mark(bare(mine) === bare(r) ? 1 : near ? .5 : 0, t(bare(mine) === bare(r) ? 'Right. {x}' : near ? 'Almost right. The exact spelling is {x}' : 'Not this time. The answer is {x}', { x: full }));
   };
@@ -348,19 +348,19 @@
     $('leaf').innerHTML = text ? `<span>${tlW(text)}</span>` : ''; $('kan').textContent = text ? T.kn(text) : '';
     $('leaf').style.fontSize = text.length > 24 ? 'clamp(28px,4vw,44px)' : '';
     $('gloss').innerHTML = text.split(/[\s,.?!]+/).filter(Boolean).slice(0, 14).map(w => { const { found, near } = T.look(w);
-      return `<div><b>${T.nice(w, true)}</b>${found ? esc(all(found)) : near ? `${t('Not found.')}<br><button class="chip" data-from="${esc(w)}" data-to="${esc(near)}">${t('Use {x}', { x: esc(near) })}</button>` : `<span class="dim">${t('Not in the word list')}</span>`}</div>`; }).join('');
+      return `<div><b>${T.nice(w, true)}</b>${found ? esc(all(found)) : near ? `${t('Not found.')}<br><button class="chip" data-from="${esc(w)}" data-to="${esc(near)}">${t('Use {x}', { x: esc(T.typed(near)) })}</button>` : `<span class="dim">${t('Not in the word list')}</span>`}</div>`; }).join('');
     const last = /\s$/.test(pad.value) ? '' : pad.value.split(/\s+/).pop();
-    $('sug').innerHTML = T.suggest(last).map(r => `<button class="chip" data-w="${esc(r)}">${esc(r)} <span class="dim">${esc((glossOf(r).split(/[;,]/)[0]))}</span></button>`).join('');
+    $('sug').innerHTML = T.suggest(last).map(r => `<button class="chip" data-w="${esc(r)}">${esc(T.typed(r))} <span class="dim">${esc((glossOf(r).split(/[;,]/)[0]))}</span></button>`).join('');
     if (!$('pic').hidden) text ? makePic() : $('pic').hidden = true;
   };
-  const setPad = v => { pad.value = v; drawPad(); };
+  const setPad = v => { pad.value = T.typed(v); drawPad(); };
   const openPad = r => { setPad(r); location.hash = 'write'; $('leaf').firstChild?.classList.add('inked'); };
   pad.addEventListener('input', drawPad);
   $('sug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setPad(pad.value.replace(/\S*$/, '') + b.dataset.w + ' '); pad.focus(); } });
   $('gloss').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPad(pad.value.replace(b.dataset.from, b.dataset.to)); });
   // Letter keyboard: a consonant arrives as "ka"; a vowel then replaces its "a"
   const vKeys = Object.keys(T.V).filter(k => k !== 'ae'), cKeys = Object.keys(T.C);
-  $('kbV').innerHTML = vKeys.map(k => `<button data-v="${k}" aria-label="${k}"><span class="tl">${T.cp(T.V[k][2])}</span><span class="kn">${T.V[k][0]}</span></button>`).join('');
+  $('kbV').innerHTML = vKeys.map(k => `<button data-v="${k}" aria-label="${T.nice(k)}"><span class="tl">${T.cp(T.V[k][2])}</span><span class="kn">${T.V[k][0]}</span></button>`).join('');
   $('kbC').innerHTML = cKeys.map(k => `<button data-c="${k}" aria-label="${k}a"><span class="tl">${T.cp(T.C[k][1])}</span><span class="kn">${T.C[k][0]}</span></button>`).join('');
   const drawKb = () => $('kbX').innerHTML = [['cut', 'No vowel'], ['space', 'Space'], ['back', 'Delete'], ['clear', 'Clear']].map(([x, l]) => `<button class="w" data-x="${x}">${t(l)}</button>`).join('');
   let fresh = false;
@@ -495,6 +495,7 @@
     S.letter = k; wipe(); save(); drawGrid(); drawCv(); if (T.C[k]) base = k;
     const h = hint[k] ? `, like ${S.script === 'tl' && k === 'e' ? 'e in egg or a in ate' : S.script === 'tl' && k === 'o' ? 'o in obey or o in old' : hint[k]}` : /^[TDNL]/.test(k) ? ', said with the tongue curled back' : /h$/.test(k) && !/^(sh|Sh|ch|h)$/.test(k) ? ', with a puff of breath' : '';
     if (!S.free) $('tMsg').textContent = t('This is {x}{h}.', { x: name(k), h });
+    $('tOld').hidden = S.script !== 'tl' || !/^(i|ee|u|oo|y|s)$/.test(k); // drawn differently in the Unicode chart
     $('gTitle').textContent = t('{x} with every vowel', { x: inKn() ? T.C[base][0] : T.nice(base + 'a') });
     $('guni').innerHTML = ['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'E', 'ai', 'o', 'O', 'au'].map(v => `<div>${tlS(base + v)}<br>${knS(base + v)}<span>${T.nice(base + v)}</span></div>`).join('');
   };
