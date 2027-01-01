@@ -4,18 +4,22 @@ const Course = (() => {
   const units = [
     { id: 1, stage: 'Start talking', name: 'First words', groups: ['Saying hello', 'Introductions', 'Asking', 'Answering'] },
     { id: 2, name: 'Home and people', groups: ['Family', 'Home and food', 'Out and about'] },
-    { id: 6, name: 'Everyday talk', groups: ['Polite words', 'Understanding each other', 'Small talk', 'I, you, he, she', 'My, your, whose?', 'Feelings and needs'] },
-    { id: 3, name: 'Days, numbers and weather', groups: ['Time and days', 'Numbers', 'Tulu months', 'Weather'] },
+    { id: 6, name: 'Everyday talk', groups: ['Polite words', 'Understanding each other', 'Small talk', 'Meeting a friend', 'I, you, he, she', 'My, your, whose?', 'Feelings and needs'] },
+    { id: 3, name: 'Days, numbers and weather', groups: ['Time and days', 'Numbers', 'Twenty to a thousand', 'First, second, third', 'Telling the time', 'Tulu months', 'Weather'] },
     { id: 5, name: 'Tulu letters', sets: [['a', 'aa', 'i', 'ee', 'u'], ['oo', 'e', 'ai', 'o', 'au'], ['k', 'kh', 'g', 'gh'], ['ch', 'chh', 'j', 'jh'], ['T', 'Th', 'D', 'Dh', 'N'], ['t', 'th', 'd', 'dh', 'n'], ['p', 'ph', 'b', 'bh', 'm'], ['y', 'r', 'l', 'v'], ['sh', 'Sh', 's', 'h', 'L']] },
-    { id: 7, stage: 'The world around you', name: 'At home', groups: ['Colours', 'Around the house', 'In the kitchen', 'Tastes', 'Vegetables', 'Fruits', 'Clothes'] },
-    { id: 8, name: 'People and body', groups: ['The face', 'The body', 'Feeling unwell', 'More family', 'People', 'Weddings and worship'] },
-    { id: 9, name: 'Animals and nature', groups: ['Animals at home', 'In the wild', 'Birds', 'By the sea', 'Trees and plants', 'Earth and sky'] },
-    { id: 4, name: 'Life in Tulunadu', groups: ['Festivals and arts', 'Food, fields and the sea'] },
-    { id: 10, stage: 'Speak in sentences', name: 'Doing things', groups: ['Actions: come and go', 'Actions: every day', 'Actions: play and learn', 'Telling a friend', 'Asking with respect', 'Let’s', 'Don’t'] },
+    { id: 7, stage: 'The world around you', name: 'At home', groups: ['Colours', 'Around the house', 'Parts of a house', 'Things we use', 'In the kitchen', 'Clothes', 'Gold and silver'] },
+    { id: 15, name: 'Fruits and vegetables', groups: ['Fruits', 'More fruits', 'Village fruits', 'Vegetables', 'More vegetables', 'Greens, roots and beans'] },
+    { id: 16, name: 'Food and spices', groups: ['Tastes', 'Spices', 'Rice and grains', 'Pulses and nuts', 'Milk, oil and honey', 'Tulunadu dishes'] },
+    { id: 17, name: 'Animals', groups: ['Animals at home', 'More animals', 'In the wild', 'More wild animals', 'Insects and small creatures', 'Turtles, snakes and lizards'] },
+    { id: 18, name: 'Birds and fish', groups: ['Birds', 'More birds', 'Birds of field and water', 'By the sea', 'Fish', 'Nets, waves and shells'] },
+    { id: 9, name: 'Nature', groups: ['Trees and plants', 'Flowers', 'Trees we know', 'Parts of a tree', 'Earth and sky', 'Sky and light', 'Rivers and land', 'In the field'] },
+    { id: 8, name: 'People and body', groups: ['The face', 'More of the face', 'The body', 'Arms, legs and bones', 'Feeling unwell', 'More family', 'Relatives', 'People', 'Weddings and worship'] },
+    { id: 4, name: 'Life in Tulunadu', groups: ['Festivals and arts', 'Festivals of the year', 'Temples and old houses', 'Games', 'Food, fields and the sea'] },
+    { id: 10, stage: 'Speak in sentences', name: 'Doing things', groups: ['Actions: come and go', 'Actions: every day', 'Actions: play and learn', 'Love, work and dreams', 'Telling a friend', 'Asking with respect', 'Let’s', 'Don’t'] },
     { id: 11, name: 'Describing things', groups: ['Big, small, good', 'Easy, hard, right, wrong', 'How much?', 'How you do it'] },
     { id: 12, name: 'Where and when', groups: ['Here and there', 'Where is it?', 'Directions', 'Now, then, next week', 'Parts of the day and year', 'How often?'] },
-    { id: 13, name: 'Market and travel', groups: ['At the shop', 'At a hotel', 'On the way', 'Getting help'] },
-    { id: 14, name: 'Making sentences', groups: ['I will, he will', 'It happened yesterday', 'Right now', 'Must and can', 'And, but, or, because', 'Someone, everyone'] }
+    { id: 13, name: 'Market, school and travel', groups: ['At the shop', 'At a hotel', 'School and books', 'On the way', 'Getting help'] },
+    { id: 14, name: 'Making sentences', groups: ['I will, he will', 'It happened yesterday', 'I did it', 'Right now', 'Must and can', 'And, but, or, because', 'Someone, everyone', 'One and many'] }
   ];
   const abc = units.find(u => u.sets), letters = abc.sets.flat(), names = units.flatMap(u => u.groups || []), place = id => units.findIndex(u => u.id === id) + 1;
   // Points. Each check pays for finishing, for care (less for every wrong answer) and for speed. Practice and repeats share a daily limit.
@@ -26,7 +30,7 @@ const Course = (() => {
   const par = { type: [8, 35], build: [8, 32], match: [14, 50], gap: [5, 20] }, parOf = kind => par[kind] || [4, 16];
   const quick = (kind, secs) => { const [a, b] = parOf(kind); return Math.max(0, Math.min(1, (b - secs) / (b - a))); };
   // speed is 0 to 1: the average of quick() over every question, with wrong answers counting as 0
-  const score = (kind, { wrong, speed }) => { const p = pay[kind], care = Math.max(0, p.care - p.slip * wrong), fast = Math.round(p.fast * speed); return { done: p.done, care, fast, sum: p.done + care + fast, max: p.max }; };
+  const score = (kind, { wrong, speed }) => { const p = pay[kind], care = Math.max(0, Math.round(p.care - p.slip * wrong)), fast = Math.round(p.fast * speed); return { done: p.done, care, fast, sum: p.done + care + fast, max: p.max }; };
   const stars = (n, max) => n >= max * .85 ? 3 : n >= max * .65 ? 2 : n ? 1 : 0;
 
   // Days and weeks follow Indian time, so everyone on the leaderboard shares the same week (Monday to Sunday)
@@ -68,9 +72,9 @@ const Course = (() => {
   const badges = S => {
     const b = best(S), xp = total(S), n = lessonsDone(S), top = k => S.top[k] || 0, three = names.filter(g => starsOf(S, 'lesson', g) === 3).length, days = Object.keys(S.daily).length, passes = units.filter(u => passed(S, u.id)).length;
     const well = set => set.filter(k => S.marks['tl' + k] >= 85).length, v = [...abc.sets[0], ...abc.sets[1]];
-    return [['first', n, 1], ['l10', n, 10], ['l25', n, 25], ['l50', n, 50], ['days3', b, 3], ['days7', b, 7], ['days14', b, 14], ['days30', b, 30], ['xp500', xp, 500], ['xp1500', xp, 1500], ['xp3000', xp, 3000],
+    return [['first', n, 1], ['l10', n, 10], ['l25', n, 25], ['l50', n, 50], ['l100', n, 100], ['days3', b, 3], ['days7', b, 7], ['days14', b, 14], ['days30', b, 30], ['xp500', xp, 500], ['xp1500', xp, 1500], ['xp3000', xp, 3000],
       ['clean5', S.clean.length, 5], ['star10', three, 10], ['star30', three, 30], ['speed', top('speed'), 9], ['row10', top('row'), 10], ['row25', top('row'), 25], ['race15', top('race'), 15], ['daily1', days, 1], ['daily7', days, 7], ['daily30', days, 30],
-      ['perfect', Math.max(0, ...Object.values(S.tests)), 100], ['tests5', passes, 5], ['vowels', well(v), v.length], ['letters', well(letters), letters.length], ['course', +passed(S, 'f'), 1]].map(([id, at, of]) => [id, at >= of, Math.min(at, of), of]);
+      ['perfect', Math.max(0, ...Object.values(S.tests)), 100], ['tests5', passes, 5], ...[['garden', [15]], ['wild', [17, 18]], ['nature', [9]]].map(([id, us]) => { const g = units.filter(u => us.includes(u.id)).flatMap(u => u.groups); return [id, g.filter(x => S.lessons.includes(x)).length, g.length]; }), ['vowels', well(v), v.length], ['letters', well(letters), letters.length], ['course', +passed(S, 'f'), 1]].map(([id, at, of]) => [id, at >= of, Math.min(at, of), of]);
   };
 
   // Join two copies of someone's progress

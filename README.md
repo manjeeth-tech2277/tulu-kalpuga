@@ -4,16 +4,19 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 
 ## What it does
 
-- **Learn:** a course of 74 lessons in 14 units: 65 word and sentence lessons and nine sets of Tulu letters. A lesson is cards with short warm-ups and then eight questions: match the pairs, true or not, fill the gap, build the sentence, read Tulu lipi, type it. Each unit ends with a test. Finishing every lesson and test opens the final test, which leads to the certificate.
-- **Points:** every lesson and test pays for finishing, for care (less for each wrong answer) and for speed. The best score counts, and doing one again pays the difference. The numbers are in `pay` in `course.js`.
+- **Learn:** a course of 114 lessons in 18 units: 105 word and sentence lessons and nine sets of Tulu letters. They cover greetings, family, numbers and time, the house, fruits, vegetables, food, animals, birds, fish, nature, festivals, and making sentences. A lesson is cards with short warm-ups and then eight questions: match the pairs, true or not, fill the gap, build the sentence, read Tulu lipi, type it. Each unit ends with a test. Finishing every lesson and test opens the final test, which leads to the certificate.
+- **Points:** every lesson and test pays for finishing, for care (less for each wrong answer) and for speed. Answers are marked green (right), orange (partly right: a near spelling, a board matched with slips, or a sentence with some words in place) or red (wrong), and partly right counts as half. The best score counts, and doing one again pays the difference. The numbers are in `pay` in `course.js`.
 - **Games:** a daily challenge with one scored try, a one-minute race, match the pairs, and mixed practice that starts with the words a learner got wrong.
-- **Levels, streaks and 26 badges**, each with its progress shown.
+- **Levels, streaks and 30 badges**, each with its progress shown.
 - **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
 - **Write:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
 - **Sentences:** pick who, what and when, and see how the verb ending changes.
-- **Phrases:** 541 entries to browse and search, each with its source, and numbers up to 100.
-- **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing which parts left the line.
+- **Phrases:** 870 entries to browse and search, each with its source, and numbers up to 100.
+- **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing green on the line, orange just off it and red away from it.
 - **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
+
+- **Light and dark:** the page follows the device, and the button in the header or the footer changes it.
+- **Footer:** contact address, a suggestion box, and the privacy policy, terms of use and copyright pages.
 
 ## Run it
 
@@ -35,6 +38,7 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `app.js` | Page behaviour: lessons, writing pad, picture maker, sentence builder and letter tracing |
 | `course.js` | The course: units, points, streaks, levels and badges |
 | `account.js` | Sign-in, profile, saved progress, leaderboard and certificate |
+| `info.js` | Footer, suggestion box, privacy policy, terms of use and copyright page, in both languages |
 | `firebase-config.js` | Settings of the Firebase project that holds the accounts |
 | `database.rules.json` | Security rules for that project's database |
 | `hand.js` | The letter checker: trained network, letter centre lines and scoring |
@@ -75,6 +79,7 @@ How it works:
 - A forgotten password can only be replaced through a Google account that the learner added on their profile page beforehand. This needs Google enabled under Authentication, the site's address under Authentication → Settings → Authorized domains, and `google: true` in `FIREBASE`.
 - The rules let each person read and change only their own record. Signed-in learners can read names and points on the leaderboard, never numbers.
 - Points are counted in the browser. The rules cap them at 5,000 a week, but a determined person could still cheat.
+- Messages from the suggestion box are under `feedback` in the Realtime Database. Visitors can add one but never read, change or delete any. There is room for ten an hour, so nobody can fill the database; when it is full, or the rules are older than this version, the page offers a ready-filled email instead.
 - To remove someone from the leaderboard, delete their entry under `board` and `weeks` in the Firebase console, and disable the account under Authentication.
 - India's data protection rules on consent, and on a parent's consent for anyone under 18, start in May 2027. Get advice on them before then if the site has many users.
 
@@ -107,11 +112,12 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `neer` so
 
 ## Still to do
 
+- Have someone who knows Indian law read the privacy policy, terms and copyright page in `info.js`.
 - Have a fluent Kannada reader check `kn.js`, including the course and account text.
 - If the site moves to a new address, add it to the authorized domains.
 - Test the letter checker on real people's handwriting. It learned only from computer-made writing.
 - Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
-- Confirm the 44 entries marked "Built from lesson rules" first. Nobody has published those exact sentences.
+- Confirm the 45 entries marked "Built from lesson rules" first. Nobody has published those exact sentences.
 - Add recordings from a Tulu speaker. There is no audio yet.
 
 The spellings follow common Mangalore Tulu. Other dialects differ.
@@ -120,11 +126,10 @@ The spellings follow common Mangalore Tulu. Other dialects differ.
 
 - [Easy Tulu lessons](https://www.easytulu.com/p/tulu-lessons.html)
 - [Learn Tulu by Raveesh Kumar](https://www.raveeshkumar.com/2009/05/learn-tulu-online-commonly-used-phrases.html)
-- [Bale Tulu Kalpuga word list](https://yogish.com/blog/tulu/tulu-lessons/tulu-basic-words)
+- [Bale Tulu Kalpuga](https://yogish.com/blog/category/common-tulu-words): lists of fruits, vegetables, grains, spices, animals, birds, fish, flowers and the body
 - [Tulu-English Dictionary, 1886](https://tcy.wikisource.org/wiki/Tulu-English_and_English-Tulu_dictionary)
 - [Tulu Patero, on Wikisource](https://wikisource.org/wiki/Page:Tulu_Patero_2017bmr.pdf/125)
 - [Culture of Mangaluru, on Wikipedia](https://en.wikipedia.org/wiki/Culture_of_Mangaluru)
-- [PES University Tulu word list](https://github.com/SujayAmbekar/Natural-Language-Learning-By-Bots-Using-Audio-Text-Based-Limited-Dataset-For-Tulu) by Sujay Ambekar and team, MIT licence
 - [DravLex](https://doi.org/10.5281/zenodo.1181715), a word list of Dravidian languages (Kolipakam and others, 2018)
 - [Wikivoyage Tulu phrasebook](https://en.wikivoyage.org/wiki/Tulu_phrasebook), [Tulu Wikipedia](https://tcy.wikipedia.org/) and [Tulu Wikisource](https://tcy.wikisource.org/)
 - Spellings were compared with Tulu text gathered by [Tulu-translator](https://github.com/Jayantha1028/Tulu-translator)

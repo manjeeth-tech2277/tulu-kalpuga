@@ -78,18 +78,19 @@ const Account = app => {
     : `${h1('Save your progress')}<p class="dim">${t('Make a free account with your phone number. Your lessons, points and streak will then be there on any phone or computer, and you can join the leaderboard.')}</p>
       <form id="fSign" class="sheet" novalidate><div class="seg two" role="group" aria-label="${t('Sign in')}"><button type="button" data-tab="up" aria-pressed="${tab === 'up'}">${t('New account')}</button><button type="button" data-tab="in" aria-pressed="${tab === 'in'}">${t('Sign in')}</button></div>
       ${phoneIn()}${tab === 'up' ? pass('pw', 'Choose a password', 'new-password', google ? 'At least 8 characters. Don’t reuse your bank or email password.' : 'At least 8 characters, and not your bank or email password. Write it down: it can’t be reset.') : pass('pw', 'Password', 'current-password')}${err}
-      <button class="btn go">${t(tab === 'up' ? 'Make my account' : 'Sign in')}</button>${tab === 'in' ? `<button type="button" class="plain" id="forgot">${t('Forgot your password?')}</button>` : `<small>${t('Your number is used only for signing in and is never shown to other learners. Under 18? Ask a parent first.')} <a href="#privacy">${t('What we store')}</a></small>`}</form>`;
+      <button class="btn go">${t(tab === 'up' ? 'Make my account' : 'Sign in')}</button>${tab === 'in' ? `<button type="button" class="plain" id="forgot">${t('Forgot your password?')}</button>` : `<small>${t('Your number is used only for signing in and is never shown to other learners. Under 18? Ask a parent first.')} ${t('By making an account you accept these:')} <a href="#terms">${t('Terms of use')}</a>, <a href="#privacy">${t('Privacy policy')}</a></small>`}</form>`;
 
   const flame = 'M12 3c4 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3 0-6 1-9z', star = 'M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z', book = 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14', tick = 'M4 12l5 5L20 6', bolt = 'M13 3L5 14h6l-1 7 8-11h-6z', cup = 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 20h8', dayIcon = 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5M9 15l2 2 4-4', chain = 'M9 12h6M10 8H8a4 4 0 0 0 0 8h2M14 8h2a4 4 0 0 1 0 8h-2', watch = 'M12 8v5l3 2M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 1h6', gem = 'M6 4h12l4 6-10 11L2 10zM2 10h20M9 10l3 11 3-11';
   // [icon, name, how to win it]
   const badges = {
-    first: [book, 'First lesson', 'Finish a lesson'], l10: [book, 'Ten lessons', 'Finish 10 lessons'], l25: [book, 'Twenty-five lessons', 'Finish 25 lessons'], l50: [book, 'Fifty lessons', 'Finish 50 lessons'],
+    first: [book, 'First lesson', 'Finish a lesson'], l10: [book, 'Ten lessons', 'Finish 10 lessons'], l25: [book, 'Twenty-five lessons', 'Finish 25 lessons'], l50: [book, 'Fifty lessons', 'Finish 50 lessons'], l100: [book, 'A hundred lessons', 'Finish 100 lessons'],
     days3: [flame, '3 days in a row', 'Earn points 3 days running'], days7: [flame, '7 days in a row', 'Earn points 7 days running'], days14: [flame, '14 days in a row', 'Earn points 14 days running'], days30: [flame, '30 days in a row', 'Earn points 30 days running'],
     xp500: [gem, '500 points', 'Earn 500 points in all'], xp1500: [gem, '1500 points', 'Earn 1500 points in all'], xp3000: [gem, '3000 points', 'Earn 3000 points in all'],
     clean5: [tick, 'Careful hand', 'Finish 5 lessons with no wrong answers'], star10: [star, 'Bright star', 'Get three stars in 10 lessons'], star30: [star, 'Sky full of stars', 'Get three stars in 30 lessons'],
     speed: [bolt, 'Kambala speed', 'Get 9 speed points in one lesson'], row10: [chain, 'Ten in a row', 'Answer 10 questions right in a row'], row25: [chain, 'Twenty-five in a row', 'Answer 25 questions right in a row'], race15: [watch, 'Race winner', 'Get 15 right in the one-minute race'],
     daily1: [dayIcon, 'First challenge', 'Play a daily challenge'], daily7: [dayIcon, 'Seven challenges', 'Play the daily challenge on 7 days'], daily30: [dayIcon, 'Thirty challenges', 'Play the daily challenge on 30 days'],
-    perfect: [tick, 'A perfect test', 'Get 100% in a test'], tests5: [cup, 'Five tests passed', 'Pass 5 unit tests'], vowels: ['M5 9c0-5 7-5 7 0v3c0 4-6 4-6 0s6-4 6 0M12 9c0-5 7-5 7 0v8', 'All the vowels', 'Write every Tulu vowel well'], letters: ['M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', 'Every Tulu letter', 'Write all 42 Tulu letters well'], course: [cup, 'Course finished', 'Pass the final test']
+    perfect: [tick, 'A perfect test', 'Get 100% in a test'], tests5: [cup, 'Five tests passed', 'Pass 5 unit tests'],
+    garden: ['M12 21c-5 0-8-3-8-7s3-6 8-5c5-1 8 1 8 5s-3 7-8 7zM12 9c0-3 1-5 4-6M12 9c-1-2-3-3-5-3', 'Full garden', 'Finish every fruit and vegetable lesson'], wild: ['M12 12c-3 0-5.500 3-5.500 5.500S9 20 12 20s5.500 0 5.500-2.500S15 12 12 12zM5 9v2M9.500 5v3M14.500 5v3M19 9v2', 'Friend of animals', 'Finish every lesson on animals, birds and fish'], nature: ['M3 19l6-10 4 6 2.500-4 5.500 8zM17 4.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'Child of nature', 'Finish every nature lesson'], vowels: ['M5 9c0-5 7-5 7 0v3c0 4-6 4-6 0s6-4 6 0M12 9c0-5 7-5 7 0v8', 'All the vowels', 'Write every Tulu vowel well'], letters: ['M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', 'Every Tulu letter', 'Write all 42 Tulu letters well'], course: [cup, 'Course finished', 'Pass the final test']
   };
   const badge = (id, got = true, at, of) => `<div class="badge ${got ? 'got' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${badges[id][0]}"/></svg><span><b>${t(badges[id][1])}</b><small>${t(badges[id][2])}</small>${got || !of ? '' : `<i class="meter"><i style="width:${at / of * 100}%"></i></i><small>${t('{a} of {b}', { a: at, b: of })}</small>`}</span></div>`;
   const linked = () => google && !!user?.providerData.some(p => p.providerId === 'google.com');
@@ -105,7 +106,7 @@ const Account = app => {
         ${linked() ? `<details><summary>${t('If you forget your password')}</summary><p>${t('Your Google account is added. You can use it to choose a new password.')}</p></details>` : ''}
         <details><summary>${t('Change password')}</summary><form id="fPass" class="sheet" novalidate>${pass('pwO', 'Current password', 'current-password')}${pass('pwN', 'New password', 'new-password', 'At least 8 characters.')}<p class="err" id="pErr" role="alert"></p><button class="btn go">${t('Save password')}</button></form></details>
         <details><summary>${t('Delete my account')}</summary><form id="fDel" class="sheet" novalidate><p>${t('This removes your number, name, points and progress for good. It can’t be undone.')}</p>${pass('pwD', 'Password', 'current-password')}<p class="err" id="dErr" role="alert"></p><button class="btn bad">${t('Delete my account')}</button></form></details></div>
-        <div class="row" style="margin-top:18px">${btn('out', 'Sign out')}<span class="err" id="oErr" role="alert"></span></div><p><a href="#privacy">${t('What we store')}</a></p>` : ''}`;
+        <div class="row" style="margin-top:18px">${btn('out', 'Sign out')}<span class="err" id="oErr" role="alert"></span></div><p><a href="#privacy">${t('Privacy policy')}</a></p>` : ''}`;
   };
 
   const top = () => `${h1('Leaderboard')}<p class="dim">${t(board === 'week' ? 'Everyone starts from zero each Monday. Days left this week: {n}.' : 'Points since the day you started.', { n: C.daysLeft() })}</p>
@@ -113,7 +114,7 @@ const Account = app => {
     <div id="rank" aria-live="polite">${user ? `<p class="dim">${t('Loading…')}</p>` : ''}</div>
     <div class="row">${btn('invite', 'Invite friends')}${link('learn', 'Earn points', 'go')}</div>
     <h2>${t('How points work')}</h2><p>${t('Every lesson and test pays three ways:')}</p><div class="wide"><table class="sums pays"><thead><tr><td></td>${['Finishing', 'Care', 'Speed', 'Most'].map(h => `<th scope="col">${t(h)}</th>`).join('')}</tr></thead><tbody>${[['A lesson', 'lesson'], ['A unit test', 'test'], ['The final test', 'final'], ['Daily challenge', 'daily']].map(([n, k]) => `<tr><th scope="row">${t(n)}</th>${['done', 'care', 'fast', 'max'].map(f => `<td>${num(C.pay[k][f])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <ul class="how">${['Care: each wrong answer takes away 2 points in a lesson, 5 in a test and 1 in the daily challenge.', 'Speed: answer quickly and correctly for the full amount. A slow answer loses nothing else.', 'Your best score counts. Do a lesson again and you get the difference.'].map(s => `<li>${t(s)}</li>`).join('')}<li>${t('A Tulu letter written well')} <b>+${num(C.P.letter)}</b></li><li>${t('A star for that letter')} <b>+${num(C.P.star)}</b></li><li>${t('Practice, games and repeats give up to {n} points a day.', { n: C.P.practice })}</li></ul>`;
+    <ul class="how">${['Care: each wrong answer takes away 2 points in a lesson, 5 in a test and 1 in the daily challenge. Partly right answers take away half of that.', 'Speed: answer quickly and correctly for the full amount. A slow answer loses nothing else.', 'Your best score counts. Do a lesson again and you get the difference.'].map(s => `<li>${t(s)}</li>`).join('')}<li>${t('A Tulu letter written well')} <b>+${num(C.P.letter)}</b></li><li>${t('A star for that letter')} <b>+${num(C.P.star)}</b></li><li>${t('Practice, games and repeats give up to {n} points a day.', { n: C.P.practice })}</li></ul>`;
   const drawRank = async () => {
     const box = $('rank'), which = board; if (!box) return;
     if (!on) { box.innerHTML = ''; return; }
@@ -128,14 +129,6 @@ const Account = app => {
         + (S.me?.hide ? `<p class="dim">${t('You’re hidden from the leaderboard. You can change that on your profile.')}</p>` : mine ? '' : x ? `<p class="dim">${t('You’re not in the top 50 yet. Keep going.')}</p>` : `<p class="dim">${t('Finish a lesson to get on the board.')}</p>`);
     } catch (e) { if ($('rank')) $('rank').innerHTML = `<p>${says(e)}</p>${btn('reRank', 'Try again')}`; }
   };
-
-  const privacy = () => `${h1('What we store')}<div class="read">${[
-    ['If you don’t sign in', ['Your progress stays in this browser. Nothing is sent to us.']],
-    ['If you make an account', ['Your phone number and password, for signing in. The password is stored scrambled, so nobody can read it, and your number is not shown to other learners.', 'Your name in English and Kannada, your points, lessons, letter scores, test and game results and words to review.', 'Your name and points appear on the leaderboard to other signed-in learners. You can turn that off on your profile.', ...(google ? ['If you add a Google account, its email address and name, so that you can get back in.'] : [])]],
-    ['Where it’s kept', ['In Google Firebase, in Singapore. We don’t sell it, show ads or share it with anyone else. The person who runs this site can see it in order to fix problems.']],
-    ['Removing it', ['Open your profile and choose “Delete my account”. Everything is removed at once.']],
-    ['Under 18?', ['Ask a parent before making an account. You can use every lesson without one.']]
-  ].map(([h, ps]) => `<h2>${t(h)}</h2>${ps.map(p => `<p>${t(p)}</p>`).join('')}`).join('')}<h2>${t('Questions')}</h2><p>${t('Write to us here:')} <a href="https://github.com/manjeeth-tech2277/tulu-kalpuga/issues">GitHub</a></p></div>`;
 
   const certificate = () => !S.cert ? `${h1('Certificate')}<p>${t('Finish every lesson, pass every unit test and then the final test to earn it.')}</p><div class="row">${link('learn', 'Go to the course', 'go')}</div>`
     : !S.me?.en ? `${h1('Your certificate')}<p class="dim">${t('Which name should it carry?')}</p>${nameForm('Make my certificate', false)}`
@@ -159,7 +152,7 @@ const Account = app => {
   };
 
   // Show a page, and act on it
-  const pages = { signin, me, top, privacy, certificate };
+  const pages = { signin, me, top, certificate, ...app.info.pages };
   const draw = () => {
     if (!page) return; const keep = {}; for (const i of $('page').querySelectorAll('input[type=password]')) keep[i.id] = i.value;
     $('page').className = 'in view p-' + page; $('page').innerHTML = pages[page](); for (const k in keep) if ($(k)) $(k).value = keep[k];

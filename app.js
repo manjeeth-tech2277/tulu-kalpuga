@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const T = Tulu, C = Course, KEY = 'tulu-baravu-1';
-  const S = { pad: 'yaan tuLu kalpuvae', who: 0, verb: 5, when: 0, ask: false, n: 21, cat: 'First words', letter: 'k', script: 'tl', done: [], marks: {}, free: false, lessons: [], show: 'both', lang: 'kn', uid: '', me: null };
+  const S = { theme: '', pad: 'yaan tuLu kalpuvae', who: 0, verb: 5, when: 0, ask: false, n: 21, cat: 'First words', letter: 'k', script: 'tl', done: [], marks: {}, free: false, lessons: [], show: 'both', lang: 'kn', uid: '', me: null };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   if (window.claude?.hot?.data) Object.assign(S, window.claude.hot.data);
   C.upgrade(S);
@@ -30,6 +30,13 @@
   const setShow = v => { S.show = v; document.body.className = v === 'both' ? '' : 'only-' + v; $('show').value = v; save(); };
   $('show').addEventListener('change', e => { setShow(e.target.value); if (S.show !== 'both') { S.script = S.show; pickLetter(S.letter); } });
 
+  // Light or dark: follows the device until the visitor chooses
+  const night = matchMedia('(prefers-color-scheme:dark)'), isDark = () => S.theme ? S.theme === 'dark' : night.matches;
+  const drawTheme = () => { const d = isDark(); $('theme').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2' : 'M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z'}"/></svg>`; $('theme').setAttribute('aria-label', t(d ? 'Light mode' : 'Dark mode')); $('theme').title = t(d ? 'Light mode' : 'Dark mode'); };
+  const setTheme = v => { S.theme = v; save(); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; drawTheme(); document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
+  $('theme').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark')); night.addEventListener?.('change', drawTheme);
+
+  const flat = Object.values(T.groups).flat();
   // Lessons: one per phrase group
   const lessons = Object.entries(T.groups).map(([name, items], i) => ({ id: i + 1, name, items }));
   const lessonOf = g => lessons.find(l => l.name === g);
@@ -48,13 +55,13 @@
   };
   const drawMe = () => { const n = S.me ? (inKn() ? S.me.kn : S.me.en).slice(0, 1) : ''; $('meBtn').innerHTML = n ? esc(n) : '<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-6 8-6s7 2 8 6"/></svg>'; $('meBtn').className = 'me' + (acct.isIn() ? ' on' : ''); $('meBtn').href = acct.on && !acct.isIn() ? '#signin' : '#me'; $('meBtn').setAttribute('aria-label', acct.on && !acct.isIn() ? t('Sign in') : t('Your progress')); };
   const drawLearn = () => {
-    const p = C.progress(S), nx = nextStep(), weak = Object.keys(S.miss).length;
+    const p = C.progress(S), nx = nextStep(), weak = flat.filter(p => S.miss[p[0]]).length;
     $('start').textContent = !nx ? t('See your certificate') : p.done === 0 ? t('Start lesson 1') : t('Continue: {x}', { x: nx.label() });
     $('doneTxt').textContent = t('{a} of {b} steps done', { a: p.done, b: p.of }); $('meter').style.width = `${p.done / p.of * 100}%`;
     const row = s => { const d = s.done(), l = /^lesson-(\d+)/.exec(s.hash), set = s.u && s.u.sets && !s.test && s.u.sets[+s.hash.slice(8) - 1];
       const sub = l ? lessons[l[1] - 1].items.slice(0, 3).map(p => (inKn() ? T.kn : T.nice)(p[0]).replace('?', '')).join(', ') : set ? `<span class="tl keep">${set.map(k => T.cp(T.V[k] ? T.V[k][2] : T.C[k][1])).join(' ')}</span>` : t('Ten questions. Get eight right to pass.'), kind = s.test ? 'test' : 'lesson', star = s.test || l ? C.starsOf(S, kind, s.test ? 't' + s.test : lessons[l[1] - 1].name) : 0;
       const side = d && star ? starRow(star) : s.test ? (S.tests[s.test] ? t('Best {n}%', { n: S.tests[s.test] }) : t('up to +{n}', { n: C.pay.test.max })) : d ? t('Done ✓') : l ? t('{n} words', { n: lessons[l[1] - 1].items.length }) : t('{a} of {b}', { a: set.filter(k => S.marks['tl' + k] >= 85).length, b: set.length });
-      return `<a href="#${s.hash}" class="${s === nx ? 'now' : ''}"><span class="n" aria-hidden="true">${d ? '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' : s.test ? '★' : l ? num(l[1]) : set ? `<span class="tl keep">${T.cp(T.V[set[0]] ? T.V[set[0]][2] : T.C[set[0]][1])}</span>` : ''}</span><div><h4>${s.label()}</h4><div class="dim">${sub}</div></div><span class="s ${d ? 'done' : ''}">${side}</span></a>`; };
+      return `<a href="#${s.hash}" class="${s === nx ? 'now' : ''}"><span class="n ${l && l[1] > 99 ? 'sm' : ''}" aria-hidden="true">${d ? '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' : s.test ? '★' : l ? num(l[1]) : set ? `<span class="tl keep">${T.cp(T.V[set[0]] ? T.V[set[0]][2] : T.C[set[0]][1])}</span>` : ''}</span><div><h4>${s.label()}</h4><div class="dim">${sub}</div></div><span class="s ${d ? 'done' : ''}">${side}</span></a>`; };
     $('lessons').innerHTML = C.units.map(u => { const k = C.steps(S, u), isOn = nx && nx.u === u;
       return `${u.stage ? `<h3 class="stg">${t(u.stage)}</h3>` : ''}<details class="unit" data-u="${u.id}" ${isOn || openUnits.has(u.id) ? 'open' : ''}><summary><span class="dim">${t('Unit {n}', { n: C.place(u.id) })}</span><h3>${t(u.name)}</h3><span class="s ${k.done === k.of ? 'done' : ''}">${k.done === k.of ? t('Done ✓') : t('{a} of {b}', { a: k.done, b: k.of })}</span></summary><div class="rows">${steps.filter(s => s.u === u).map(row).join('')}</div></details>`; }).join('');
     const ready = C.finalOpen(S), passed = C.passed(S, 'f');
@@ -157,7 +164,7 @@
 
   // Lesson player. A lesson is cards with short warm-ups, then a scored check. Tests, the daily challenge and the games use the same questions.
   let run = null, ticker = 0;
-  const flat = Object.values(T.groups).flat(), groupOf = new Map(Object.entries(T.groups).flatMap(([g, list]) => list.map(p => [p[0], g])));
+  const groupOf = new Map(Object.entries(T.groups).flatMap(([g, list]) => list.map(p => [p[0], g])));
   const words = r => r.replace(/[?,]/g, '').split(/\s+/), long = r => words(r).length > 1;
   const learnt = () => { const k = lessons.filter(l => S.lessons.includes(l.name)).flatMap(l => l.items); return k.length > 11 ? k : lessons.slice(0, 4).flatMap(l => l.items); };
   // Question types. One word: meaning, pick the Tulu, true or not, read Tulu lipi, type it. A sentence: build it from tiles, fill the gap, meaning.
@@ -169,7 +176,7 @@
     return [...Array.from({ length: boards }, () => matchOf(items)), ...list.map((it, i) => ({ it, kind: kindOf(it[0], at + i + (i >= one.length ? 1 : 0), easy) }))];
   };
   const letterQuiz = n => shuffle(C.letters).slice(0, n).map((k, i) => ({ k, kind: i % 2 ? 'find' : 'see' }));
-  const begin = o => { clearInterval(ticker); run = { at: 0, right: 0, wrong: 0, speed: 0, secs: 0, answered: false, quiz: null, walk: [], ...o }; drawRun(); };
+  const begin = o => { clearInterval(ticker); run = { at: 0, right: 0, wrong: 0, part: 0, half: 0, log: [], speed: 0, secs: 0, answered: false, quiz: null, walk: [], ...o }; drawRun(); };
   const openLesson = id => {
     const l = lessons[id - 1]; if (!l) return go('learn');
     const k = Math.round(l.items.length / 4), walk = []; let from = 0; // three to five cards, then a warm-up with the same words
@@ -193,12 +200,15 @@
   const others = (it, n = 3) => { const same = p => long(p[0]) === long(it[0]), near = shuffle(T.groups[groupOf.get(it[0])].filter(same)).slice(0, n), far = shuffle(flat.filter(same)); return differ([it, ...near, ...far]).slice(1, n + 1); };
   const board = q => {
     q.left ||= shuffle(q.set.map((p, i) => i)); q.right ||= shuffle(q.set.map((p, i) => i)); q.ok ||= []; q.slips ||= 0;
-    const cell = (side, i) => { const p = q.set[i], on = q.pick && q.pick[0] === side && q.pick[1] === i; return `<button data-m="${side}${i}" class="${q.ok.includes(i) ? 'gone' : ''} ${q.bad?.includes(side + i) ? 'no' : ''}" aria-pressed="${!!on}" ${q.ok.includes(i) ? 'disabled' : ''}>${side === 'a' ? `<b>${T.nice(p[0], true)}</b><small>${both(p[0])}</small>` : esc(M(p[0], p[1]))}</button>`; };
+    const cell = (side, i) => { const p = q.set[i], on = q.pick && q.pick[0] === side && q.pick[1] === i; return `<button data-m="${side}${i}" class="${q.ok.includes(i) ? 'gone ' + (q.off?.includes(i) ? 'part' : 'ok') : ''} ${q.bad?.includes(side + i) ? 'no' : ''}" aria-pressed="${!!on}" ${q.ok.includes(i) ? 'disabled' : ''}>${side === 'a' ? `<b>${T.nice(p[0], true)}</b><small>${both(p[0])}</small>` : esc(M(p[0], p[1]))}</button>`; };
     return q.left.map((i, r) => cell('a', i) + cell('b', q.right[r])).join('');
   };
+  // One dash for each question: green right, orange partly right, red wrong
+  const kindOfMark = m => m === 1 ? 'ok' : m ? 'part' : 'no';
+  const drawSegs = () => { const on = !!run.quiz && !run.race; $('lSeg').hidden = !on; $('lMeter').hidden = on; $('lSeg').innerHTML = on ? run.quiz.map((q, i) => `<i class="${i < run.log.length ? kindOfMark(run.log[i]) : i === run.at ? 'now' : ''}"></i>`).join('') : ''; };
   const drawRun = () => {
     const { walk, quiz, at } = run, total = walk.length + (quiz || run.l ? quiz?.length || 8 : 1), pos = quiz ? walk.length + at : at; $('card').className = '';
-    $('lTitle').textContent = run.title(); if (!run.race) $('lBar').style.width = `${pos / total * 100}%`;
+    $('lTitle').textContent = run.title(); if (!run.race) $('lBar').style.width = `${pos / total * 100}%`; drawSegs();
     if (run.race && !quiz) { $('lPos').textContent = ''; $('lBar').style.width = '100%';
       $('card').innerHTML = `<h1 tabindex="-1">${t('How many can you get right in one minute?')}</h1><p>${t('The next question comes by itself. Wrong answers take a little longer.')}</p>${S.top.race ? `<p><b>${t('Your best: {n}', { n: S.top.race })}</b></p>` : ''}<div class="row" style="margin-top:24px"><button class="btn go" id="raceGo">${t('Start')}</button><a class="btn" href="#learn">${t('Not now')}</a></div>`; return; }
     if (!quiz) {
@@ -207,7 +217,7 @@
       if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div><div id="msg" aria-live="polite"></div>${foot}`; return; }
       const [r, en, src] = s.it;
       $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="ro">${T.nice(r, true)}</div><div class="en">${esc(M(r, en))}</div>
-        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(r)}</b>`, s: t(T.sources[src][0]) })}</p>${foot}`;
+        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(r)}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${r} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
       return;
     }
     if (at >= quiz.length) return drawEnd();
@@ -239,28 +249,29 @@
     const gone = (performance.now() - q.t0) / 1000; // the bar starts full and empties as the speed points run out
     $('card').innerHTML = `${run.pay ? `<div class="speed" title="${t('Speed points')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><i><i style="animation-duration:${b - a}s;animation-delay:${a - gone}s"></i></i></div>` : ''}${html}<div id="msg" aria-live="polite"></div><div class="foot" style="justify-content:space-between"><span id="inRow"></span><button class="btn go" id="qnext" hidden>${t('Continue')}</button></div>`;
   };
-  const mark = (ok, text) => {
-    const q = run.quiz[run.at], secs = (performance.now() - q.t0) / 1000, r = q.it?.[0], slips = q.slips || 0;
-    if (r) { if (!ok) S.miss[r] = 2; else if (S.miss[r] && !--S.miss[r]) delete S.miss[r]; } // a missed word comes back until it has been right twice
-    run.answered = true; run.secs += Math.min(secs, 90); run.wrong += slips + !ok; if (ok) { run.right++; run.speed += C.quick(q.kind, secs); }
-    S.row = ok && !slips ? (S.row || 0) + 1 : 0; C.record(S, 'row', S.row); save();
-    $('card').classList.add('told'); $('msg').innerHTML = text; if (S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
+  // got: 1 right, 0.5 partly right, 0 wrong. Partly right counts as half, and costs half as much care.
+  const mark = (got, text) => {
+    got = +got; const q = run.quiz[run.at], secs = (performance.now() - q.t0) / 1000, r = q.it?.[0], slips = q.slips || 0, ok = got === 1;
+    if (r) { if (!got) S.miss[r] = 2; else if (!ok) S.miss[r] ||= 1; else if (S.miss[r] && !--S.miss[r]) delete S.miss[r]; } // a missed word comes back until it has been right twice
+    run.answered = true; run.log.push(got); run.secs += Math.min(secs, 90); run.wrong += slips + !got; run.speed += C.quick(q.kind, secs) * got; if (ok) run.right++; else if (got) { run.part++; if (!slips) run.half += .5; }
+    S.row = ok ? (S.row || 0) + 1 : got && !slips ? S.row : 0; C.record(S, 'row', S.row || 0); save();
+    $('card').classList.add('told'); $('msg').className = kindOfMark(got); $('msg').innerHTML = `<span>${text}</span>`; drawSegs(); if (ok && S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
     if (run.race) { const mine = run, at = run.at; setTimeout(() => { if (run === mine && run.at === at && performance.now() < run.until) { run.at++; drawRun(); } }, ok ? 420 : 1500); return; }
     $('qnext').hidden = false; $('qnext').focus({ preventScroll: true }); $('qnext').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
   };
   const earn = f => { const was = C.badges(S).filter(b => b[1]).map(b => b[0]), n = f() || 0; save(); acct.saved(); return { n, badges: C.badges(S).filter(b => b[1] && !was.includes(b[0])).map(b => b[0]) }; };
   const clock = s => s < 90 ? t('{n} s', { n: Math.round(s) }) : t('{a} min {b} s', { a: Math.floor(s / 60), b: Math.round(s % 60) });
   const drawEnd = again => {
-    const { quiz, right, wrong, l, test, daily } = run, all = run.race ? right + wrong : quiz.length, pct = Math.round(right / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = '';
+    const { quiz, right, wrong, part, l, test, daily } = run, all = run.race ? right + wrong : quiz.length, pct = Math.round((right + part / 2) / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = ''; drawSegs();
     run.end ||= (() => {
-      const sc = scored ? C.score(run.pay, { wrong, speed: run.speed / all }) : null; if (sc && !pass) { sc.sum -= sc.done; sc.done = 0; }
+      const sc = scored ? C.score(run.pay, { wrong: wrong + run.half, speed: run.speed / all }) : null; if (sc && !pass) { sc.sum -= sc.done; sc.done = 0; }
       const before = l ? C.bestOf(S, 'lesson', l.name) : test ? C.bestOf(S, run.pay, 't' + test) : 0, first = daily && C.played(S) === undefined, bestRace = S.top.race || 0;
       const e = earn(() => {
-        if (l) { if (!pass) return 0; const won = C.settle(S, 'lesson', l.name, sc.sum); if (!S.lessons.includes(l.name)) S.lessons.push(l.name); if (!wrong && !S.clean.includes(l.name)) S.clean.push(l.name); C.record(S, 'speed', sc.fast); return won; } // paid before it is marked as done
+        if (l) { if (!pass) return 0; const won = C.settle(S, 'lesson', l.name, sc.sum); if (!S.lessons.includes(l.name)) S.lessons.push(l.name); if (!wrong && !part && !S.clean.includes(l.name)) S.clean.push(l.name); C.record(S, 'speed', sc.fast); return won; } // paid before it is marked as done
         if (daily) { if (!first) return C.practise(S, right); S.daily[C.key(C.dayNo())] = sc.sum; return C.award(S, sc.sum); }
         if (run.race) { C.record(S, 'race', right); return C.practise(S, right); }
         if (run.pairs) return C.practise(S, Math.max(2, 12 - wrong));
-        if (!test) return C.practise(S, right + (wrong ? 0 : 5));
+        if (!test) return C.practise(S, right + (wrong || part ? 0 : 5));
         const won = pass ? C.settle(S, run.pay, 't' + test, sc.sum) : C.practise(S, right); S.tests[test] = Math.max(S.tests[test] || 0, pct);
         if (test === 'f' && pass && !S.cert) S.cert = C.key(C.dayNo());
         return won;
@@ -271,30 +282,34 @@
     const title = run.race ? t('{n} right in one minute', { n: right }) : run.pairs ? t('All matched in {x}', { x: clock(run.secs) }) : t('{a} of {b} right', { a: right, b: all });
     const say = run.race ? (right > bestRace && bestRace ? 'That’s your best so far.' : right ? 'Play again and try to beat it.' : 'Finish a few lessons first, then try again.') : run.pairs ? (wrong ? 'Play again and try for no mistakes.' : 'Not one mistake.')
       : test === 'f' ? (pass ? 'You finished the course. Your certificate is ready.' : 'You need 24 out of 30 to pass. Practise the words you missed and try again.') : test ? (pass ? 'You passed.' : 'You need eight out of ten to pass. Practise the words you missed and try again.')
-      : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get five right to finish the lesson. Go through the cards once more, at your own pace.' : wrong ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
-    const table = sc && (pass || first) ? `<table class="sums"><tbody>${line(t(daily ? 'Finished the challenge' : test ? 'Passed the test' : 'Finished the lesson'), pass ? '' : t('needs 6 right'), sc.done)}${line(t('Care'), wrong ? t(wrong === 1 ? '1 wrong answer' : '{n} wrong answers', { n: wrong }) : t('no wrong answers'), sc.care)}${line(t('Speed'), t('{x} in all', { x: clock(run.secs) }), sc.fast)}</tbody><tfoot><tr><th scope="row">${t('Score')}</th><td>${starRow(C.stars(sc.sum, sc.max))}</td><td>${t('{a} of {b}', { a: sc.sum, b: sc.max })}</td></tr></tfoot></table>` : '';
+      : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get five right to finish the lesson. Go through the cards once more, at your own pace.' : wrong || part ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
+    const table = sc && (pass || first) ? `<table class="sums"><tbody>${line(t(daily ? 'Finished the challenge' : test ? 'Passed the test' : 'Finished the lesson'), pass ? '' : t('needs 6 right'), sc.done)}${line(t('Care'), [wrong ? t(wrong === 1 ? '1 wrong answer' : '{n} wrong answers', { n: wrong }) : part ? '' : t('no wrong answers'), run.half ? t('partly right: {n}', { n: run.half * 2 }) : ''].filter(Boolean).join(', '), sc.care)}${line(t('Speed'), t('{x} in all', { x: clock(run.secs) }), sc.fast)}</tbody><tfoot><tr><th scope="row">${t('Score')}</th><td>${starRow(C.stars(sc.sum, sc.max))}</td><td>${t('{a} of {b}', { a: sc.sum, b: sc.max })}</td></tr></tfoot></table>` : '';
     const note = !sc || daily || !pass || !before ? '' : sc.sum > before ? t('Better than your last score of {n}. You get the difference.', { n: before }) : t('Your best score is still {n}. Repeats give a few practice points.', { n: before });
-    $('card').innerHTML = `<h1 tabindex="-1">${title}</h1><p>${t(say)}</p>${table}
+    const miss = all - right - part, tally = run.pairs || run.race ? '' : `<ul class="tally">${right ? `<li class="ok">✓ ${t('Right: {n}', { n: right })}</li>` : ''}${part ? `<li class="part">≈ ${t('Partly right: {n}', { n: part })}</li>` : ''}${miss ? `<li class="no">✕ ${t('Wrong: {n}', { n: miss })}</li>` : ''}</ul>`;
+    $('card').innerHTML = `<h1 tabindex="-1">${title}</h1><p>${t(say)}</p>${tally}${table}
       <div class="won">${n ? `<b>${t('+{n} points', { n })}</b>` : (l && !pass) ? '' : S.prac?.n >= C.P.practice ? `<span class="dim">${t('You’ve reached today’s limit for practice points.')}</span>` : ''}<span>${t('{n} points this week', { n: C.thisWeek(S) })}</span></div>${note ? `<p class="dim">${note}</p>` : ''}${badges.length ? `<h3 style="margin-top:22px">${t(badges.length > 1 ? 'New badges' : 'New badge')}</h3><div class="badges">${badges.map(b => acct.badge(b)).join('')}</div>` : ''}
       <div class="row" style="margin-top:26px">${test === 'f' && pass ? `<a class="btn go" href="#certificate">${t('See your certificate')}</a>` : run.race || run.pairs ? '' : nx && (pass || !(l || test)) ? `<a class="btn go" href="#${nx.hash}">${t('Next: {x}', { x: nx.label() })}</a>` : ''}<button class="btn ${(l || test) && !pass || run.race || run.pairs ? 'go' : ''}" id="again">${t(run.race || run.pairs ? 'Play again' : (l || test) && !pass ? 'Try again' : 'Do it again')}</button>${test && !pass ? `<a class="btn" href="#practice">${t('Start practice')}</a>` : ''}<a class="btn" href="#learn">${t('All lessons')}</a></div>
       ${acct.on && !acct.isIn() && C.total(S) ? `<p class="dim" style="margin-top:22px">${t('These points are only on this device.')} <a href="#signin">${t('Sign in to keep them')}</a></p>` : ''}`;
     if (again === true) return; $('card').querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); if (pass && (l || test || daily) || badges.length) petals();
   };
+  // How many letters apart two spellings are
+  const apart = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let was = row[0]; row[0] = i; for (let j = 1; j <= b.length; j++) { const up = row[j]; row[j] = Math.min(up + 1, row[j - 1] + 1, was + (a[i - 1] !== b[j - 1])); was = up; } } return row[b.length]; };
   const checkTyped = () => {
     if (run.answered) return; const mine = $('ans').value.trim(), [r] = run.quiz[run.at].it, bare = s => T.kn(s).replace(/[\s,?.!]/g, '');
-    if (!mine) { $('msg').textContent = t('Type your answer first.'); return; }
+    if (!mine) { $('msg').className = ''; $('msg').textContent = t('Type your answer first.'); return; }
     const full = `<b>${esc(r)}</b> &nbsp; ${both(r)}`;
-    if (bare(mine) === bare(r)) mark(true, t('Right. {x}', { x: full })); else if (T.loose(mine) === T.loose(r)) mark(true, t('Right word. The exact spelling is {x}', { x: full })); else mark(false, t('The answer is {x}', { x: full }));
+    const a = T.loose(mine), b = T.loose(r), near = a === b || (b.length > 3 && apart(a, b) <= (b.length > 7 ? 2 : 1));
+    mark(bare(mine) === bare(r) ? 1 : near ? .5 : 0, t(bare(mine) === bare(r) ? 'Right. {x}' : near ? 'Almost right. The exact spelling is {x}' : 'Not this time. The answer is {x}', { x: full }));
   };
   const tapPair = id => {
     const q = run.quiz ? run.quiz[run.at] : run.walk[run.at], side = id[0], i = +id.slice(1); q.bad = null; if (q.ok.includes(i) && q.ok.length === q.set.length) return;
     if (!q.pick || q.pick[0] === side) q.pick = q.pick?.[1] === i && q.pick[0] === side ? null : [side, i];
     else if (q.pick[1] === i) { q.ok.push(i); q.pick = null; }
-    else { q.slips++; q.bad = [q.pick.join(''), id]; q.pick = null; S.miss[q.set[i][0]] ||= 1; }
+    else { q.slips++; (q.off ||= []).push(q.pick[0] === 'a' ? q.pick[1] : i); q.bad = [q.pick.join(''), id]; q.pick = null; S.miss[q.set[i][0]] ||= 1; }
     $('board').innerHTML = board(q); ($('board').querySelector(`[data-m="${id}"]:not(:disabled)`) || $('board').querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
     if (q.ok.length < q.set.length) return;
     if (!run.quiz) { $('msg').textContent = t(q.slips ? 'All matched. On to the next words.' : 'All matched, with no mistakes.'); $('next').focus({ preventScroll: true }); }
-    else if (!run.answered) mark(true, t(q.slips ? 'All matched. Wrong pairs: {n}.' : 'All matched, with no mistakes.', { n: q.slips }));
+    else if (!run.answered) mark(q.slips ? .5 : 1, t(q.slips ? 'All matched. Wrong pairs: {n}.' : 'All matched, with no mistakes.', { n: q.slips }));
   };
   $('card').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -302,10 +317,15 @@
     else if (b.id === 'next') { if (run.at < run.walk.length - 1) run.at++; else { run.quiz = makeQuiz(run.l.items, 8, { boards: 1 }); run.at = 0; } drawRun(); $('next')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     else if (b.id === 'qnext') { run.at++; drawRun(); window.scrollTo(0, 0); }
     else if (b.id === 'raceGo') startRace();
+    else if ('about' in b.dataset) info.report(b.dataset.about);
     else if (b.id === 'again') run.l ? openLesson(run.l.id) : run.again();
     else if ('m' in b.dataset) tapPair(b.dataset.m);
     else if ('t' in b.dataset) { if (run.answered) return; const q = run.quiz[run.at], i = +b.dataset.t; q.put = q.put.includes(i) ? q.put.filter(x => x !== i) : [...q.put, i]; drawRun(); ($('card').querySelector('.tiles button') || $('chkB'))?.focus({ preventScroll: true }); }
-    else if (b.id === 'chkB') { if (run.answered) return; const q = run.quiz[run.at], [r] = q.it, ok = q.put.map(i => q.tiles[i]).join(' ') === words(r).join(' '); b.disabled = true; mark(ok, t(ok ? 'Right. {x}' : 'The answer is {x}', { x: `<b>${T.nice(r)}</b> &nbsp; ${both(r)}` })); }
+    else if (b.id === 'chkB') {
+      if (run.answered) return; const q = run.quiz[run.at], [r] = q.it, want = words(r), mine = q.put.map(i => q.tiles[i]), all = mine.join(' ') === want.join(' '), fits = mine.map((w, i) => w === want[i] ? 'ok' : want.includes(w) ? 'part' : 'no'), good = fits.filter(f => f !== 'no').length; b.disabled = true;
+      document.querySelectorAll('#card .slot .tile').forEach((el, i) => el.classList.add(fits[i]));
+      mark(all ? 1 : good / want.length >= .5 ? .5 : 0, t(all ? 'Right. {x}' : good === want.length && mine.length === want.length ? 'Right words, wrong order. The answer is {x}' : good / want.length >= .5 ? 'Partly right. The answer is {x}' : 'Not this time. The answer is {x}', { x: `<b>${T.nice(r)}</b> &nbsp; ${both(r)}` }));
+    }
     else if (b.id === 'chk') checkTyped();
     else if ('ok' in b.dataset && !run.answered) {
       const q = run.quiz[run.at], [r, en] = q.it || [];
@@ -351,7 +371,7 @@
     else if (x === 'cut') { if (fresh) t = t.replace(/a$/, ''); fresh = false; }
     else if (x === 'space') { t += ' '; fresh = false; }
     else if (x === 'clear') { t = ''; fresh = false; }
-    else { const s = T.read(t); t = s.length ? s.slice(0, -1).map((k, i, a) => k.x || (k.z ? "'" : k.n ? (/^[pb]/.test(a[i + 1]?.c || '') ? 'm' : /^[TD]/.test(a[i + 1]?.c || '') ? 'N' : 'n') : k.c || k.v)).join('') : ''; fresh = false; }
+    else { const s = T.read(t); t = s.length ? s.slice(0, -1).map((k, i, a) => k.x || (k.z ? "'" : k.n ? (/^[pbh]/.test(a[i + 1]?.c || '') ? 'm' : /^[TD]/.test(a[i + 1]?.c || '') ? 'N' : 'n') : k.c || k.v)).join('') : ''; fresh = false; }
     setPad(t);
   });
   const copy = (id, make) => $(id).addEventListener('click', async e => { const b = e.currentTarget, was = b.textContent; try { await navigator.clipboard.writeText(make(pad.value.trim())); b.textContent = t('Copied'); } catch { b.textContent = t('Couldn’t copy'); } setTimeout(() => b.textContent = was, 1400); });
@@ -446,14 +466,14 @@
     c.lineWidth = width; c.strokeStyle = color; c.lineJoin = c.lineCap = 'round';
     for (const s of strokes) { c.beginPath(); s.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (s.length === 1) c.lineTo(s[0][0] + .1, s[0][1]); c.stroke(); }
   };
-  // After a check: the part on the line turns green, the part off it stays red, and white dots mark what was missed
+  // After a check: green is on the line, orange just off it, red away from it, and white dots mark what was missed
   let result = null;
   const drawCv = () => {
     ctx.clearRect(0, 0, W, W); if (!S.free) drawGlyph(ctx, '#7a4a1a55');
     if (!result) return drawInk(ctx, 20, '#a81510');
     const { r, shown, ease } = result; ctx.lineJoin = ctx.lineCap = 'round';
     if (S.free && shown) { ctx.save(); ctx.globalAlpha = .33; const o = document.createElement('canvas'); o.width = o.height = W; const c = o.getContext('2d'); c.lineWidth = 46; c.strokeStyle = '#7a4a1a'; c.lineJoin = c.lineCap = 'round'; for (const s of shown) { c.beginPath(); s.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (s.length === 1) c.lineTo(s[0][0] + .1, s[0][1]); c.stroke(); } ctx.drawImage(o, 0, 0); ctx.restore(); }
-    for (const s of r.ink) for (let i = 0; i < s.length; i++) { const p = s[i], q = s[i + 1] || [p[0] + .1, p[1]]; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineWidth = 18; ctx.strokeStyle = p[2] <= 13 * ease ? '#14603a' : '#c8140c'; ctx.stroke(); }
+    for (const s of r.ink) for (let i = 0; i < s.length; i++) { const p = s[i], q = s[i + 1] || [p[0] + .1, p[1]]; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineWidth = 18; ctx.strokeStyle = p[2] <= 13 * ease ? '#14703a' : p[2] <= 21 * ease ? '#d97706' : '#c8140c'; ctx.stroke(); }
     if (shown) { ctx.fillStyle = '#fff'; for (const s of r.miss) s.forEach((p, i) => { if (p[2] > 20 * ease && i % 4 === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); } }); }
   };
   const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * W]; };
@@ -503,7 +523,7 @@
     const gap = r.miss.flat().filter(p => p[2] > 20 * ease).length > 5, sure = Math.round((top.k === k ? top.p : top.k === null ? mine / (1 - top.p) : mine) * 100);
     const word = good && r.value >= STAR ? 'Perfect. The whole letter is on the line.' : good ? 'Very good. Only small slips are left.' : r.value >= 70 ? 'Close. Follow the middle of the letter more slowly where the line is red.' : 'Not yet. Clear it and follow the middle of the letter slowly.';
     const ai = knows ? t('The AI reads it as {x} and is {p}% sure.', { x: `<b>${name(k)}</b>`, p: sure }) : top.k === null ? t('The AI can’t read it as a letter yet.') : t('The AI reads it as {a}, not {b}.', { a: `<b>${name(top.k)}</b>`, b: `<b>${name(k)}</b>` });
-    $('tNum').textContent = num(value); $('tNum').hidden = false; $('tNum').className = good ? 'good' : '';
+    $('tNum').textContent = num(value); $('tNum').hidden = false; $('tNum').className = good ? 'good' : value >= 60 ? 'near' : 'low';
     $('tMsg').innerHTML = [t(reads ? word : S.free ? 'Look at the letter in the list and try again.' : 'Part of the letter is missing or wrong.'), ai, gap && shown ? t('White dots show what you missed.') : '', won?.n ? `<b>${t('+{n} points', { n: won.n })}</b>` : '', won?.badges.length ? t('New badge: {x}', { x: won.badges.map(b => acct.badgeName(b)).join(', ') }) : ''].filter(Boolean).join(' ');
     $('tOut').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
   });
@@ -513,7 +533,7 @@
   // Fixed text in the page: remember the English once, then swap in either language
   const fixed = [];
   for (const el of document.querySelectorAll('body *')) {
-    if (el.closest('script,style,#lang,#aboutBody,#aboutTitle,footer,#stage figure,#page,#lessons,#strip,#finalBox,#play,#courseTxt,#meBtn')) continue;
+    if (el.closest('script,style,#lang,#aboutBody,#aboutTitle,footer,#theme,#lSeg,#stage figure,#page,#lessons,#strip,#finalBox,#play,#courseTxt,#meBtn')) continue;
     for (const a of ['aria-label', 'placeholder']) if (KN.ui[el.getAttribute(a)]) { const en = el.getAttribute(a); fixed.push(() => el.setAttribute(a, t(en))); }
     for (const n of el.childNodes) if (n.nodeType === 3 && KN.ui[n.data.trim()]) { const en = n.data.trim(); fixed.push(() => n.data = t(en)); }
   }
@@ -525,14 +545,15 @@
     figs.forEach((f, i) => f.firstChild.alt = label(slides[i][0])); document.title = t('Tulu Kalpuga');
     drawSrcs(); drawLearn(); drawDay(); drawStories(); showSlide(slide); drawPlay(); drawKb(); drawPad(); drawSent(); drawList(); drawNum(); pickLetter(S.letter);
     if (run) { if (run.quiz && run.answered && run.at < run.quiz.length) run.at++; if (run.quiz && run.at >= run.quiz.length) drawEnd(true); else drawRun(); $('lTitle').textContent = run.title(); }
-    acct.draw();
+    acct.draw(); info.draw(); drawTheme();
   };
   $('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.picked = true; setLang(b.dataset.g); ($('lang').querySelector('[aria-pressed=false]')).focus(); } });
 
-  const acct = Account({ S, $, esc, t, num, T, save, go: h => location.hash = h, inKn, tlW, petals, savePicture, redraw: () => { drawLearn(); drawGrid(); } });
+  const info = Info({ S, $, t, num, esc, save, inKn, T, setTheme });
+  const acct = Account({ info, S, $, esc, t, num, T, save, go: h => location.hash = h, inKn, tlW, petals, savePicture, redraw: () => { drawLearn(); drawGrid(); } });
 
   // Views follow the address: #write, #lesson-3 and so on
-  const views = ['learn', 'write', 'sentences', 'phrases', 'letters', 'tulunadu', 'about'], own = ['signin', 'me', 'top', 'privacy', 'certificate'], moved = { numbers: 'phrases', practise: 'practice' };
+  const views = ['learn', 'write', 'sentences', 'phrases', 'letters', 'tulunadu', 'about'], own = ['signin', 'me', 'top', 'certificate', 'privacy', 'terms', 'copyright'], moved = { numbers: 'phrases', practise: 'practice' };
   const go = h => location.hash = h, games = { practice: openPractice, final: openFinal, daily: openDaily, race: openRace, pairs: openPairs };
   const route = first => {
     let h = location.hash.slice(1) || 'learn'; h = moved[h] || h;
