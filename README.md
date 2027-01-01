@@ -6,7 +6,7 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 
 - **Learn:** a course in five units: 13 lessons with cards and a quick check, nine sets of Tulu letters, a test at the end of each unit, a final test and a certificate. Mixed practice starts with the words a learner got wrong.
 - **Points and streaks:** points for lessons, letters and tests, levels, a daily goal, days in a row and nine badges.
-- **Accounts (off until set up):** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
+- **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
 - **Write:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
 - **Sentences:** pick who, what and when, and see how the verb ending changes.
 - **Phrases:** 124 entries to browse and search, each with its source, and numbers up to 100.
@@ -47,7 +47,7 @@ To add a phrase, add a line to `groups` in `tulu.js` with its spelling, meaning 
 
 ## Accounts and leaderboard
 
-The site works without accounts: each visitor's progress stays in their own browser. To switch accounts on, make a free Firebase project (the Spark plan needs no card).
+The live site uses the Firebase project `tulu-kalpuga-fc1c1` (free Spark plan). Without an account, each visitor's progress stays in their own browser. To run a copy with its own accounts, make another free Firebase project:
 
 1. Open <https://console.firebase.google.com> and create a project. Google Analytics isn't needed.
 2. **Authentication → Get started → Email/Password → Enable → Save.** Leave "Email link" off.
