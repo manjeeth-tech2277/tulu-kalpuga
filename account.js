@@ -94,21 +94,22 @@ const Account = app => {
   const badge = (id, got = true, at, of) => `<button type="button" class="badge ${got ? 'got' : ''}" data-badge="${id}">${app.plus.medal(id, got)}<span><b>${t(badges[id][0])}</b><small>${t(badges[id][1])}</small>${got || !of ? '' : `<i class="meter"><i style="width:${at / of * 100}%"></i></i><small>${t('{a} of {b}', { a: at, b: of })}</small>`}</span></button>`;
   const linked = () => google && !!user?.providerData.some(p => p.providerId === 'google.com');
   const me = () => {
-    const xp = C.total(S), l = C.level(xp), n0 = C.dayNo() - (C.dayNo() + 3) % 7, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return `${S.me ? `<div class="leaf tl keep who" lang="tcy-Tutg">${leafName(S.me.kn)}</div><h1 tabindex="-1">${esc(myName())}</h1>` : h1('Your progress')}
-      ${user ? `<p class="dim" id="saveState" aria-live="polite"></p>${google && S.me && !linked() ? `<div class="mix"><div><h3>${t('Don’t lose your account')}</h3><p class="dim">${t('Add your Google account now. If you forget your password, it’s the only way back in.')}</p><p class="err" id="gErr" role="alert"></p></div>${btn('gAdd', 'Add Google account', 'go')}</div>` : ''}` : on ? `<div class="mix"><div><h3>${t('Save your progress')}</h3><p class="dim">${t('It’s only on this device now. Sign in to keep it and to join the leaderboard.')}</p></div>${link('signin', 'Sign in', 'go')}</div>` : `<p class="dim">${t('Your progress is saved on this device.')}</p>`}
-      <dl class="stats"><div><dt>${t('Level')}</dt><dd>${num(l.n)}</dd></div><div><dt>${t('Points')}</dt><dd>${num(xp)}</dd></div><div><dt>${t('Days in a row')}</dt><dd>${num(C.streak(S))}</dd></div><div><dt>${t('Longest run')}</dt><dd>${num(C.best(S))}</dd></div><div><dt>${t('Lessons')}</dt><dd>${num(C.lessonsDone(S))}</dd></div><div><dt>${t('Tulu letters')}</dt><dd>${num(C.letters.filter(k => S.marks['tl' + k] >= 85).length)}</dd></div></dl>
-      <h2>${t('This week')}</h2><ol class="week">${days.map((d, i) => { const n = C.on(S, n0 + i); return `<li class="${n >= C.goal(S) ? 'full' : n ? 'some' : ''} ${n0 + i === C.dayNo() ? 'now' : ''}"><b>${n ? num(n) : '·'}</b>${t(d)}</li>`; }).join('')}</ol><p class="dim">${t('A day turns gold at {n} points.', { n: C.goal(S) })}</p>
-      ${app.plus.progress()}
-      ${(all => `<h2>${t('Badges')} <small class="dim">${t('{a} of {b}', { a: all.filter(b => b[1]).length, b: all.length })}</small></h2><div class="badges">${[...all.filter(b => b[1]), ...all.filter(b => !b[1]).sort((a, b) => b[2] / b[3] - a[2] / a[3])].map(b => badge(...b)).join('')}</div>`)(C.badges(S))}
-      <div class="row" style="margin-top:28px">${on ? link('top', 'Leaderboard', 'go') : ''}${S.cert ? link('certificate', 'My certificate') : ''}${link('learn', 'Go to the course')}</div>
+    const xp = C.total(S), l = C.level(xp), P = app.plus, all = C.badges(S), row = (h, v) => `<div><dt>${t(h)}</dt><dd>${v}</dd></div>`;
+    return `<div class="prof"><aside class="card side">
+        ${S.me ? `<div class="who2"><span class="ava">${esc((inKn() ? S.me.kn : S.me.en).slice(0, 1))}</span><div><h1 tabindex="-1">${esc(myName())}</h1><span class="tl keep" lang="tcy-Tutg">${leafName(S.me.kn)}</span></div></div>` : `<h1 tabindex="-1">${t('Your progress')}</h1>`}
+        ${user ? `<p class="dim" id="saveState" aria-live="polite"></p>` : on ? `<p class="dim">${t('It’s only on this device now. Sign in to keep it and to join the leaderboard.')}</p>${link('signin', 'Sign in', 'go')}` : `<p class="dim">${t('Your progress is saved on this device.')}</p>`}
+        <p class="lv"><b>${t('Level {n}', { n: l.n })}</b><span>${t('{n} points to the next', { n: l.to - xp })}</span><i class="meter"><i style="width:${(xp - l.from) / (l.to - l.from) * 100}%"></i></i></p>
+        <dl>${row('Points', num(xp)) + row('This week', num(C.thisWeek(S))) + row('Days in a row', num(C.streak(S))) + row('Tulu letters', `${num(C.letters.filter(k => S.marks['tl' + k] >= 85).length)}<small>/${num(C.letters.length)}</small>`) + row('Badges', `${num(all.filter(b => b[1]).length)}<small>/${num(all.length)}</small>`)}</dl>
+        ${user && google && S.me && !linked() ? `<div class="mix"><div><h3>${t('Don’t lose your account')}</h3><p class="dim">${t('Add your Google account now. If you forget your password, it’s the only way back in.')}</p><p class="err" id="gErr" role="alert"></p></div>${btn('gAdd', 'Add Google account', 'go')}</div>` : ''}
+        <div class="col">${on ? link('top', 'Leaderboard') : ''}${S.cert ? link('certificate', 'My certificate') : ''}${link('learn', 'Go to the course')}</div>
+      </aside><div class="main">${P.solved()}${P.calendar()}${P.words()}</div></div>
+      <h2>${t('Badges')} <small class="dim">${t('{a} of {b}', { a: all.filter(b => b[1]).length, b: all.length })}</small></h2><div class="badges">${[...all.filter(b => b[1]), ...all.filter(b => !b[1]).sort((a, b) => b[2] / b[3] - a[2] / a[3])].map(b => badge(...b)).join('')}</div>
       ${user ? `<h2>${t('Account')}</h2><div class="acc"><details id="dName"><summary>${t('Change name or leaderboard setting')}</summary>${nameForm('Save', true)}</details>
         ${linked() ? `<details><summary>${t('If you forget your password')}</summary><p>${t('Your Google account is added. You can use it to choose a new password.')}</p></details>` : ''}
         <details><summary>${t('Change password')}</summary><form id="fPass" class="sheet" novalidate>${pass('pwO', 'Current password', 'current-password')}${pass('pwN', 'New password', 'new-password', 'At least 8 characters.')}<p class="err" id="pErr" role="alert"></p><button class="btn go">${t('Save password')}</button></form></details>
         <details><summary>${t('Delete my account')}</summary><form id="fDel" class="sheet" novalidate><p>${t('This removes your number, name, points and progress for good. It can’t be undone.')}</p>${pass('pwD', 'Password', 'current-password')}<p class="err" id="dErr" role="alert"></p><button class="btn bad">${t('Delete my account')}</button></form></details></div>
         <div class="row" style="margin-top:18px">${btn('out', 'Sign out')}<span class="err" id="oErr" role="alert"></span></div><p><a href="#privacy">${t('Privacy policy')}</a></p>` : ''}`;
   };
-
   const top = () => `${h1('Leaderboard')}<p class="dim">${t(board === 'week' ? 'Everyone starts from zero each Monday. Days left this week: {n}.' : 'Points since the day you started.', { n: C.daysLeft() })}</p>
     <div class="seg two" role="group" aria-label="${t('Leaderboard')}"><button data-board="week" aria-pressed="${board === 'week'}">${t('This week')}</button><button data-board="all" aria-pressed="${board === 'all'}">${t('All time')}</button></div>
     <div id="rank" aria-live="polite">${user ? `<p class="dim">${t('Loading…')}</p>` : ''}</div>
@@ -156,7 +157,7 @@ const Account = app => {
   const draw = () => {
     if (!page) return; const keep = {}; for (const i of $('page').querySelectorAll('input[type=password]')) keep[i.id] = i.value;
     $('page').className = 'in view p-' + page; $('page').innerHTML = pages[page](); for (const k in keep) if ($(k)) $(k).value = keep[k];
-    setState(state); if (page === 'me') app.plus.medals($('page')); if (page === 'top') drawRank(); if (page === 'certificate' && S.cert && S.me?.en) drawCert();
+    setState(state); if (page === 'me') { app.plus.medals($('page')); app.plus.yearEnd(); } if (page === 'top') drawRank(); if (page === 'certificate' && S.cert && S.me?.en) drawCert();
   };
   const show = p => {
     if ((p === 'signin' || p === 'top') && !on) p = 'me'; if (p === 'signin' && user && S.me && !['reset'].includes(step)) { go('me'); return; }

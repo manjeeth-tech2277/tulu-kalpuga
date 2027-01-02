@@ -91,17 +91,18 @@ const Course = (() => {
   };
 
   // Join two copies of someone's progress
-  const fields = ['lessons', 'clean', 'marks', 'tests', 'days', 'miss', 'prac', 'cert', 'best', 'top', 'daily', 'srs', 'fav', 'won'];
+  const fields = ['lessons', 'clean', 'marks', 'tests', 'days', 'miss', 'prac', 'cert', 'best', 'top', 'daily', 'srs', 'fav', 'won', 'forms'];
   const most = (a = {}, b = {}) => { const o = { ...a }; for (const k in b) o[k] = Math.max(o[k] || 0, b[k]); return o; };
   const merge = (a, b) => {
     const o = {}; for (const f of ['lessons', 'clean']) o[f] = [...new Set([...(a[f] || []), ...(b[f] || [])])];
     for (const f of ['marks', 'tests', 'miss', 'best', 'top', 'daily', 'srs', 'fav']) o[f] = most(a[f], b[f]);
     o.won = { ...a.won }; for (const k in b.won || {}) o.won[k] = Math.min(o.won[k] ?? 1e9, b.won[k]); // the day a badge was first won
+    o.forms = {}; for (const k of new Set([...Object.keys(a.forms || {}), ...Object.keys(b.forms || {})])) { const p = a.forms?.[k] || '', q = b.forms?.[k] || ''; o.forms[k] = Array.from({ length: Math.max(p.length, q.length) }, (_, i) => Math.max(+p[i] || 0, +q[i] || 0)).join(''); } // letter forms written well, one digit each
     o.days = {}; for (const k of new Set([...Object.keys(a.days || {}), ...Object.keys(b.days || {})])) o.days[k] = most(a.days?.[k], b.days?.[k]);
     const p = a.prac, q = b.prac; o.prac = !p ? q || null : !q ? p : p.d === q.d ? { d: p.d, n: Math.max(p.n, q.n) } : p.d > q.d ? p : q;
     o.cert = [a.cert, b.cert].filter(Boolean).sort()[0] || ''; return o;
   };
-  const blank = () => ({ lessons: [], clean: [], marks: {}, tests: {}, days: {}, miss: {}, prac: null, cert: '', best: {}, top: {}, daily: {}, srs: {}, fav: {}, won: {}, dev: newDevice() });
+  const blank = () => ({ lessons: [], clean: [], marks: {}, tests: {}, days: {}, miss: {}, prac: null, cert: '', best: {}, top: {}, daily: {}, srs: {}, fav: {}, won: {}, forms: {}, dev: newDevice() });
   const pick = S => Object.fromEntries(fields.map(f => [f, S[f]]));
   // Progress saved before the course had points: count it once, outside the weekly race
   const upgrade = S => {

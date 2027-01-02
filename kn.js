@@ -133,6 +133,23 @@ const KN = (() => {
 
   const ui = {
     // top bar and home
+    // added with the writing workspace
+    '{n} points on {x}':'{x}: {n} ಅಂಕ', 'No points on {x}':'{x}: ಅಂಕ ಇಲ್ಲ', 'points in the past year':'ಅಂಕಗಳು, ಕಳೆದ ಒಂದು ವರ್ಷದಲ್ಲಿ', 'Active days: {n}':'ಕಲಿತ ದಿನಗಳು: {n}', 'Longest run: {n}':'ಅತಿ ಉದ್ದದ ಸತತ ಕಲಿಕೆ: {n}',
+    '{a} active days in the past year, {b} points':'ಕಳೆದ ಒಂದು ವರ್ಷದಲ್ಲಿ ಕಲಿತ ದಿನಗಳು {a}, ಅಂಕಗಳು {b}', 'Less':'ಕಡಿಮೆ', 'More':'ಹೆಚ್ಚು', '{a} of {b} lessons done':'{b}ರಲ್ಲಿ {a} ಪಾಠಗಳು ಮುಗಿದಿವೆ', 'of {n} lessons':'/ {n} ಪಾಠ',
+    'Finish a lesson and its words show up here.':'ಒಂದು ಪಾಠ ಮುಗಿಸಿದರೆ ಅದರ ಪದಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.', 'Letters and forms':'ಅಕ್ಷರಗಳು ಮತ್ತು ರೂಪಗಳು', 'Tests':'ಪರೀಕ್ಷೆಗಳು', 'Your Tulu appears here in both scripts.':'ನೀವು ಬರೆದ ತುಳು ಇಲ್ಲಿ ಎರಡೂ ಲಿಪಿಗಳಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.', 'Trace {x} along the dotted line, then check it.':'ಚುಕ್ಕೆ ಗೆರೆಯ ಮೇಲೆ {x} ಬರೆದು, ಪರೀಕ್ಷಿಸಿ.',
+    'Perfect':'ಪರಿಪೂರ್ಣ', 'Find a letter':'ಅಕ್ಷರ ಹುಡುಕಿ', 'Status':'ಸ್ಥಿತಿ', 'Letter':'ಅಕ್ಷರ', 'Kind':'ಬಗೆ',
+    'Type':'ಟೈಪ್ ಮಾಡಿ', 'Forms':'ರೂಪಗಳು', 'Consonant':'ವ್ಯಂಜನ', 'Vowel':'ಸ್ವರ', 'No letter matches.':'ಯಾವ ಅಕ್ಷರವೂ ಸಿಗಲಿಲ್ಲ.',
+    '{a} with the sign for {b}':'{a} ಜೊತೆ {b} ಚಿಹ್ನೆ', 'no vowel':'ಸ್ವರವಿಲ್ಲದ', '{a} joined to {b}':'{a} ಮತ್ತು {b} ಸೇರಿದ ಒತ್ತಕ್ಷರ', 'Seen mostly in Sanskrit words.':'ಹೆಚ್ಚಾಗಿ ಸಂಸ್ಕೃತ ಪದಗಳಲ್ಲಿ ಕಾಣುತ್ತದೆ.', 'Every consonant already carries this sound, so it has no sign of its own.':'ಪ್ರತಿ ವ್ಯಂಜನದಲ್ಲೂ ಈ ಸ್ವರ ಇರುವುದರಿಂದ ಇದಕ್ಕೆ ಪ್ರತ್ಯೇಕ ಚಿಹ್ನೆ ಇಲ್ಲ.',
+    'Words with this letter':'ಈ ಅಕ್ಷರವಿರುವ ಪದಗಳು', 'Accepted':'ಸರಿಯಾಗಿದೆ', 'Not yet':'ಇನ್ನೂ ಸರಿಯಾಗಿಲ್ಲ', 'Almost':'ಬಹುತೇಕ ಸರಿ', 'From memory':'ನೆನಪಿನಿಂದ',
+    'Trace':'ತಿದ್ದಿ', 'Traced':'ತಿದ್ದಿದ್ದು', 'Your last 60 tries, kept on this device only.':'ನಿಮ್ಮ ಕೊನೆಯ 60 ಪ್ರಯತ್ನಗಳು. ಇವು ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ.', 'Nothing here yet. Write a letter on the board and press Check.':'ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಹಲಗೆಯ ಮೇಲೆ ಅಕ್ಷರ ಬರೆದು “ಪರೀಕ್ಷಿಸಿ” ಒತ್ತಿ.', 'just now':'ಈಗಷ್ಟೇ',
+    '{n} min ago':'{n} ನಿಮಿಷ ಹಿಂದೆ', '{n} h ago':'{n} ಗಂಟೆ ಹಿಂದೆ', 'Checked by its shape. The AI reader knows plain letters only.':'ಆಕಾರದಿಂದ ಪರೀಕ್ಷಿಸಲಾಗಿದೆ. AIಗೆ ಮೂಲ ಅಕ್ಷರಗಳು ಮಾತ್ರ ಗೊತ್ತು.', 'The dots show what you missed.':'ಬಿಟ್ಟುಹೋದ ಭಾಗವನ್ನು ಚುಕ್ಕೆಗಳು ತೋರಿಸುತ್ತವೆ.', 'Write letters':'ಅಕ್ಷರ ಬರೆಯಿರಿ',
+    'Write the letters':'ಅಕ್ಷರ ಬರೆಯಿರಿ', 'Choose':'ಆರಿಸಿ', 'Previous letter':'ಹಿಂದಿನ ಅಕ್ಷರ', 'Resize the two sides':'ಎರಡು ಭಾಗಗಳ ಅಗಲ ಬದಲಿಸಿ', 'Result':'ಫಲಿತಾಂಶ',
+    'Script':'ಲಿಪಿ', 'The ending for each person':'ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಕ್ರಿಯಾಪದದ ಕೊನೆ', 'Type the way it sounds, or paste Kannada':'ಕೇಳಿಸಿದಂತೆ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಕನ್ನಡ ಅಂಟಿಸಿ', 'Undo':'ಹಿಂತೆಗೆ', 'Ways to write':'ಬರೆಯುವ ವಿಧಗಳು',
+    'All letters':'ಎಲ್ಲಾ ಅಕ್ಷರಗಳು', 'This letter':'ಈ ಅಕ್ಷರ', 'Your tries':'ಪ್ರಯತ್ನಗಳು', 'Extra ink':'ಹೆಚ್ಚುವರಿ ಗೆರೆ', 'Ink on the line':'ಗೆರೆಯ ಮೇಲೆ',
+    'Letter covered':'ಬರೆದ ಭಾಗ', 'Its sign on every consonant':'ಪ್ರತಿ ವ್ಯಂಜನದ ಮೇಲೆ ಇದರ ಚಿಹ್ನೆ', 'Joined letters':'ಒತ್ತಕ್ಷರಗಳು', 'With vowel signs':'ಕಾಗುಣಿತ', 'Joined with another letter':'ಒತ್ತಕ್ಷರಗಳು',
+    'With every vowel sign':'ಕಾಗುಣಿತ', 'Look at the letter on the left and try again.':'ಪಕ್ಕದಲ್ಲಿರುವ ಅಕ್ಷರ ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', 'One sign serves for both short and long e, and one for both short and long o.':'ಎ ಮತ್ತು ಏ ಎರಡಕ್ಕೂ ಒಂದೇ ಚಿಹ್ನೆ. ಒ ಮತ್ತು ಓ ಎರಡಕ್ಕೂ ಒಂದೇ ಚಿಹ್ನೆ.', 'There is much more ink than the letter needs. Clear it, and go over each line once.':'ಅಕ್ಷರಕ್ಕೆ ಬೇಕಾದದ್ದಕ್ಕಿಂತ ಹೆಚ್ಚು ಗೆರೆಗಳಿವೆ. ಅಳಿಸಿ, ಪ್ರತಿ ಗೆರೆಯನ್ನೂ ಒಮ್ಮೆ ಮಾತ್ರ ಬರೆಯಿರಿ.', 'To do':'ಬಾಕಿ',
+    'When two consonants meet with no vowel between them, the second one is written below or beside the first.':'ನಡುವೆ ಸ್ವರವಿಲ್ಲದೆ ಎರಡು ವ್ಯಂಜನಗಳು ಸೇರಿದಾಗ, ಎರಡನೆಯದನ್ನು ಮೊದಲಿನದರ ಕೆಳಗೆ ಅಥವಾ ಪಕ್ಕದಲ್ಲಿ ಬರೆಯುತ್ತಾರೆ.', 'letters and forms to write':'ಬರೆಯಲು ಅಕ್ಷರಗಳು ಮತ್ತು ರೂಪಗಳು', 'How':'ಹೇಗೆ',
+    // end 2
     // added with the 3D badges
     'Skip to the lessons':'ನೇರವಾಗಿ ಪಾಠಗಳಿಗೆ ಹೋಗಿ', 'This is your device’s Kannada voice, so some Tulu sounds will differ. Tap again to hear it slowly.':'ಇದು ನಿಮ್ಮ ಸಾಧನದ ಕನ್ನಡ ಧ್ವನಿ, ಹಾಗಾಗಿ ತುಳುವಿನ ಕೆಲವು ಧ್ವನಿಗಳು ಬೇರೆಯಾಗಿ ಕೇಳಿಸಬಹುದು. ನಿಧಾನವಾಗಿ ಕೇಳಲು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ.', 'Hear it':'ಕೇಳಿ', 'Save this word':'ಈ ಪದ ಉಳಿಸಿ', 'You can save up to 200 words. Remove one first.':'200 ಪದಗಳವರೆಗೆ ಉಳಿಸಬಹುದು. ಮೊದಲು ಒಂದನ್ನು ತೆಗೆಯಿರಿ.',
     'Saved.':'ಉಳಿಸಲಾಗಿದೆ.', 'See your saved words':'ಉಳಿಸಿದ ಪದಗಳನ್ನು ನೋಡಿ', 'Removed from your saved words.':'ಉಳಿಸಿದ ಪದಗಳಿಂದ ತೆಗೆಯಲಾಗಿದೆ.', 'Drag the badge to turn it':'ಪದಕವನ್ನು ತಿರುಗಿಸಲು ಎಳೆಯಿರಿ', 'Won on {x}':'{x} ರಂದು ಗೆದ್ದಿದ್ದು',

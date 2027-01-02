@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const T = Tulu, C = Course, KEY = 'tulu-baravu-1';
-  const S = { theme: '', pad: 'yaan tuLu kalpuvae', who: 0, verb: 5, when: 0, ask: false, n: 21, cat: 'First words', letter: 'k', script: 'tl', done: [], marks: {}, free: false, lessons: [], show: 'both', lang: 'kn', uid: '', me: null, motion: '', mute: false };
+  const S = { theme: '', pad: 'yaan tuLu kalpuvae', who: 0, verb: 5, when: 0, ask: false, n: 21, cat: 'First words', letter: 'k', script: 'tl', done: [], marks: {}, free: false, form: '', forms: {}, tries: [], wmode: 'letters', lessons: [], show: 'both', lang: 'kn', uid: '', me: null, motion: '', mute: false };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   if (window.claude?.hot?.data) Object.assign(S, window.claude.hot.data);
   C.upgrade(S);
@@ -28,7 +28,7 @@
 
   // Script choice
   const setShow = v => { S.show = v; document.body.className = v === 'both' ? '' : 'only-' + v; save(); };
-  const chooseShow = v => { setShow(v); if (v !== 'both') { S.script = v; pickLetter(S.letter); } };
+  const chooseShow = v => { setShow(v); if (v !== 'both') { S.script = v; pickLetter(S.form); } };
 
   // Light or dark: follows the device until the visitor chooses
   const night = matchMedia('(prefers-color-scheme:dark)'), isDark = () => S.theme ? S.theme === 'dark' : night.matches;
@@ -79,7 +79,7 @@
     kambala: ['Two buffaloes and a runner throwing up water in a kambala race at sunset', 'Ganesh Adyapady, Pexels', 'zoom'],
     tiger: ['Dancers painted as leopards and tigers on a truck, under falling confetti', 'Sachin Shettigar, Pexels', 'zoom'],
     yakshagana: ['A Yakshagana performer with a painted face and a tall striped crown, and a second performer behind', 'Srivathsa, Pexels', 'zoom'],
-    kola: ['Two performers in a Bhuta Kola at night, one holding a burning torch', 'Manvith S', ''],
+    kola: ['Two performers in a Bhuta Kola at night, one holding a burning torch', 'Manvith S', 'shown'],
     ter: ['A tall temple car covered in rows of white and red cloth, with a marigold garland', 'Sachin Shettigar, Pexels', 'zoom'],
     udupi: ['The gate of Sri Krishna Matha in Udupi, covered in marigolds, with its name in Kannada', 'Sachin Shettigar, Pexels', 'zoom'],
     dasara: ['Sharada Amma decorated with jasmine garlands and gold jewellery, holding a book and prayer beads', 'Manvith S', 'tall', 'Sharada Amma'],
@@ -92,16 +92,16 @@
   const label = name => inKn() ? KN.alt[name] : photos[name]?.[0];
   // [picture, word, meaning]
   const slides = [
-    ['kambala', 'kambaLa', 'Buffalo race'], ['tiger', 'pili Esa', 'Tiger dance'], ['yakshagana', 'aaTa', 'A Yakshagana play'], ['kola', 'kOla', 'Worship of one spirit, through dance'],
+    ['boats', 'ODa', 'Boat'], ['kambala', 'kambaLa', 'Buffalo race'], ['tiger', 'pili Esa', 'Tiger dance'], ['yakshagana', 'aaTa', 'A Yakshagana play'], ['kola', 'kOla', 'Worship of one spirit, through dance'],
     ['udupi', 'oDipu', 'Udupi'], ['ter', 'tEr', 'Temple car'], ['dasara', 'maarnemi', 'Dasara'], ['coast', 'kaDal', 'Sea'],
-    ['boats', 'ODa', 'Boat'], ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
+    ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
   ];
   $('stage').insertAdjacentHTML('afterbegin', slides.map(([p]) => `<figure class="${photos[p][2]}"><img alt="${label(p)}" decoding="async"></figure>`).join('')); $('placeArt').innerHTML = Art('house');
   const figs = $('stage').querySelectorAll('figure'); let slide = 0, playing = !isCalm(), timer;
   const ink = el => { el.classList.remove('inked'); void el.offsetWidth; el.classList.add('inked'); };
   const showSlide = n => {
     slide = (n + slides.length) % slides.length; const [, r, en] = slides[slide];
-    for (const i of [slide, (slide + 1) % slides.length]) { const img = figs[i].firstChild; if (!img.getAttribute('src')) img.src = `img/${slides[i][0]}.jpg?v=9f03dd3d`; } // this photo and the next, not all at once
+    for (const i of [slide, (slide + 1) % slides.length]) { const img = figs[i].querySelector('img:not(.soft)'); if (!img.getAttribute('src')) { img.src = `img/${slides[i][0]}.jpg?v=82e400c8`; if (!figs[i].classList.contains('zoom')) { const b = img.cloneNode(); b.className = 'soft'; b.alt = ''; figs[i].insertBefore(b, img); } } } // this photo and the next, not all at once
     figs.forEach((f, i) => { f.classList.toggle('on', i === slide); f.setAttribute('aria-hidden', i !== slide); });
     $('cap').innerHTML = `${tlS(r, 'keep inked')}<span><b>${T.nice(r)} &nbsp;<span lang="tcy-Knda">${T.kn(r)}</span></b><small>${M(r, en)}</small></span>`; $('cap').dataset.r = r;
   };
@@ -147,7 +147,7 @@
       art: 'gatti', words: ['gaTTi', 'pelakaayi', 'taaraayi'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' }
   ];
   const meaning = r => T.phrases.find(p => p[1] === r)[2];
-  const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=9f03dd3d" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
+  const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=82e400c8" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
     <div>${tlS(s.r, 't')}<h2>${t(s.h)}</h2>${knS(s.r)}<p>${num(inKn() ? KN.stories[s.h] : s.text[0])}</p><div class="vocab">${s.words.map(r => `<button data-r="${esc(r)}"><b>${T.nice(r)}</b><span>${M(r, meaning(r))}</span></button>`).join('')}</div><p style="font-size:14px"><a href="${s.src}">${s.by ? t('Read more: {x}', { x: s.by }) : t('Read more on Wikipedia')}</a></p></div></article>`).join('');
   $('stories').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPad(b.dataset.r); });
 
@@ -341,7 +341,7 @@
   const drawPad = () => {
     S.pad = pad.value; save(); const text = pad.value.trim();
     $('leaf').innerHTML = text ? `<span>${tlW(text)}</span>` : ''; $('kan').textContent = text ? T.kn(text) : '';
-    $('leaf').style.fontSize = text.length > 24 ? 'clamp(28px,4vw,44px)' : '';
+    $('leaf').dataset.empty = t('Your Tulu appears here in both scripts.'); $('leaf').style.fontSize = text.length > 24 ? 'clamp(28px,3vw,42px)' : ''; if (!text) $('kbF').hidden = true;
     $('gloss').innerHTML = text.split(/[\s,.?!]+/).filter(Boolean).slice(0, 14).map(w => { const { found, near } = T.look(w);
       return `<div><b>${T.nice(w, true)}</b>${found ? esc(all(found)) : near ? `${t('Not found.')}<br><button class="chip" data-from="${esc(w)}" data-to="${esc(near)}">${t('Use {x}', { x: esc(T.typed(near)) })}</button>` : `<span class="dim">${t('Not in the word list')}</span>`}</div>`; }).join('');
     const last = /\s$/.test(pad.value) ? '' : pad.value.split(/\s+/).pop();
@@ -349,7 +349,7 @@
     if (!$('pic').hidden) text ? makePic() : $('pic').hidden = true;
   };
   const setPad = v => { pad.value = T.typed(v); drawPad(); };
-  const openPad = r => { setPad(r); location.hash = 'write'; $('leaf').firstChild?.classList.add('inked'); };
+  const openPad = r => { setPad(r); location.hash = 'type'; $('leaf').firstChild?.classList.add('inked'); };
   pad.addEventListener('input', drawPad);
   $('sug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setPad(pad.value.replace(/\S*$/, '') + b.dataset.w + ' '); pad.focus(); } });
   $('gloss').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPad(pad.value.replace(b.dataset.from, b.dataset.to)); });
@@ -359,6 +359,8 @@
   $('kbC').innerHTML = cKeys.map(k => `<button data-c="${k}" aria-label="${k}a"><span class="tl">${T.cp(T.C[k][1])}</span><span class="kn">${T.C[k][0]}</span></button>`).join('');
   const drawKb = () => $('kbX').innerHTML = [['cut', 'No vowel'], ['space', 'Space'], ['back', 'Delete'], ['clear', 'Clear']].map(([x, l]) => `<button class="w" data-x="${x}">${t(l)}</button>`).join('');
   let fresh = false;
+  // Every vowel sign on the consonant just typed, one tap away
+  const drawForms = c => { const box = $('kbF'); box.hidden = !c; if (c) box.innerHTML = `<p>${t('{x} with every vowel', { x: inKn() ? T.C[c][0] : T.nice(c + 'a') })}</p><div class="kbg">${vKeys.map(v => `<button data-v="${v}" aria-label="${T.nice(c + v)}"><span class="tl">${T.tl(c + v)}</span><span class="kn">${T.kn(c + v)}</span></button>`).join('')}</div>`; };
   $('kb').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const { v, c, x } = b.dataset; let t = pad.value;
     if (c) { t += c + 'a'; fresh = true; }
@@ -367,7 +369,7 @@
     else if (x === 'space') { t += ' '; fresh = false; }
     else if (x === 'clear') { t = ''; fresh = false; }
     else { const s = T.read(t); t = s.length ? s.slice(0, -1).map((k, i, a) => k.x || (k.z ? "'" : k.n ? (/^[pbh]/.test(a[i + 1]?.c || '') ? 'm' : /^[TD]/.test(a[i + 1]?.c || '') ? 'N' : 'n') : k.c || k.v)).join('') : ''; fresh = false; }
-    setPad(t);
+    setPad(t); drawForms(fresh ? c : null);
   });
   const copy = (id, make) => $(id).addEventListener('click', async e => { const b = e.currentTarget, was = b.textContent; try { await navigator.clipboard.writeText(make(pad.value.trim())); b.textContent = t('Copied'); } catch { b.textContent = t('Couldn’t copy'); } setTimeout(() => b.textContent = was, 1400); });
   copy('cTl', T.tl); copy('cKn', T.kn);
@@ -440,92 +442,8 @@
   const drawNum = () => { const r = T.number(S.n); $('n').value = S.n; $('nBig').textContent = num(S.n); $('nRo').innerHTML = T.nice(r, true); $('nTl').innerHTML = tlW(r); $('nKn').textContent = T.kn(r); $('nLab').textContent = t('{n}. Slide to any number up to 100.', { n: S.n }); save(); };
   $('n').addEventListener('input', e => { S.n = +e.target.value; drawNum(); });
 
-  // Letters and tracing
-  const hint = { a:'u in but', aa:'a in car', i:'i in pig', ee:'ee in see', u:'u in put', oo:'oo in moon', e:'e in egg', E:'a in ate', ai:'i in ice', o:'o in obey', O:'o in old', au:'ow in how' };
-  const vowels = () => vKeys.filter(k => !(S.script === 'tl' && (k === 'E' || k === 'O'))), cons = cKeys;
-  const glyph = k => T.V[k] ? (S.script === 'tl' ? T.cp(T.V[k][2]) : T.V[k][0]) : S.script === 'tl' ? T.cp(T.C[k][1]) : T.C[k][0];
-  const name = k => !inKn() ? T.nice(T.V[k] ? k : k + 'a') : T.C[k] ? T.C[k][0] : S.script === 'tl' && k === 'e' ? 'ಎ, ಏ' : S.script === 'tl' && k === 'o' ? 'ಒ, ಓ' : T.V[k][0];
-  const cv = $('cv'), ctx = cv.getContext('2d');
-  const W = 600; cv.width = cv.height = W;
-  let strokes = [];
-  const face = () => S.script === 'tl' ? 'Mallige' : '"Tiro Kannada"';
-  // Size of the inked letter at 100px, read from its pixels because browsers measure text differently
-  let boxes = {};
-  const inkBox = () => {
-    const key = S.script + S.letter; if (boxes[key]) return boxes[key];
-    const o = document.createElement('canvas'), c = o.getContext('2d', { willReadFrequently: true }), w = o.width = 700, h = o.height = 520; c.font = `400 200px ${face()}`; c.fillText(glyph(S.letter), 120, 340);
-    const d = c.getImageData(0, 0, w, h).data; let l = w, t = h, r = 0, b = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 127) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
-    return boxes[key] = r > l ? [(l - 120) / 2, (t - 340) / 2, (r - 120) / 2, (b - 340) / 2] : [0, -50, 50, 0];
-  };
-  const inkSize = () => { const [l, t, r, b] = inkBox(), k = Math.min(430 / (r - l), 400 / (b - t), 6.2); return [(r - l) * k, (b - t) * k, k]; };
-  const drawGlyph = (c, fill) => { const [l, t, r, b] = inkBox(), k = inkSize()[2]; c.font = `400 ${100 * k}px ${face()}`; c.fillStyle = fill; c.fillText(glyph(S.letter), W / 2 - (l + r) / 2 * k, W / 2 - (t + b) / 2 * k); };
-  const drawInk = (c, width, color) => {
-    c.lineWidth = width; c.strokeStyle = color; c.lineJoin = c.lineCap = 'round';
-    for (const s of strokes) { c.beginPath(); s.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (s.length === 1) c.lineTo(s[0][0] + .1, s[0][1]); c.stroke(); }
-  };
-  // After a check: green is on the line, orange just off it, red away from it, and white dots mark what was missed
-  let result = null;
-  const drawCv = () => {
-    ctx.clearRect(0, 0, W, W); if (!S.free) drawGlyph(ctx, '#7a4a1a55');
-    if (!result) return drawInk(ctx, 20, '#a81510');
-    const { r, shown, ease } = result; ctx.lineJoin = ctx.lineCap = 'round';
-    if (S.free && shown) { ctx.save(); ctx.globalAlpha = .33; const o = document.createElement('canvas'); o.width = o.height = W; const c = o.getContext('2d'); c.lineWidth = 46; c.strokeStyle = '#7a4a1a'; c.lineJoin = c.lineCap = 'round'; for (const s of shown) { c.beginPath(); s.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (s.length === 1) c.lineTo(s[0][0] + .1, s[0][1]); c.stroke(); } ctx.drawImage(o, 0, 0); ctx.restore(); }
-    for (const s of r.ink) for (let i = 0; i < s.length; i++) { const p = s[i], q = s[i + 1] || [p[0] + .1, p[1]]; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.lineWidth = 18; ctx.strokeStyle = p[2] <= 13 * ease ? '#14703a' : p[2] <= 21 * ease ? '#d97706' : '#c8140c'; ctx.stroke(); }
-    if (shown) { ctx.fillStyle = '#fff'; for (const s of r.miss) s.forEach((p, i) => { if (p[2] > 20 * ease && i % 4 === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); } }); }
-  };
-  const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * W]; };
-  let drawing = false;
-  const wipe = () => { strokes = []; result = null; $('tNum').hidden = true; $('tMsg').textContent = S.free ? t('Write {x} from memory, then check it.', { x: name(S.letter) }) : ''; };
-  cv.addEventListener('pointerdown', e => { if (result) wipe(); drawing = true; cv.setPointerCapture(e.pointerId); strokes.push([pt(e)]); drawCv(); });
-  cv.addEventListener('pointermove', e => { if (!drawing) return; const all = e.getCoalescedEvents?.() || []; for (const p of all.length ? all : [e]) strokes[strokes.length - 1].push(pt(p)); drawCv(); });
-  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => drawing = false);
-  const drawGrid = () => {
-    const cell = k => `<button data-l="${k}" aria-pressed="${k === S.letter}" class="${(S.marks[S.script + k] || 0) >= 95 ? 'star' : S.marks[S.script + k] ? 'done' : ''}"><span class="keep ${S.script}">${glyph(k)}</span>${name(k)}</button>`;
-    $('gV').innerHTML = vowels().map(cell).join(''); $('gC').innerHTML = cons.map(cell).join('');
-    $('tScr').innerHTML = [['tl', 'Tulu lipi'], ['kn', 'Kannada']].map(([k, l]) => `<button class="chip" data-s="${k}" aria-pressed="${S.script === k}">${t(l)}</button>`).join('');
-    $('tMode').innerHTML = [['', 'Trace the letter'], ['1', 'Write from memory']].map(([m, l]) => `<button data-m="${m}" aria-pressed="${S.free === !!m}">${t(l)}</button>`).join('');
-    $('v-letters').classList.toggle('free', S.free && !result);
-  };
-  let base = T.C[S.letter] ? S.letter : 'k';
-  const pickLetter = k => {
-    if (S.script === 'tl' && (k === 'E' || k === 'O')) k = k.toLowerCase();
-    S.letter = k; wipe(); save(); drawGrid(); drawCv(); if (T.C[k]) base = k;
-    const h = hint[k] ? `, like ${S.script === 'tl' && k === 'e' ? 'e in egg or a in ate' : S.script === 'tl' && k === 'o' ? 'o in obey or o in old' : hint[k]}` : /^[TDNL]/.test(k) ? ', said with the tongue curled back' : /h$/.test(k) && !/^(sh|Sh|ch|h)$/.test(k) ? ', with a puff of breath' : '';
-    if (!S.free) $('tMsg').textContent = t('This is {x}{h}.', { x: name(k), h });
-    $('tOld').hidden = S.script !== 'tl' || !/^(i|ee|u|oo|y|s)$/.test(k); // drawn differently in the Unicode chart
-    $('gTitle').textContent = t('{x} with every vowel', { x: inKn() ? T.C[base][0] : T.nice(base + 'a') });
-    $('guni').innerHTML = ['a', 'aa', 'i', 'ee', 'u', 'oo', 'e', 'E', 'ai', 'o', 'O', 'au'].map(v => `<div>${tlS(base + v)}<br>${knS(base + v)}<span>${T.nice(base + v)}</span></div>`).join('');
-  };
-  for (const g of ['gV', 'gC']) $(g).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pickLetter(b.dataset.l); if (innerWidth < 860) cv.scrollIntoView({ block: 'center' }); } });
-  $('tClr').addEventListener('click', () => { wipe(); drawGrid(); drawCv(); });
-  $('tMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.free = !!b.dataset.m; pickLetter(S.letter); $('tMode').querySelector('[aria-pressed=true]').focus(); } });
-  $('tNxt').addEventListener('click', () => { const all = [...vowels(), ...cons]; pickLetter(all[(all.indexOf(S.letter) + 1) % all.length]); });
-  $('tScr').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.script = b.dataset.s; pickLetter(S.letter); } });
-  // The checker (hand.js) loads the first time this page opens. It reads the letter and measures it against the centre line.
-  let brain = null;
-  const wake = () => brain ||= new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'hand.js'; x.onload = () => ok(Hand); x.onerror = () => { brain = null; x.remove(); no(); }; document.head.append(x); });
-  const PASS = 85, STAR = 95;
-  $('tChk').addEventListener('click', async () => {
-    if (!strokes.length) { $('tMsg').textContent = t(S.free ? 'Write the letter first, then check it.' : 'Trace over the faint letter first, then check it.'); return; }
-    if (typeof Hand === 'undefined') $('tMsg').textContent = t('Checking…');
-    let H; try { H = await wake(); } catch { $('tMsg').textContent = t('The checker didn’t load. Check your connection and try again.'); return; }
-    const k = S.letter, [w, h] = inkSize(), guide = H.lines(S.script, k, w, h, W), said = H.read(strokes, S.script), top = said[0], mine = said.find(o => o.k === k).p;
-    const ease = Math.max(1, Math.min(1.2, 480 / cv.clientWidth)) * (S.free ? 1.5 : 1); let r, shown = guide;
-    if (S.free) { shown = H.fit(guide, strokes); const [ds, gs, z] = H.level(strokes, shown); r = H.score(ds, gs, ease); for (const l of [r.ink, r.miss]) for (const s of l) for (const p of s) { p[0] /= z; p[1] /= z; } }
-    else r = H.score(strokes, guide, ease);
-    // A different hand may puzzle the model. If ka is its best guess among letters and the shape fits, that counts too.
-    const knows = top.k === k || mine > .15 || (top.k === null && said[1].k === k && r.value >= 80), reads = knows || (!S.free && r.value >= STAR), good = r.value >= PASS && reads, value = reads ? r.value : Math.min(r.value, 60), id = S.script + k;
-    const was = S.marks[id] || 0, won = !good ? null : earn(() => { if (r.value > was) S.marks[id] = r.value; return C.award(S, (was < PASS ? C.P.letter : 0) + (was < STAR && r.value >= STAR ? C.P.star : 0)); });
-    if (S.free && !reads) shown = null;
-    result = { r, shown, ease }; save(); drawGrid(); drawCv();
-    const gap = r.miss.flat().filter(p => p[2] > 20 * ease).length > 5, sure = Math.round((top.k === k ? top.p : top.k === null ? mine / (1 - top.p) : mine) * 100);
-    const word = good && r.value >= STAR ? 'Perfect. The whole letter is on the line.' : good ? 'Very good. Only small slips are left.' : r.value >= 70 ? 'Close. Follow the middle of the letter more slowly where the line is red.' : 'Not yet. Clear it and follow the middle of the letter slowly.';
-    const ai = knows ? t('The AI reads it as {x} and is {p}% sure.', { x: `<b>${name(k)}</b>`, p: sure }) : top.k === null ? t('The AI can’t read it as a letter yet.') : t('The AI reads it as {a}, not {b}.', { a: `<b>${name(top.k)}</b>`, b: `<b>${name(k)}</b>` });
-    $('tNum').textContent = num(value); $('tNum').hidden = false; $('tNum').className = good ? 'good' : value >= 60 ? 'near' : 'low';
-    $('tMsg').innerHTML = [t(reads ? word : S.free ? 'Look at the letter in the list and try again.' : 'Part of the letter is missing or wrong.'), ai, gap && shown ? t('White dots show what you missed.') : '', won?.n ? `<b>${t('+{n} points', { n: won.n })}</b>` : '', won?.badges.length ? t('New badge: {x}', { x: won.badges.map(b => acct.badgeName(b)).join(', ') }) : ''].filter(Boolean).join(' ');
-    plus.sound(good ? 'ok' : value >= 60 ? 'part' : 'no'); if (won?.badges.length) plus.unlock(won.badges);
-    $('tOut').scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' });
-  });
+  // Letters: every letter and form, in write.js
+  const writer = Write({ S, $, t, num, esc, save, inKn, T, M, flat, isCalm, earn: f => earn(f), acct: () => acct, plus: () => plus, openPad: r => openPad(r) }), { drawGrid, drawCv } = writer, pickLetter = k => writer.pick(k);
 
   const drawSrcs = () => $('srcs').innerHTML = Object.entries(T.sources).filter(([, s]) => s[1]).map(([k, [n, u]]) => `<li><a href="${u}">${t(n)}</a>: ${t('{n} entries', { n: T.phrases.filter(p => p[3] === k).length })}</li>`).join('') + `<li><a href="https://www.omniglot.com/language/numbers/tulu.htm">Omniglot</a>: ${t('number spellings, cross-checked')}</li>`;
 
@@ -541,29 +459,30 @@
     S.lang = g; save(); document.documentElement.lang = g;
     for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.g === g);
     fixed.forEach(f => f()); for (const [id, en] of blocks) $(id).innerHTML = num(inKn() ? KN.html[id] : en);
-    figs.forEach((f, i) => f.firstChild.alt = label(slides[i][0])); titled();
-    drawSrcs(); drawLearn(); drawDay(); drawStories(); showSlide(slide); drawPlay(); drawKb(); drawPad(); drawSent(); drawList(); drawNum(); pickLetter(S.letter);
+    figs.forEach((f, i) => f.querySelector('img:not(.soft)').alt = label(slides[i][0])); titled();
+    drawSrcs(); drawLearn(); drawDay(); drawStories(); showSlide(slide); drawPlay(); drawKb(); drawPad(); drawSent(); drawList(); drawNum(); writer.draw();
     if (run) { if (run.quiz && run.answered && run.at < run.quiz.length) run.at++; if (run.quiz && run.at >= run.quiz.length) drawEnd(true); else drawRun(); $('lTitle').textContent = run.title(); }
     acct.draw(); info.draw(); drawTheme(); $('q').placeholder = t('Search in English or Tulu');
   };
   $('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.picked = true; setLang(b.dataset.g); ($('lang').querySelector('[aria-pressed=false]')).focus(); } });
 
-  const plus = Plus({ S, $, esc, t, num, T, M, flat, lessons, tlS, knS, both, glossOf, save, inKn, isCalm, go: h => location.hash = h, nextStep: () => nextStep(), next: () => nextStep()?.hash || 'certificate', acct: () => acct, redraw: () => drawLearn(), drawPage: () => acct.draw(), setLang: (g, pick) => { if (pick) S.picked = true; setLang(g); }, setShow: chooseShow, setTheme, setMotion, favChanged: () => { if (S.cat === 'Saved words' && !$('q').value) drawList(); }, openWord: r => { location.hash = 'phrases'; $('q').value = T.typed(r); drawList(); setTimeout(() => $('list').querySelector('button')?.focus({ preventScroll: true }), 60); } });
+  const plus = Plus({ letters: () => writer.totals(), S, $, esc, t, num, T, M, flat, lessons, tlS, knS, both, glossOf, save, inKn, isCalm, go: h => location.hash = h, nextStep: () => nextStep(), next: () => nextStep()?.hash || 'certificate', acct: () => acct, redraw: () => drawLearn(), drawPage: () => acct.draw(), setLang: (g, pick) => { if (pick) S.picked = true; setLang(g); }, setShow: chooseShow, setTheme, setMotion, favChanged: () => { if (S.cat === 'Saved words' && !$('q').value) drawList(); }, openWord: r => { location.hash = 'phrases'; $('q').value = T.typed(r); drawList(); setTimeout(() => $('list').querySelector('button')?.focus({ preventScroll: true }), 60); } });
   const info = Info({ S, $, t, num, esc, save, inKn, T, setTheme, canInstall: plus.canInstall });
   const acct = Account({ info, plus, S, $, esc, t, num, T, save, go: h => location.hash = h, inKn, tlW, petals, savePicture, redraw: () => { drawLearn(); drawGrid(); } });
 
   // Views follow the address: #write, #lesson-3 and so on
-  const views = ['learn', 'write', 'sentences', 'phrases', 'letters', 'tulunadu', 'about'], own = ['signin', 'me', 'top', 'certificate', 'privacy', 'terms', 'copyright', 'help', 'cards', 'talk'], moved = { numbers: 'phrases', practise: 'practice' };
+  const views = ['learn', 'write', 'phrases', 'tulunadu', 'about'], ways = ['letters', 'type', 'sentences'], own = ['signin', 'me', 'top', 'certificate', 'privacy', 'terms', 'copyright', 'help', 'cards', 'talk'], moved = { numbers: 'phrases', practise: 'practice' };
   const go = h => location.hash = h, games = { review: openReview, practice: openPractice, final: openFinal, daily: openDaily, race: openRace, pairs: openPairs };
   const titled = () => { const v = [...document.querySelectorAll('main > section')].find(s => !s.hidden), h = v?.id !== 'v-learn' && v?.querySelector('[tabindex="-1"]')?.textContent.trim(); document.title = h ? `${h} | ${t('Tulu Kalpuga')}` : t('Tulu Kalpuga'); };
   const route = first => {
     let h = location.hash.slice(1) || 'learn'; h = moved[h] || h;
-    const m = /^(lesson|test|letters|talk)-(\d+)$/.exec(h), view = m ? (m[1] === 'letters' ? 'letters' : m[1] === 'talk' ? 'page' : 'lesson') : games[h] ? 'lesson' : own.includes(h) ? 'page' : views.includes(h) ? h : 'learn';
+    const m = /^(lesson|test|letters|talk)-(\d+)$/.exec(h), view = ways.includes(h) ? 'write' : m ? (m[1] === 'letters' ? 'write' : m[1] === 'talk' ? 'page' : 'lesson') : games[h] ? 'lesson' : own.includes(h) ? 'page' : views.includes(h) ? h : 'learn';
     for (const v of [...views, 'lesson', 'page']) $('v-' + v).hidden = v !== view;
     document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (view === 'lesson' || view === 'page' ? 'learn' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     acct.hide(); if (view === 'page') { plus.leaveTalk(); acct.show(m ? 'talk' : h); }
-    if (m && m[1] === 'letters') { const set = C.abc.sets[m[2] - 1]; if (set) { S.script = 'tl'; pickLetter(set.find(k => !(S.marks['tl' + k] >= 85)) || set[0]); } }
-    if (m && m[1] === 'lesson') openLesson(+m[2]); else if (m && m[1] === 'test') openTest(+m[2]); else if (games[h]) games[h](); else if (view === 'learn') { drawLearn(); wind(); } else if (view === 'letters') { drawCv(); wake().catch(() => {}); }
+    if (view === 'write') writer.mode(m ? 'letters' : ways.includes(h) ? h : S.wmode || 'letters');
+    if (m && m[1] === 'letters') { const set = C.abc.sets[m[2] - 1]; if (set) { S.script = 'tl'; writer.showLetter(); pickLetter(set.find(k => !(S.marks['tl' + k] >= 85)) || set[0]); } }
+    if (m && m[1] === 'lesson') openLesson(+m[2]); else if (m && m[1] === 'test') openTest(+m[2]); else if (games[h]) games[h](); else if (view === 'learn') { drawLearn(); wind(); }
     titled();
     if (first !== true) { window.scrollTo(0, 0); $('v-' + view).querySelector('[tabindex="-1"]')?.focus({ preventScroll: true }); }
   };
@@ -572,11 +491,12 @@
   // Lessons finished before words came back for review: bring theirs in over the next few days
   if (S.lessons.length && !Object.keys(S.srs).length) { let i = 0; for (const l of lessons) if (S.lessons.includes(l.name)) for (const p of l.items) C.answer(S, p[0], true, Date.now() + 864e5 * (Math.floor(i++ / 12) - 1)); }
   for (const b of C.badges(S)) if (b[1]) S.won[b[0]] ??= 0;
-  Scene.still(isCalm); document.documentElement.classList.toggle('calm', isCalm()); $('drift').hidden = isCalm(); Scene.coast($('coast'));
-  document.fonts?.load?.('40px Mallige', T.tl('ka')).then(() => ambient = Scene.drift($('drift'), ['a', 'aa', 'i', 'u', 'k', 'g', 't', 'L', 'm', 'p', 'j', 'D', 'n', 'b', 'sh', 'h'].map(k => T.cp(T.V[k] ? T.V[k][2] : T.C[k][1])), () => isDark() ? '#f29a83' : '#8c2315'), () => {});
+  Scene.still(isCalm); document.documentElement.classList.toggle('calm', isCalm()); $('drift').hidden = isCalm();
+  ambient = Scene.shade($('drift'), isDark);
+  { const f = figs[slides.findIndex(s => s[0] === 'boats')], c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); f.append(c); if (isCalm() || navigator.connection?.saveData || !Scene.living(c, 'img/boats.jpg?v=82e400c8', 'img/coast-mask.webp?v=82e400c8')) c.remove(); }
   if (innerWidth <= 860) $('kb').open = false;
   setShow(S.show); pad.value = S.pad; setLang(S.lang); route(true); acct.start(); document.documentElement.classList.remove('wait');
-  const redo = () => { boxes = {}; drawCv(); };
+  const redo = () => writer.redo();
   document.fonts?.load?.('40px Mallige', T.tl('ka')).then(redo, () => {});
   document.fonts?.load?.('400 40px "Tiro Kannada"', 'ಕ').then(redo, () => {});
 }
