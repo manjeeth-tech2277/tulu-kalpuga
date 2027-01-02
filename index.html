@@ -105,6 +105,10 @@ kbd{display:inline-block;min-width:30px;text-align:center;border:1px solid var(-
 .card .row{margin-top:12px}
 
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) #drift{--pa:.2;--sa:.4}:root:not([data-theme=light]) #drift i:nth-child(3){background-image:url(img/bg/sea-night.svg)}:root:not([data-theme=light]) .shore{background-image:url(img/bg/shore-night.svg),linear-gradient(#0000,var(--bg) 34%)}}:root[data-theme=dark] #drift{--pa:.2;--sa:.4}:root[data-theme=dark] #drift i:nth-child(3){background-image:url(img/bg/sea-night.svg)}:root[data-theme=dark] .shore{background-image:url(img/bg/shore-night.svg),linear-gradient(#0000,var(--bg) 34%)}
+/* choosing and changing the language */
+.asklang{text-align:center}.asklang h2{display:grid;gap:2px;font-size:27px;margin:4px 30px 20px}.asklang h2 span+span{font-size:20px;color:var(--soft)}.asklang .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.asklang .two button{border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:20px 12px;display:grid;gap:4px;justify-items:center;transition:border-color .15s,transform .15s}.asklang .two button:hover{border-color:var(--link);transform:translateY(-2px)}.asklang .two b{font:400 31px/1.3 var(--old);color:var(--link)}.asklang .two span{font-size:15px;color:var(--soft);line-height:1.35}.asklang p{font-size:14px;margin:18px auto 0}@media(max-width:400px){.asklang .two{grid-template-columns:minmax(0,1fr)}.asklang .two button{padding:14px}}
+.endhd{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between}.endhd h1{margin:0}.tolang{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:22px;padding:0 16px;background:var(--bg)}.tolang:hover{border-color:var(--link)}.tolang .ic{width:19px;height:19px;stroke-width:1.7}.side .tolang{margin-bottom:14px}
+@media(min-width:361px) and (max-width:1199px){#lang::before{content:"";flex:none;align-self:center;width:18px;height:18px;margin:0 -6px 0 10px;background:var(--ink);-webkit-mask:var(--globe) center/contain no-repeat;mask:var(--globe) center/contain no-repeat;--globe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.500 9h17M3.500 15h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18'/%3E%3C/svg%3E")}}
 </style>
 </head>
 <body>
@@ -243,7 +247,7 @@ button.me{background:none;padding:0}.me{display:grid;place-items:center;flex:non
     <div class="pane" id="pBoard">
       <div class="phd"><div class="sgm" id="tMode" role="group" aria-label="How to practise"></div><span class="sp"></span><button class="ib" id="tPrv" aria-label="Previous letter"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="now" id="tNow"></span><button class="ib" id="tNxt" aria-label="Next letter"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><span class="sp"></span><div class="sgm" id="tScr" role="group" aria-label="Script"></div></div>
       <div class="cvw"><canvas id="cv" aria-label="Tracing area"></canvas><p id="tTip" aria-live="polite"></p></div>
-      <div id="tOut" hidden><div id="tHd"><b id="tVerd"></b><b id="tNum" hidden></b><button class="btn" id="tNxt2">Next letter</button></div><p id="tMsg" aria-live="polite"></p><div id="tStat"></div></div>
+      <div id="tOut" hidden><div id="tHd"><b id="tVerd"></b><b id="tNum" hidden></b><button class="btn" id="tNxt2">Next letter</button></div><p id="tMsg" aria-live="polite"></p><div id="tStat"></div><div id="tLang"></div></div>
       <div class="pf"><button class="btn" id="tUndo">Undo</button><button class="btn" id="tClr">Clear</button><span class="sp"></span><button class="btn go" id="tChk">Check</button></div>
     </div>
   </div>
@@ -359,10 +363,10 @@ footer{background:var(--red);color:#fff;font-size:15px}footer .temple{transform:
 <script src="course.js?v=97e98cd2"></script>
 <script src="firebase-config.js?v=e04abdc4"></script>
 <script src="info.js?v=dd9f3a38"></script>
-<script src="account.js?v=8b3d7c3c"></script>
+<script src="account.js?v=7315ba52"></script>
 <script src="scene.js?v=dca1d124"></script>
-<script src="write.js?v=19c1f385"></script>
-<script src="plus.js?v=e84c05fb"></script>
-<script src="app.js?v=1fd11bf1"></script>
+<script src="write.js?v=537a0d04"></script>
+<script src="plus.js?v=dd702b4e"></script>
+<script src="app.js?v=94c3d124"></script>
 </body>
 </html>

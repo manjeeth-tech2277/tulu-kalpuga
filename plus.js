@@ -95,6 +95,13 @@ const Plus = app => {
   };
   box.addEventListener('click', e => { const g = e.target.closest('[data-set]'), b = e.target.closest('[data-v]'); if (!g || !b) return; const k = g.dataset.set, v = b.dataset.v; if (k === 'lang') app.setLang(v, true); else if (k === 'show') app.setShow(v); else if (k === 'theme') app.setTheme(v); else if (k === 'goal') { S.goal = +v; save(); app.redraw(); } else if (k === 'motion') { S.motion = v === 'off' ? 'off' : ''; save(); app.setMotion(); } else if (k === 'mute') { S.mute = v === 'off'; save(); sound('ok'); } openSettings(); box.querySelector(`[data-set=${k}] [aria-pressed=true]`)?.focus(); });
 
+  // ---------- language ----------
+  // The first visit asks for it, in both languages. Closing the question keeps Kannada.
+  const globe = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.500 9h17M3.500 15h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18';
+  const askLang = () => { open(`<div class="asklang"><h2><span lang="kn">ಭಾಷೆ ಆರಿಸಿ</span><span lang="en">Choose your language</span></h2><div class="two"><button data-lang="kn" lang="kn" autofocus><b>ಕನ್ನಡ</b><span>ಕನ್ನಡದ ಮೂಲಕ ತುಳು ಕಲಿಯಿರಿ</span></button><button data-lang="en" lang="en"><b>English</b><span>Learn Tulu through English</span></button></div><p class="dim"><span lang="kn">ಪುಟದ ಮೇಲಿರುವ ಗುಂಡಿಯಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಬಹುದು.</span><br><span lang="en">You can change it any time with the button at the top.</span></p></div>`, { label: 'ಭಾಷೆ ಆರಿಸಿ. Choose your language', close: () => { S.picked = true; save(); } }); };
+  const langLink = () => `<button type="button" class="plain tolang" data-lang="${inKn() ? 'en' : 'kn'}" lang="${inKn() ? 'en' : 'kn'}">${svg(globe)}${inKn() ? 'See this in English' : 'ಇದನ್ನು ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ'}</button>`;
+  document.addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b) return; if (box.open) box.close(); app.setLang(b.dataset.lang, true); });
+
   // ---------- the app on the home screen, and working without internet ----------
   let prompt = null; const standalone = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; document.querySelectorAll('.inst').forEach(x => x.hidden = false); }); addEventListener('appinstalled', () => { prompt = null; toast(t('Installed. Look for Tulu Kalpuga on your home screen.')); });
@@ -238,5 +245,5 @@ const Plus = app => {
   const faq = n => `<div class="faq">${qa.slice(0, n).map(([q, en, kn]) => `<details><summary>${esc(inKn() ? qKn[q] : q)}</summary><p>${num(esc(inKn() ? kn : en))}</p></details>`).join('')}</div>`;
   const help = () => `<h1 tabindex="-1">${t('Help')}</h1>${faq()}<h2>${t('Keys on a computer')}</h2><table class="sums keys"><tbody>${[['/', 'Search'], ['1 2 3 4', 'Choose an answer'], ['Enter', 'Check, or continue'], ['← →', 'Move between cards or letters'], ['Space', 'Turn a flashcard']].map(([k, s]) => `<tr><th scope="row">${k.split(' ').map(x => `<kbd>${x}</kbd>`).join(' ')}</th><td>${t(s)}</td></tr>`).join('')}</tbody></table><h2>${t('Still stuck?')}</h2><p>${t('Write to us in the box below. We read every message.')}</p>`;
 
-  return { toast, open, sound, say, sayBtn, favBtn, acts, favs, medal, medals, unlock, markWon, showBadge, openSearch, openSettings, drawLearn, did, dueNow, calendar, solved, words, yearEnd: () => { const y = $('page').querySelector('.year'); if (y) y.scrollLeft = y.scrollWidth; }, canInstall, pages: { help, cards, talk }, talks, setDeck: (k, l) => deal(k, l), leaveTalk: () => chat = null, pic };
+  return { askLang, langLink, toast, open, sound, say, sayBtn, favBtn, acts, favs, medal, medals, unlock, markWon, showBadge, openSearch, openSettings, drawLearn, did, dueNow, calendar, solved, words, yearEnd: () => { const y = $('page').querySelector('.year'); if (y) y.scrollLeft = y.scrollWidth; }, canInstall, pages: { help, cards, talk }, talks, setDeck: (k, l) => deal(k, l), leaveTalk: () => chat = null, pic };
 };

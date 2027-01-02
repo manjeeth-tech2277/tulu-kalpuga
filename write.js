@@ -26,7 +26,7 @@ const Write = app => {
 
   // ---------- the board ----------
   const cv = $('cv'), ctx = cv.getContext('2d'); cv.width = cv.height = W * 2;
-  let strokes = [], result = null, boxes = {}, drawing = false, tab = 'letter', filter = 'all', find = '', brain = null, seq = [];
+  let strokes = [], result = null, boxes = {}, drawing = false, tab = 'letter', filter = 'all', find = '', brain = null, seq = [], tell = null, shownFor = '';
   const face = () => S.script === 'tl' ? 'Mallige' : '"Tiro Kannada"', probe = $('wHead'), css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
   // Size of the inked letter at 100px, read from its pixels because browsers measure text differently
   const inkBox = () => {
@@ -58,7 +58,7 @@ const Write = app => {
     if (shown) for (const s of r.miss) s.forEach((p, i) => { if (p[2] > 20 * ease && i % 5 === 0) { ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 7); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = no; ctx.stroke(); } });
   };
   const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * W, (e.clientY - b.top) / b.height * W]; };
-  const wipe = () => { strokes = []; result = null; $('tOut').hidden = true; $('tNum').hidden = true; $('tMsg').textContent = ''; $('tTip').hidden = false; $('tTip').textContent = t(S.free ? 'Write {x} from memory, then check it.' : 'Trace {x} along the dotted line, then check it.', { x: name(S.form) }); };
+  const wipe = () => { strokes = []; result = null; tell = null; shownFor = S.script + S.form; $('tOut').hidden = true; $('tNum').hidden = true; $('tMsg').textContent = ''; $('tTip').hidden = false; $('tTip').textContent = t(S.free ? 'Write {x} from memory, then check it.' : 'Trace {x} along the dotted line, then check it.', { x: name(S.form) }); };
   cv.addEventListener('pointerdown', e => { if (e.button) return; if (result) wipe(); drawing = true; cv.setPointerCapture(e.pointerId); strokes.push([pt(e)]); $('tTip').hidden = true; drawCv(); });
   cv.addEventListener('pointermove', e => { if (!drawing) return; const all = e.getCoalescedEvents?.() || []; for (const p of all.length ? all : [e]) strokes.at(-1).push(pt(p)); drawCv(); });
   for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => drawing = false);
@@ -135,11 +135,13 @@ const Write = app => {
     if (S.free && !reads) shown = null; result = { r, shown, ease }; save(); drawGrid(); drawCv();
     const gap = covered < .93, sure = Math.round((top.k === id ? top.p : top.k === null ? mine / (1 - top.p) : mine) * 100);
     const word = good && shape >= STAR ? 'Perfect. The whole letter is on the line.' : good ? 'Very good. Only small slips are left.' : extra > .8 ? 'There is much more ink than the letter needs. Clear it, and go over each line once.' : !reads ? S.free ? 'Look at the letter on the left and try again.' : 'Part of the letter is missing or wrong.' : shape >= 70 ? 'Close. Follow the middle of the letter more slowly where the line is red.' : 'Not yet. Clear it and follow the middle of the letter slowly.';
+    tell = () => { // also read again when the language changes
     const ai = !known ? t('Checked by its shape. The AI reader knows plain letters only.') : knows ? t('The AI reads it as {x} and is {p}% sure.', { x: `<b>${name(id)}</b>`, p: sure }) : top.k === null ? t('The AI can’t read it as a letter yet.') : t('The AI reads it as {a}, not {b}.', { a: `<b>${name(top.k)}</b>`, b: `<b>${name(id)}</b>` });
     $('tNum').textContent = num(value); $('tNum').hidden = false; $('tNum').className = good ? 'good' : value >= 60 ? 'near' : 'low';
     $('tVerd').textContent = t(good ? 'Accepted' : value >= 60 ? 'Almost' : 'Not yet'); const pc = (l, v, cls) => `<div><span>${t(l)}</span><b>${num(Math.round(v * 100))}%</b><i class="meter ${cls}"><i style="width:${Math.min(100, v * 100)}%"></i></i></div>`;
     $('tStat').innerHTML = pc('Letter covered', covered, covered > .92 ? 'g' : covered > .75 ? 'o' : 'r') + pc('Ink on the line', near, near > .8 ? 'g' : near > .6 ? 'o' : 'r') + pc('Extra ink', Math.min(9.99, extra), extra < .45 ? 'g' : extra < .8 ? 'o' : 'r');
     say([t(word), ai, gap && shown ? t('The dots show what you missed.') : '', won?.n ? `<b>${t('+{n} points', { n: won.n })}</b>` : '', won?.badges.length ? t('New badge: {x}', { x: won.badges.map(b => app.acct().badgeName(b)).join(', ') }) : ''].filter(Boolean).join(' '), good ? 'good' : value >= 60 ? 'near' : 'low');
+    $('tLang').innerHTML = app.plus().langLink(); }; tell();
     app.plus().sound(good ? 'ok' : value >= 60 ? 'part' : 'no'); if (won?.badges.length) app.plus().unlock(won.badges);
     $('tOut').scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' });
   });
@@ -156,6 +158,6 @@ const Write = app => {
     s.addEventListener('keydown', e => { const by = { ArrowLeft: -3, ArrowRight: 3 }[e.key]; if (by) { e.preventDefault(); setSplit((S.split || 44) + by); save(); } });
   }
   S.forms ??= {}; S.form ||= S.letter || 'k';
-  return { pick, drawGrid, drawCv, mode, wake, totals, redo: () => { boxes = {}; spines = {}; drawCv(); }, draw: () => { mode(S.wmode || 'letters'); pick(S.form); }, showLetter: () => tab = 'letter', glyph, roman, signs: mySigns, line: () => spine() };
+  return { pick, drawGrid, drawCv, mode, wake, totals, redo: () => { boxes = {}; spines = {}; drawCv(); }, draw: () => { const old = [strokes, result, tell], of = shownFor; mode(S.wmode || 'letters'); pick(S.form); if (old[0].length && of === shownFor) { [strokes, result, tell] = old; $('tTip').hidden = true; drawCv(); tell?.(); } }, showLetter: () => tab = 'letter', glyph, roman, signs: mySigns, line: () => spine() };
 };
 if (typeof module !== 'undefined') module.exports = Write;

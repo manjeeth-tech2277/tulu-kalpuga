@@ -95,7 +95,7 @@ const Account = app => {
   const linked = () => google && !!user?.providerData.some(p => p.providerId === 'google.com');
   const me = () => {
     const xp = C.total(S), l = C.level(xp), P = app.plus, all = C.badges(S), row = (h, v) => `<div><dt>${t(h)}</dt><dd>${v}</dd></div>`;
-    return `<div class="prof"><aside class="card side">
+    return `<div class="prof"><aside class="card side">${app.plus.langLink()}
         ${S.me ? `<div class="who2"><span class="ava">${esc((inKn() ? S.me.kn : S.me.en).slice(0, 1))}</span><div><h1 tabindex="-1">${esc(myName())}</h1><span class="tl keep" lang="tcy-Tutg">${leafName(S.me.kn)}</span></div></div>` : `<h1 tabindex="-1">${t('Your progress')}</h1>`}
         ${user ? `<p class="dim" id="saveState" aria-live="polite"></p>` : on ? `<p class="dim">${t('It’s only on this device now. Sign in to keep it and to join the leaderboard.')}</p>${link('signin', 'Sign in', 'go')}` : `<p class="dim">${t('Your progress is saved on this device.')}</p>`}
         <p class="lv"><b>${t('Level {n}', { n: l.n })}</b><span>${t('{n} points to the next', { n: l.to - xp })}</span><i class="meter"><i style="width:${(xp - l.from) / (l.to - l.from) * 100}%"></i></i></p>
