@@ -160,26 +160,37 @@
   const words = r => r.replace(/[?,]/g, '').split(/\s+/), long = r => words(r).length > 1;
   const learnt = () => { const k = lessons.filter(l => S.lessons.includes(l.name)).flatMap(l => l.items); return k.length > 11 ? k : lessons.slice(0, 4).flatMap(l => l.items); };
   // Question types. One word: meaning, pick the Tulu, true or not, read Tulu lipi, type it. A sentence: build it from tiles, fill the gap, meaning.
-  const kindOf = (r, i, easy) => easy ? ['mean', 'pick', 'tf'][i % 3] : long(r) ? ['build', 'gap', 'mean'][i % 3] : ['mean', 'pick', 'tf', S.show === 'kn' ? 'mean' : 'read', 'type', 'pick'][i % 6];
+  const kindOf = (r, i, easy) => easy ? ['mean', 'pick', 'tf'][i % 3] : long(r) ? ['build', 'gap', 'mean'][i % 3] : ['mean', 'pick', 'tf', S.show === 'kn' ? 'mean' : 'read', 'type', canSpell(r) ? 'spell' : 'pick'][i % 6];
   const differ = list => list.filter((p, i, a) => a.findIndex(q => M(q[0], q[1]) === M(p[0], p[1]) || T.kn(q[0]) === T.kn(p[0])) === i);
   const matchOf = (items, n = 5) => ({ kind: 'match', set: differ(shuffle(items)).slice(0, innerWidth < 600 ? n - 1 : n) }); // one pair fewer on a phone, so a board fits the screen
   const makeQuiz = (items, n, { easy, boards = 0 } = {}) => {
     const one = shuffle(items), two = shuffle(items), list = [...one, ...two].slice(0, n - boards), at = Math.floor(rnd() * 6);
     return [...Array.from({ length: boards }, () => matchOf(items)), ...list.map((it, i) => ({ it, kind: kindOf(it[0], at + i + (i >= one.length ? 1 : 0), easy) }))];
   };
+  const canSpell = r => { const n = S.show === 'kn' ? 0 : T.letters(r).length; return n > 1 && n < 6; };
+  // A lesson asks about every one of its words: first to know it when they see it, then to produce it
+  const lessonQuiz = items => {
+    const n = Math.max(7, Math.min(13, items.length)), list = [...shuffle(items), ...shuffle(items)].slice(0, n), half = Math.ceil(n / 2), a = Math.floor(rnd() * 4), lipi = S.show !== 'kn';
+    return [matchOf(items), ...list.map((it, i) => { const r = it[0], early = i < half; return { it, kind: long(r) ? (early ? ['mean', 'gap'] : ['build', 'gap', 'build', 'mean'])[(a + i) % (early ? 2 : 4)] : early ? ['mean', 'pick', 'tf', lipi ? 'read' : 'pick'][(a + i) % 4] : [canSpell(r) ? 'spell' : 'pick', 'type', 'pick', canSpell(r) ? 'spell' : 'type'][(a + i) % 4] }; })];
+  };
   const letterQuiz = n => shuffle(C.letters).slice(0, n).map((k, i) => ({ k, kind: i % 2 ? 'find' : 'see' }));
-  const begin = o => { clearInterval(ticker); run = { at: 0, right: 0, wrong: 0, part: 0, half: 0, log: [], speed: 0, secs: 0, answered: false, quiz: null, walk: [], ...o }; drawRun(); };
+  const begin = o => { clearInterval(ticker); run = { at: 0, right: 0, wrong: 0, part: 0, half: 0, log: [], speed: 0, secs: 0, answered: false, quiz: null, walk: [], ...o }; run.n = run.quiz?.length || 0; drawRun(); };
+  // Sentences that a lesson's words fit into as they are
+  const frames = { give: ['{w} korle', 'Give me some {x} (respectful)', x => `ಸ್ವಲ್ಪ ${x} ಕೊಡಿ`], like: ['enk {w} iShTa', 'I like {x}', x => `ನನಗೆ ${x} ಇಷ್ಟ`], where: ['{w} Olu uNDu?', 'Where is the {x}?', x => `${x} ಎಲ್ಲಿದೆ?`] };
+  const fitsIn = (r, en) => /^[A-Za-z]+( [a-z]+)?$/.test(en) && /^[\u0C80-\u0CFF\u200C\u200D]+( [\u0C80-\u0CFF\u200C\u200D]+)?$/.test(KN.phrases[r] || '') && !['dikkel', 'kaayi', 'parand'].includes(r);
+  const tipHtml = s => esc(s).replace(/\[([^\]]+)\]/g, (m, w) => inKn() ? `<b class="kn">${T.kn(w)}</b>` : `<b class="ro">${T.nice(w, true)}</b>`);
   const openLesson = id => {
     const l = lessons[id - 1]; if (!l) return go('learn');
-    const k = Math.round(l.items.length / 4), walk = []; let from = 0; // three to five cards, then a warm-up with the same words
+    const k = Math.round(l.items.length / 4), walk = Tips[l.name] ? [{ tip: Tips[l.name] }] : []; let from = 0; // three to five cards, then a warm-up with the same words
     for (let i = 0; i < k; i++) { const to = Math.round(l.items.length * (i + 1) / k), part = l.items.slice(from, to); walk.push(...part.map(it => ({ it })), { ...matchOf(part), warm: true }); from = to; }
-    begin({ l, title: () => t(l.name), walk, pay: 'lesson' });
+    const fits = UseIt[l.name], plain = l.items.filter(([r, en]) => !/ /.test(r) && fitsIn(r, en)); if (fits && plain.length > 2) walk.push({ use: fits, set: plain, w: 0, f: 0 });
+    begin({ l, title: () => t(l.name), walk, pay: 'lesson', retry: true });
   };
-  const openPractice = () => { const weak = shuffle(flat.filter(p => S.miss[p[0]])).slice(0, 6), rest = shuffle(learnt().filter(p => !weak.includes(p))); begin({ title: () => t('Mixed practice'), quiz: shuffle(makeQuiz([...weak, ...rest.slice(0, 10 - weak.length)], 10)), again: openPractice }); };
+  const openPractice = () => { const weak = shuffle(flat.filter(p => S.miss[p[0]])).slice(0, 6), rest = shuffle(learnt().filter(p => !weak.includes(p))); begin({ title: () => t('Mixed practice'), retry: true, quiz: shuffle(makeQuiz([...weak, ...rest.slice(0, 10 - weak.length)], 10)), again: openPractice }); };
   const openTest = id => { const u = C.units.find(u => u.id === id); if (!u) return go('learn'); begin({ title: () => t('Unit {n} test', { n: C.place(id) }), quiz: u.sets ? letterQuiz(10) : makeQuiz(u.groups.flatMap(g => T.groups[g]), 10, { boards: 1 }), test: id, pay: 'test', again: () => openTest(id) }); };
   const openFinal = () => { if (!C.finalOpen(S) && !C.passed(S, 'f')) return go('learn'); begin({ title: () => t('Final test'), quiz: [...makeQuiz(flat, 24, { boards: 2 }), ...letterQuiz(6)], test: 'f', pay: 'final', again: openFinal }); };
   const openDaily = () => { rnd = C.dice(C.dayNo()); let quiz; try { quiz = makeQuiz(learnt(), 10, { boards: 1 }); } finally { rnd = Math.random; } begin({ title: () => t('Daily challenge'), quiz, daily: true, pay: 'daily', again: openDaily }); };
-  const openReview = () => { const due = C.due(S, flat.map(p => p[0])).slice(0, 12).map(r => flat.find(p => p[0] === r)); if (!due.length) return go('learn'); begin({ title: () => t('Review'), quiz: shuffle(due).map((it, i) => ({ it, kind: C.stepOf(S, it[0]) < 2 ? ['mean', 'pick', 'tf'][i % 3] : kindOf(it[0], i) })), review: true, again: openReview }); };
+  const openReview = () => { const due = C.due(S, flat.map(p => p[0])).slice(0, 12).map(r => flat.find(p => p[0] === r)); if (!due.length) return go('learn'); begin({ title: () => t('Review'), quiz: shuffle(due).map((it, i) => ({ it, kind: C.stepOf(S, it[0]) < 2 ? ['mean', 'pick', 'tf'][i % 3] : kindOf(it[0], i) })), review: true, retry: true, again: openReview }); };
   const openPairs = () => begin({ title: () => t('Match the pairs'), quiz: [0, 1, 2].map(() => matchOf(learnt(), 6)), pairs: true, again: openPairs });
   const openRace = () => begin({ title: () => t('One-minute race'), race: true, again: openRace });
   const startRace = () => {
@@ -187,10 +198,26 @@
     ticker = setInterval(() => { const left = run.until - performance.now(); if (run !== mine || $('v-lesson').hidden) return clearInterval(ticker); $('lPos').textContent = t('{n} seconds left', { n: Math.max(0, Math.ceil(left / 1000)) }); $('lBar').style.width = `${Math.max(0, left / 600)}%`; if (left <= 0) { clearInterval(ticker); run.at = run.quiz.length; drawEnd(); } }, 200);
   };
   const starRow = n => `<span class="stars" role="img" aria-label="${t('{n} of 3 stars', { n })}">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
-  const wordsHtml = r => r.split(/[\s,?]+/).filter(Boolean).map(w => `<div><b>${T.nice(w, true)}</b>${esc(glossOf(w))}</div>`).join('');
+  // A word's meaning inside this phrase: its own entry if the phrase needs one, else the entry with exactly this spelling
+  const counts = { 1: ['one', 'ಒಂದು'], 2: ['two', 'ಎರಡು'], 3: ['three', 'ಮೂರು'], 10: ['ten', 'ಹತ್ತು'], 20: ['twenty', 'ಇಪ್ಪತ್ತು'] };
+  const meansHere = (r, w) => {
+    const own = T.inPhrase[r]?.[w] || (w === 'ee' ? ['you (to a friend)', 'ನೀನು'] : null); if (own) return own[+inKn()];
+    const all1 = T.look(w).found || [], f = all1.filter(x => x.ro === T.ro(w)), best = f.length ? f : all1, n = best.find(x => counts[x.en]); if (n) return counts[n.en][+inKn()];
+    const s = all(best.some(x => x.form) ? best.filter(x => x.form) : best); return inKn() ? s : s.replace(/^(Today|Yesterday|Tomorrow)$/, x => x.toLowerCase());
+  };
+  const wordsHtml = r => r.split(/[\s,?]+/).filter(Boolean).map(w => `<div><b>${T.nice(w, true)}</b>${esc(meansHere(r, w))}</div>`).join('');
+  // A phrase from the lessons that uses this word
+  const longOnes = flat.filter(p => / /.test(p[0]));
+  const inUse = r => { const w = r.replace(/[?,]/g, ''); if (/ /.test(w)) return null; if (T.uses[w]) return flat.find(p => p[0] === T.uses[w]); return longOnes.filter(p => p[0].replace(/[?,]/g, '').split(' ').includes(w)).sort((a, b) => (a[2] === 'built') - (b[2] === 'built') || Math.abs(a[0].split(' ').length - 3) - Math.abs(b[0].split(' ').length - 3))[0]; };
   const both = q => `${knS(q)} ${tlS(q)}`;
   // Three wrong choices: two from the same lesson where there are enough, and always the same sort of thing (a word or a sentence)
-  const others = (it, n = 3) => { const same = p => long(p[0]) === long(it[0]), near = shuffle(T.groups[groupOf.get(it[0])].filter(same)).slice(0, n), far = shuffle(flat.filter(same)); return differ([it, ...near, ...far]).slice(1, n + 1); };
+  const unitOfWord = r => { const u = C.units.find(u => u.groups?.includes(groupOf.get(r))); return u ? u.groups.flatMap(g => T.groups[g]) : flat; };
+  const others = (it, n = 3) => {
+    const out = [it], alike = (p, q) => T.kn(p[0]) === T.kn(q[0]) || M(p[0], p[1]) === M(q[0], q[1]);
+    for (const list of [() => T.groups[groupOf.get(it[0])], () => unitOfWord(it[0]), learnt, () => flat]) for (const p of shuffle(list())) { if (out.length > n) return out.slice(1); if (long(p[0]) === long(it[0]) && !out.some(q => alike(p, q))) out.push(p); }
+    return out.slice(1);
+  };
+  const otherWords = (r, mine) => [...new Set([...shuffle(unitOfWord(r).filter(p => long(p[0])).flatMap(p => words(p[0]))), ...shuffle(flat.filter(p => long(p[0])).flatMap(p => words(p[0])))])].filter(w => !mine.includes(w));
   const board = q => {
     q.left ||= shuffle(q.set.map((p, i) => i)); q.right ||= shuffle(q.set.map((p, i) => i)); q.ok ||= []; q.slips ||= 0;
     const cell = (side, i) => { const p = q.set[i], on = q.pick && q.pick[0] === side && q.pick[1] === i; return `<button data-m="${side}${i}" class="${q.ok.includes(i) ? 'gone ' + (q.off?.includes(i) ? 'part' : 'ok') : ''} ${q.bad?.includes(side + i) ? 'no' : ''}" aria-pressed="${!!on}" ${q.ok.includes(i) ? 'disabled' : ''}>${side === 'a' ? `<b>${T.nice(p[0], true)}</b><small>${both(p[0])}</small>` : esc(M(p[0], p[1]))}</button>`; };
@@ -198,10 +225,10 @@
   };
   // One dash for each question: green right, orange partly right, red wrong
   const kindOfMark = m => m === 1 ? 'ok' : m ? 'part' : 'no';
-  const drawSegs = () => { const on = !!run.quiz && !run.race; $('lSeg').hidden = !on; $('lMeter').hidden = on; $('lSeg').innerHTML = on ? run.quiz.map((q, i) => `<i class="${i < run.log.length ? kindOfMark(run.log[i]) : i === run.at ? 'now' : ''}"></i>`).join('') : ''; };
+  const drawSegs = () => { const on = !!run.quiz && !run.race; $('lSeg').hidden = !on; $('lMeter').hidden = on; $('lSeg').innerHTML = on ? run.quiz.slice(0, run.n).map((q, i) => `<i class="${i < run.log.length ? kindOfMark(run.log[i]) : i === run.at ? 'now' : ''}"></i>`).join('') : ''; };
   const langBtn = () => { const g = inKn() ? 'en' : 'kn', b = $('lLang'); b.dataset.lang = b.lang = g; b.textContent = g === 'en' ? 'English' : 'ಕನ್ನಡ'; }; // on a phone the lesson fills the screen, so it has its own language button
   const drawRun = () => {
-    const { walk, quiz, at } = run, total = walk.length + (quiz || run.l ? quiz?.length || 8 : 1), pos = quiz ? walk.length + at : at; $('card').className = ''; langBtn();
+    const { walk, quiz, at } = run, total = walk.length + (quiz || run.l ? run.n || 8 : 1), pos = quiz ? walk.length + at : at; $('card').className = ''; langBtn();
     $('lTitle').textContent = run.title(); if (!run.race) $('lBar').style.width = `${pos / total * 100}%`; drawSegs();
     if (run.race && !quiz) { $('lPos').textContent = ''; $('lBar').style.width = '100%';
       $('card').innerHTML = `<h1 tabindex="-1">${t('How many can you get right in one minute?')}</h1><p>${t('The next question comes by itself. Wrong answers take a little longer.')}</p>${S.top.race ? `<p><b>${t('Your best: {n}', { n: S.top.race })}</b></p>` : ''}<div class="row" style="margin-top:24px"><button class="btn go" id="raceGo">${t('Start')}</button><a class="btn" href="#learn">${t('Not now')}</a></div>`; return; }
@@ -209,13 +236,16 @@
       const s = walk[at], last = at === walk.length - 1, foot = `<div class="act"><div id="msg" aria-live="polite" ${s.warm ? '' : 'hidden'}></div><div class="foot"><button class="btn" id="prev" ${at ? '' : 'disabled style="visibility:hidden"'}>${t('Back')}</button><button class="btn go" id="next">${t(last ? 'Check what I learnt' : 'Next')}</button></div></div>`;
       $('lPos').textContent = t('{a} of {b}', { a: at + 1, b: walk.length });
       if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div>${foot}`; return; }
-      const [r, en, src] = s.it;
+      if (s.tip) { const n = run.l.items.length; $('card').innerHTML = `<h1>${t(run.l.name)}</h1><p class="dim">${t(run.l.items.some(p => long(p[0])) ? '{n} words and phrases' : '{n} words', { n })}</p><div class="tip"><h3>${t('Good to know')}</h3><p>${tipHtml(s.tip[+inKn()])}</p></div><ul class="peek">${run.l.items.slice(0, 12).map(p => `<li>${esc(M(p[0], p[1]))}</li>`).join('')}</ul>${foot}`; return; }
+      if (s.use) { const f = frames[s.use[s.f]], [w, e] = s.set[s.w], line = f[0].replace('{w}', w), mean = inKn() ? f[2](M(w, e)) : f[1].replace('{x}', /^(Brahmi|Malabar)/.test(e) ? e : e.toLowerCase());
+        $('card').innerHTML = `<p class="dim">${t('Use the words in a sentence. Tap one to change it.')}</p>${s.use.length > 1 ? `<div class="seg two usef" role="group">${s.use.map((k, i) => `<button type="button" data-f="${i}" aria-pressed="${i === s.f}">${t({ give: 'Ask for it', like: 'Say you like it', where: 'Ask where it is' }[k])}</button>`).join('')}</div>` : ''}<div class="usebox" aria-live="polite"><div class="ro">${T.nice(line, true)}</div><div class="both">${both(line)}</div><div class="en">${esc(mean)}</div></div><div class="usew">${s.set.map(([x], i) => `<button type="button" class="chip" data-w="${i}" aria-pressed="${i === s.w}">${T.nice(x, true)}</button>`).join('')}</div><p class="dim small">${t('Built from lesson rules')}</p>${foot}`; return; }
+      const [r, en, src] = s.it, ex = inUse(r);
       $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="withacts"><div class="ro">${T.nice(r, true)}</div>${plus.acts(r)}</div><div class="en">${esc(M(r, en))}</div>
-        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}${T.also[r] ? `<p>${t('People also say {x}', { x: T.also[r].map(a => `<b>${T.nice(a, true)}</b> ${both(a)}`).join(', ') })}</p>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
+        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}${ex && ex[0] !== r ? `<p class="inuse"><span class="dim">${t('You’ll see it in')}</span><b class="ro">${T.nice(ex[0], true)}</b><span>${both(ex[0])}</span><span>${esc(M(ex[0], ex[1]))}</span></p>` : ''}${T.also[r] ? `<p>${t('People also say {x}', { x: T.also[r].map(a => `<b>${T.nice(a, true)}</b> ${both(a)}`).join(', ') })}</p>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
       return;
     }
     if (at >= quiz.length) return drawEnd();
-    const q = quiz[at], { kind } = q; run.answered = false; q.t0 ||= performance.now(); if (!run.race) $('lPos').textContent = t('{a} of {b}', { a: at + 1, b: quiz.length });
+    const q = quiz[at], { kind } = q; run.answered = false; q.t0 ||= performance.now(); if (!run.race) $('lPos').textContent = q.redo ? t('Once more') : t('{a} of {b}', { a: at + 1, b: run.n });
     const tl = k => T.cp(T.V[k] ? T.V[k][2] : T.C[k][1]), abc = k => T.nice(T.V[k] ? k : k + 'a'), [a, b] = C.parOf(kind), ask = s => `<p class="dim">${t(s)}</p>`, big = r => `<div class="ro" style="font-size:34px">${T.nice(r, true)}</div><div style="font-size:26px">${both(r)}</div>`;
     let html = '';
     if (q.k) {
@@ -225,39 +255,47 @@
         : `${ask('Find this letter in Tulu lipi')}<h2><span class="kn keep">${(T.V[q.k] || T.C[q.k])[0]}</span> &nbsp; ${abc(q.k)}</h2><div class="opts two">${q.opts.map(k => `<button data-ok="${k === q.k ? 1 : ''}" aria-label="${abc(k)}"><span class="tl keep" style="font-size:36px">${tl(k)}</span></button>`).join('')}</div>`;
     } else if (kind === 'match') html = `${ask('Tap a Tulu word, then its meaning')}<div class="pairs" id="board">${board(q)}</div>`;
     else {
-      const [r, en] = q.it, h2 = `<h2>${esc(M(r, en))}</h2>`; if (!q.opts && !['build', 'type', 'gap', 'tf'].includes(kind)) q.opts = shuffle([q.it, ...others(q.it)]);
-      if (kind === 'build' && !q.tiles) { const mine = words(r), extra = shuffle([...new Set(flat.filter(p => long(p[0]) && p[0] !== r).flatMap(p => words(p[0])))].filter(w => !mine.includes(w))).slice(0, 2); q.tiles = shuffle([...mine, ...extra]); q.put = []; }
-      if (kind === 'gap' && !q.opts) { const w = words(r), i = Math.floor(Math.random() * w.length); q.hole = i; const size = w[i].length; q.opts = shuffle([w[i], ...shuffle([...new Set(flat.filter(p => long(p[0])).flatMap(p => words(p[0])))].filter(x => !w.includes(x) && Math.abs(x.length - size) < 4)).slice(0, 2)]); }
+      const [r, en] = q.it, h2 = `<h2>${esc(M(r, en))}</h2>`; if (!q.opts && !['build', 'spell', 'type', 'gap', 'tf'].includes(kind)) q.opts = shuffle([q.it, ...others(q.it)]);
+      if (kind === 'build' && !q.tiles) { const mine = words(r), extra = otherWords(r, mine).slice(0, 2); q.tiles = shuffle([...mine, ...extra]); q.put = []; }
+      if (kind === 'spell' && !q.tiles) { const mine = T.letters(r), extra = [...new Set(shuffle(unitOfWord(r).filter(p => !long(p[0]))).flatMap(p => T.letters(p[0])))].filter(c => !mine.includes(c)).slice(0, mine.length > 3 ? 1 : 2); q.tiles = shuffle([...mine, ...extra]); q.put = []; }
+      if (kind === 'gap' && !q.opts) { const w = words(r), i = Math.floor(Math.random() * w.length); q.hole = i; const size = w[i].length; q.opts = shuffle([w[i], ...otherWords(r, w).filter(x => Math.abs(x.length - size) < 4).slice(0, 2)]); }
       if (kind === 'tf' && !q.said) q.said = Math.random() < .5 ? q.it : others(q.it, 1)[0];
-      const tile = (w, i) => `<button class="tile" data-t="${i}">${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small></button>`;
-      html = {
+      const spell = kind === 'spell', help = C.letters.filter(k => S.marks['tl' + k] >= 85).length < 15, face = w => spell ? `<span class="tl keep">${T.tl(w)}</span>${help || q.slow ? `<small>${inKn() ? w : T.nice(T.ro(w))}</small>` : ''}` : `${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small>`, tile = (w, i) => `<button class="tile${spell ? ' lt' : ''}" data-t="${i}" data-v="${esc(w)}">${face(w)}</button>`;
+      const kinds = {
         mean: () => `${ask('What does this mean?')}${big(r)}<div class="opts">${q.opts.map(p => `<button data-ok="${p[0] === r ? 1 : ''}">${esc(M(p[0], p[1]))}</button>`).join('')}</div>`,
         pick: () => `${ask('How do you say this in Tulu?')}${h2}<div class="opts">${q.opts.map(p => `<button data-ok="${p[0] === r ? 1 : ''}"><span class="ro" style="font-size:21px">${T.nice(p[0], true)}</span> &nbsp; ${both(p[0])}</button>`).join('')}</div>`,
         read: () => `${ask('Read the Tulu lipi. Which word is it?')}<div class="leaf tl keep" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="opts two">${q.opts.map(p => `<button data-ok="${p[0] === r ? 1 : ''}"><span class="ro" style="font-size:21px">${T.nice(p[0], true)}</span> &nbsp; <span class="kn keep">${T.kn(p[0])}</span></button>`).join('')}</div>`,
         tf: () => `${ask('Is this right?')}${big(r)}<h2 style="margin-top:14px">= ${esc(M(q.said[0], q.said[1]))}</h2><div class="opts two">${[1, 0].map(y => `<button data-ok="${!!y === (q.said === q.it) ? 1 : ''}">${t(y ? 'Yes, that’s right' : 'No, that’s wrong')}</button>`).join('')}</div>`,
         gap: () => `${ask('Which word is missing?')}${h2}<div class="ro gapline">${words(r).map((w, i) => i === q.hole ? '<u aria-hidden="true">&nbsp;</u>' : T.nice(w, true)).join(' ')}${/\?$/.test(r) ? '?' : ''}</div><div class="opts two">${q.opts.map(w => `<button data-ok="${w === words(r)[q.hole] ? 1 : ''}"><span class="ro" style="font-size:21px">${T.nice(w, true)}</span> &nbsp; ${both(w)}</button>`).join('')}</div>`,
-        build: () => `${ask('Tap the words in the right order')}${h2}<div class="slot" aria-label="${t('Your answer')}">${q.put.map(i => tile(q.tiles[i], i)).join('')}</div><div class="tiles">${q.tiles.map((w, i) => q.put.includes(i) ? `<span class="tile gone" aria-hidden="true">${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small></span>` : tile(w, i)).join('')}</div>`,
-        type: () => `${ask('Write this in Tulu, in English letters or Kannada script')}${h2}<input class="field" id="ans" style="margin-top:18px" aria-label="${t('Your answer')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><div class="foot" style="justify-content:start"><button class="btn go" id="chk">${t('Check')}</button></div>`
-      }[kind]();
+        spell: () => inOrder('Write it in Tulu lipi. Tap the letters in order.'), build: () => inOrder('Tap the words in the right order')
+      }; const inOrder = s => `${ask(s)}${h2}${spell ? `<p class="spellh"><span class="ro">${T.nice(r, true)}</span> <span class="kn keep">${T.kn(r)}</span></p>` : ''}<div class="slot" aria-label="${t('Your answer')}">${q.put.map(i => tile(q.tiles[i], i)).join('')}</div><div class="tiles">${q.tiles.map((w, i) => q.put.includes(i) ? `<span class="tile gone${spell ? ' lt' : ''}" aria-hidden="true">${face(w)}</span>` : tile(w, i)).join('')}</div>`;
+      Object.assign(kinds, { type: () => `${ask('Write this in Tulu, in English letters or Kannada script')}${h2}<input class="field" id="ans" style="margin-top:18px" aria-label="${t('Your answer')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><div class="foot" style="justify-content:start"><button class="btn go" id="chk">${t('Check')}</button></div>` });
+      html = kinds[kind]();
     }
     const gone = (performance.now() - q.t0) / 1000; // the bar starts full and empties as the speed points run out
-    $('card').innerHTML = `${run.pay ? `<div class="speed" title="${t('Speed points')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><i><i style="animation-duration:${b - a}s;animation-delay:${a - gone}s"></i></i></div>` : ''}${html}<div class="act ${kind === 'build' ? '' : 'idle'}" id="act"><div id="msg" aria-live="polite"></div><div class="foot"><span id="inRow"></span>${kind === 'build' ? `<button class="btn go" id="chkB" ${q.put.length ? '' : 'disabled'}>${t('Check')}</button>` : ''}<button class="btn go" id="qnext" hidden>${t('Continue')}</button></div></div>`;
+    $('card').innerHTML = `${q.redo ? `<p class="redo">${t('You missed this one. Try it once more.')}</p>` : ''}${run.pay && !q.redo ? `<div class="speed" title="${t('Speed points')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><i><i style="animation-duration:${b - a}s;animation-delay:${a - gone}s"></i></i></div>` : ''}${html}<div class="act ${['build', 'spell'].includes(kind) ? '' : 'idle'}" id="act"><div id="msg" aria-live="polite"></div><div class="foot"><span id="inRow"></span>${['build', 'spell'].includes(kind) ? `<button class="btn go" id="chkB" ${q.put.length ? '' : 'disabled'}>${t('Check')}</button>` : ''}<button class="btn go" id="qnext" hidden>${t('Continue')}</button></div></div>`;
+  };
+  // Once more: no points, and a word that is missed again comes back one last time
+  const redone = (got, text, q) => {
+    const [r] = q.it, m = got === 1 ? 'ok' : got ? 'part' : 'no'; run.answered = true; plus.sound(got === 1 ? 'ok' : 'no'); if (!got && q.redo < 2) run.quiz.push({ it: q.it, kind: 'mean', redo: q.redo + 1 });
+    $('card').classList.add('told'); $('act').className = 'act ' + m; $('msg').className = m; $('msg').innerHTML = `<span>${text} ${plus.sayBtn(r)}</span>`; $('qnext').hidden = false; $('qnext').focus({ preventScroll: true });
   };
   // got: 1 right, 0.5 partly right, 0 wrong. Partly right counts as half, and costs half as much care.
   const mark = (got, text) => {
-    got = +got; const q = run.quiz[run.at], secs = (performance.now() - q.t0) / 1000, r = q.it?.[0], slips = q.slips || 0, ok = got === 1;
+    got = +got; const q = run.quiz[run.at]; if (q.redo) return redone(got, text, q); const secs = (performance.now() - q.t0) / 1000, r = q.it?.[0], slips = q.slips || 0, ok = got === 1;
     if (r) { if (!got) S.miss[r] = 2; else if (!ok) S.miss[r] ||= 1; else if (S.miss[r] && !--S.miss[r]) delete S.miss[r]; } // a missed word comes back until it has been right twice
     if (q.kind === 'match') q.set.forEach((p, i) => C.stepOf(S, p[0]) >= 0 && C.answer(S, p[0], !q.off?.includes(i))); else if (r && (got || C.stepOf(S, r) >= 0) && (got === 1 || !got)) { if (run.l || run.review || C.stepOf(S, r) >= 0) C.answer(S, r, !!got); }
     plus.sound(ok ? 'ok' : got ? 'part' : 'no'); run.answered = true; run.log.push(got); run.secs += Math.min(secs, 90); run.wrong += slips + !got; run.speed += C.quick(q.kind, secs) * got; if (ok) run.right++; else if (got) { run.part++; if (!slips) run.half += .5; }
     S.row = ok ? (S.row || 0) + 1 : got && !slips ? S.row : 0; C.record(S, 'row', S.row || 0); save();
     $('card').classList.add('told'); $('act').className = 'act ' + kindOfMark(got); if ($('chkB')) $('chkB').hidden = true; if (!run.pairs) for (const x of q.kind === 'match' ? (q.off || []).map(i => q.set[i][0]) : r && !ok ? [r] : []) (run.again2 ||= new Set()).add(x); $('msg').className = kindOfMark(got); $('msg').innerHTML = `<span>${text}${r && !run.race ? ` ${plus.sayBtn(r)}` : ''}</span>`; drawSegs(); if (ok && S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
+    if (run.retry && !got && r) run.quiz.push({ it: q.it, kind: long(r) ? 'gap' : 'mean', redo: 1 });
     if (run.race) { const mine = run, at = run.at; setTimeout(() => { if (run === mine && run.at === at && performance.now() < run.until) { run.at++; drawRun(); } }, ok ? 420 : 1500); return; }
     $('qnext').hidden = false; $('qnext').focus({ preventScroll: true });
   };
   const earn = f => { const was = C.badges(S).filter(b => b[1]).map(b => b[0]), n = f() || 0; save(); acct.saved(); const badges = C.badges(S).filter(b => b[1] && !was.includes(b[0])).map(b => b[0]); plus.markWon(badges); save(); return { n, badges }; };
   const clock = s => s < 90 ? t('{n} s', { n: Math.round(s) }) : t('{a} min {b} s', { a: Math.floor(s / 60), b: Math.round(s % 60) });
   const drawEnd = again => {
-    const { quiz, right, wrong, part, l, test, daily } = run, all = run.race ? right + wrong : quiz.length, pct = Math.round((right + part / 2) / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = 'end'; langBtn(); drawSegs();
+    const { quiz, right, wrong, part, l, test, daily } = run, all = run.race ? right + wrong : run.n, pct = Math.round((right + part / 2) / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = 'end'; langBtn(); drawSegs();
     run.end ||= (() => {
       const sc = scored ? C.score(run.pay, { wrong: wrong + run.half, speed: run.speed / all }) : null; if (sc && !pass) { sc.sum -= sc.done; sc.done = 0; }
       const before = l ? C.bestOf(S, 'lesson', l.name) : test ? C.bestOf(S, run.pay, 't' + test) : 0, first = daily && C.played(S) === undefined, bestRace = S.top.race || 0;
@@ -278,7 +316,7 @@
     const title = run.race ? t('{n} right in one minute', { n: right }) : run.pairs ? t('All matched in {x}', { x: clock(run.secs) }) : t('{a} of {b} right', { a: right, b: all });
     const say = run.race ? (right > bestRace && bestRace ? 'That’s your best so far.' : right ? 'Play again and try to beat it.' : 'Finish a few lessons first, then try again.') : run.pairs ? (wrong ? 'Play again and try for no mistakes.' : 'Not one mistake.')
       : test === 'f' ? (pass ? 'You finished the course. Your certificate is ready.' : 'You need 24 out of 30 to pass. Practise the words you missed and try again.') : test ? (pass ? 'You passed.' : 'You need eight out of ten to pass. Practise the words you missed and try again.')
-      : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get five right to finish the lesson. Go through the cards once more, at your own pace.' : run.review ? (wrong || part ? 'The ones you missed will come back sooner.' : 'You know these well. They’ll come back later.') : wrong || part ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
+      : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get {n} right to finish the lesson. Go through the cards once more, at your own pace.' : run.review ? (wrong || part ? 'The ones you missed will come back sooner.' : 'You know these well. They’ll come back later.') : wrong || part ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
     const table = sc && (pass || first) ? `<table class="sums"><tbody>${line(t(daily ? 'Finished the challenge' : test ? 'Passed the test' : 'Finished the lesson'), pass ? '' : t('needs 6 right'), sc.done)}${line(t('Care'), [wrong ? t(wrong === 1 ? '1 wrong answer' : '{n} wrong answers', { n: wrong }) : part ? '' : t('no wrong answers'), run.half ? t('partly right: {n}', { n: run.half * 2 }) : ''].filter(Boolean).join(', '), sc.care)}${line(t('Speed'), t('{x} in all', { x: clock(run.secs) }), sc.fast)}</tbody><tfoot><tr><th scope="row">${t('Score')}</th><td>${starRow(C.stars(sc.sum, sc.max))}</td><td>${t('{a} of {b}', { a: sc.sum, b: sc.max })}</td></tr></tfoot></table>` : '';
     const note = !sc || daily || !pass || !before ? '' : sc.sum > before ? t('Better than your last score of {n}. You get the difference.', { n: before }) : t('Your best score is still {n}. Repeats give a few practice points.', { n: before });
     const again2 = [...(run.again2 || [])].slice(0, 8), look = again2.length ? `<h3 class="lookh">${t('Look at these again')}</h3><ul class="look">${again2.map(r => `<li><div><b class="ro">${T.nice(r, true)}</b> <span>${both(r)}</span></div><span>${esc(M(r, flat.find(p => p[0] === r)?.[1] || ''))}</span>${plus.sayBtn(r)}</li>`).join('')}</ul>` : '';
@@ -286,7 +324,7 @@
     const redo = go => `<button class="btn ${go ? 'go' : ''}" id="again">${t(run.race || run.pairs ? 'Play again' : go ? 'Try again' : 'Do it again')}</button>`, all2 = `<a class="btn" href="#learn">${t('All lessons')}</a>`, failed = (l || test) && !pass;
     const main = test === 'f' && pass ? `<a class="btn go" href="#certificate">${t('See your certificate')}</a>` : failed || run.race || run.pairs || !nx ? redo(true) : `<a class="btn go" href="#${nx.hash}">${t('Next: {x}', { x: nx.label() })}</a>`;
     const rest = [main.includes('id="again"') ? '' : redo(false), test && !pass ? `<a class="btn" href="#practice">${t('Start practice')}</a>` : '', all2];
-    $('card').innerHTML = `<div class="endhd"><h1 tabindex="-1">${title}</h1>${plus.langLink()}</div><p>${t(say)}</p>${tally}${table}
+    $('card').innerHTML = `<div class="endhd"><h1 tabindex="-1">${title}</h1>${plus.langLink()}</div><p>${t(say, { n: Math.ceil(all * C.P.enough / 100) })}</p>${tally}${table}
       <div class="won">${n ? `<b>${t('+{n} points', { n })}</b>` : (l && !pass) ? '' : S.prac?.n >= C.P.practice ? `<span class="dim">${t('You’ve reached today’s limit for practice points.')}</span>` : ''}${C.thisWeek(S) ? `<span>${t('{n} points this week', { n: C.thisWeek(S) })}</span>` : ''}</div>${note ? `<p class="dim">${note}</p>` : ''}${badges.length ? `<h3 style="margin-top:22px">${t(badges.length > 1 ? 'New badges' : 'New badge')}</h3><div class="badges">${badges.map(b => acct.badge(b)).join('')}</div>` : ''}
       ${look}
       ${acct.on && !acct.isIn() && C.total(S) ? `<div class="strip"><span>${t('These points are saved only in this browser.')}</span><button class="btn" data-sign="up">${t('Keep them safe')}</button></div>` : ''}
@@ -317,7 +355,9 @@
   $('card').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'prev') { run.at--; drawRun(); }
-    else if (b.id === 'next') { if (run.at < run.walk.length - 1) run.at++; else { run.quiz = makeQuiz(run.l.items, 8, { boards: 1 }); run.at = 0; } drawRun(); $('next')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    else if (b.dataset.w !== undefined && run.walk[run.at]?.use) { run.walk[run.at].w = +b.dataset.w; drawRun(); $('card').querySelector(`[data-w="${b.dataset.w}"]`).focus({ preventScroll: true }); }
+    else if (b.dataset.f !== undefined) { run.walk[run.at].f = +b.dataset.f; drawRun(); $('card').querySelector(`[data-f="${b.dataset.f}"]`).focus({ preventScroll: true }); }
+    else if (b.id === 'next') { if (run.at < run.walk.length - 1) run.at++; else { run.quiz = lessonQuiz(run.l.items); run.n = run.quiz.length; run.at = 0; } drawRun(); $('next')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     else if (b.id === 'qnext') { run.at++; drawRun(); window.scrollTo(0, 0); }
     else if (b.id === 'raceGo') startRace();
     else if ('about' in b.dataset) info.report(b.dataset.about);
@@ -325,9 +365,9 @@
     else if ('m' in b.dataset) tapPair(b.dataset.m);
     else if ('t' in b.dataset) { if (run.answered) return; const q = run.quiz[run.at], i = +b.dataset.t; q.put = q.put.includes(i) ? q.put.filter(x => x !== i) : [...q.put, i]; drawRun(); ($('card').querySelector('.tiles button') || $('chkB'))?.focus({ preventScroll: true }); }
     else if (b.id === 'chkB') {
-      if (run.answered) return; const q = run.quiz[run.at], [r] = q.it, want = words(r), mine = q.put.map(i => q.tiles[i]), all = mine.join(' ') === want.join(' '), fits = mine.map((w, i) => w === want[i] ? 'ok' : want.includes(w) ? 'part' : 'no'), good = fits.filter(f => f !== 'no').length; b.disabled = true;
+      if (run.answered) return; const q = run.quiz[run.at], [r] = q.it, want = q.kind === 'spell' ? T.letters(r) : words(r), mine = q.put.map(i => q.tiles[i]), all = mine.join(' ') === want.join(' '), fits = mine.map((w, i) => w === want[i] ? 'ok' : want.includes(w) ? 'part' : 'no'), good = fits.filter(f => f !== 'no').length; b.disabled = true;
       document.querySelectorAll('#card .slot .tile').forEach((el, i) => el.classList.add(fits[i]));
-      mark(all ? 1 : good / want.length >= .5 ? .5 : 0, t(all ? 'Right. {x}' : good === want.length && mine.length === want.length ? 'Right words, wrong order. The answer is {x}' : good / want.length >= .5 ? 'Partly right. The answer is {x}' : 'Not this time. The answer is {x}', { x: `<b>${T.nice(r)}</b> &nbsp; ${both(r)}` }));
+      mark(all ? 1 : good / want.length >= .5 ? .5 : 0, t(all ? 'Right. {x}' : good === want.length && mine.length === want.length ? q.kind === 'spell' ? 'Right letters, wrong order. The answer is {x}' : 'Right words, wrong order. The answer is {x}' : good / want.length >= .5 ? 'Partly right. The answer is {x}' : 'Not this time. The answer is {x}', { x: `<b>${T.nice(r)}</b> &nbsp; ${both(r)}` }));
     }
     else if (b.id === 'chk') checkTyped();
     else if ('ok' in b.dataset && !run.answered) {
@@ -439,7 +479,7 @@
     const q = $('q').value.trim().toLowerCase().replace(/[೦-೯]/g, d => d.charCodeAt(0) - 0xCE6), lq = q && T.loose(q);
     const many = c => c === 'All' ? T.phrases.length : c === 'Saved words' ? plus.favs().length : T.phrases.filter(p => unitOf[p[0]] === c).length;
     $('cats').innerHTML = cats.map(c => `<button class="chip" data-c="${c}" aria-pressed="${!q && c === S.cat}"><span>${t(c)}</span> <small>${num(many(c))}</small></button>`).join('');
-    const hit = T.phrases.filter(([g, r, en]) => (q || S.cat === 'All' || (S.cat === 'Saved words' ? C.isFav(S, r) : unitOf[g] === S.cat)) && (!q || en.toLowerCase().includes(q) || KN.phrases[r]?.includes(q) || (KN.ui[g] || '').includes(q) || g.toLowerCase().includes(q) || T.kn(r).includes(q) || (lq && T.loose(r).includes(lq)))); let was = '';
+    const hit = T.phrases.filter(([g, r, en]) => (q || S.cat === 'All' || (S.cat === 'Saved words' ? C.isFav(S, r) : unitOf[g] === S.cat)) && (!q || en.toLowerCase().includes(q) || KN.phrases[r]?.includes(q) || (KN.ui[g] || '').includes(q) || g.toLowerCase().includes(q) || T.kn(r).includes(q) || (lq.length > 1 && T.loose(r).includes(lq)))); let was = '';
     const mark = r => { const k = C.stepOf(S, r); return k < 0 ? `<i class="wst" title="${t('Not started')}"></i>` : k < 4 ? `<i class="wst half" title="${t('Learning')}"></i>` : `<i class="wst full" title="${t('Known well')}">✓</i>`; };
     $('list').innerHTML = (hit.length ? `<div class="plh" aria-hidden="true">${['Tulu', 'Meaning', 'Kannada script', 'Tulu lipi', 'Source'].map(h => `<span>${t(h)}</span>`).join('')}</div>` : '') + hit.map(([g, r, en, src]) => `${g !== was && (was = g) ? `<h3>${t(g)}</h3>` : ''}<div class="pr"><button data-r="${esc(r)}"><span class="ro">${mark(r)}${T.nice(r, true)}</span><span class="en">${esc(M(r, en))}</span>${knS(r)}${tlS(r)}<span class="src ${src === 'built' ? 'b' : ''}">${t(T.sources[src][0])}</span></button>${plus.acts(r)}</div>`).join('') || `<p>${t(!q && S.cat === 'Saved words' ? 'Nothing saved yet. Tap the bookmark next to a word to keep it here.' : 'No phrase matches. Try a word such as “name” or “bus”.')}</p>`;
     $('deckGo').hidden = hit.length < 4;

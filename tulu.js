@@ -104,7 +104,8 @@ const Tulu = (() => {
 
   // The spelling shown to learners: long i is ii and long u is uu, as scholars of the script write them
   const typed = s => s.replace(/ee/g, 'ii').replace(/oo/g, 'uu');
-  const kn = s => write(read(s), 'kn'), tl = s => write(read(s), 'tl'), ro = s => roman(read(s));
+  const once = f => { const seen = new Map(); return s => { let v = seen.get(s); if (v === undefined) { if (seen.size > 6000) seen.clear(); seen.set(s, v = f(s)); } return v; }; }; // the same words are converted again and again
+  const kn = once(s => write(read(s), 'kn')), tl = once(s => write(read(s), 'tl')), ro = once(s => roman(read(s)));
   // forgiving form, for "did you mean" and quiz near-misses
   const loose = s => ro(s).toLowerCase().replace(/[^a-z]/g, '').replace(/ae/g, 'e').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/([tdkgpbcj])h/g, '$1').replace(/(.)\1+/g, '$1').replace(/^y(?=[ei])/, '');
 
@@ -170,6 +171,15 @@ const Tulu = (() => {
 
   // Other ways people say a phrase. The card mentions them, and a typed answer may use them.
   const also = { 'daada aaND?': ['daane aaND?'] }; // Raveesh Kumar; also common in the Tulu Academy's books
+
+  // What a word means inside one phrase, where it differs from the word on its own: [English, Kannada]
+  const inPhrase = {
+    'ee bas uDupig pOpuNDaa?': { ee: ['this', 'ಈ'] }, 'ee vaara': { ee: ['this', 'ಈ'] }, 'ee bokka yaan': { bokka: ['and', 'ಮತ್ತು'] }, 'pOyi vaara': { pOyi: ['gone by', 'ಹೋದ'] }, 'yaan pOpuji': { pOpuji: ['won’t go', 'ಹೋಗುವುದಿಲ್ಲ'] },
+    'ini illag pOvoli': { pOvoli: ['may go', 'ಹೋಗಬಹುದು'] }, 'kinni birel': { kinni: ['little', 'ಕಿರು'] }, 'yaan barpae': { barpae: ['will come', 'ಬರುತ್ತೇನೆ'] }, 'dumbu pOle': { dumbu: ['ahead', 'ಮುಂದೆ'] }, 'pira pOle': { pira: ['back', 'ಹಿಂದೆ'] }, 'pira bale': { pira: ['back', 'ಹಿಂದೆ'] },
+    'enk usaar ijji': { ijji: ['not', 'ಇಲ್ಲ'] }, 'daala ijji': { ijji: ['isn’t there', 'ಇಲ್ಲ'] }, 'aaye ellae barpe': { barpe: ['will come', 'ಬರುತ್ತಾನೆ'] }, 'aaye Epa pOpe?': { pOpe: ['will go', 'ಹೋಗುತ್ತಾನೆ'] }, 'aaye batte': { batte: ['came', 'ಬಂದ'] }, 'limbe puLi': { puLi: ['sour', 'ಹುಳಿ'] }
+  };
+  // A phrase from the lessons that shows a word in use when the word changes shape inside it
+  const uses = { mara: 'marata aDiT', mEji: 'mEjida mitt', pOpini: 'yaan pOvoDu', barpini: 'yaan barpae', toopini: 'yaan yakshagaana tooyae', parpini: 'yaan chaa parpuji', kalpuni: 'yaan tuLu kalpuvae', bayya: 'ini bayyag tikga', kaDal: 'kaDala bari', oDipu: 'ee bas uDupig pOpuNDaa?', taaraayi: 'taaraayida eNNae', paateruni: 'mella paaterle', chaLigaala: '' };
 
   // One line per phrase: [spelling in English letters, meaning, source]
   const groups = {
@@ -406,7 +416,7 @@ const Tulu = (() => {
   Object.entries({
     yaan:'I', ee:'you (to a friend); this', eer:'you (respectful)', aaye:'he', aal:'she', nama:'we, all of us', enkulu:'we, not you', akulu:'they', undu:'this', avu:'that', nikulu:'you (many)',
     enk:'to me', nikk:'to you', enna:'my', ninna:'your', ninan:'you (as object)', irena:'your (respectful)', eerena:'your (respectful)', kuDladaaye:'from Mangalore (man)', kuDladaal:'from Mangalore (woman)', barpuNDae:'does it come?', barpuNDaa:'does it come?', oNas:'meal', enan:'me', encha:'how', ulla:'are (you, friend)', ullar:'are (you, respectful)', ullae:'am', ullal:'is (she)', uller:'are (they)', uNDu:'is, there is',
-    usaar:'well, fine', pudar:'name', maatergla:'to everyone', svaagata:'welcome', mast:'a lot, very', upakaar:'help', aaND:'happened, became', aaNDaa:'did it happen?', aavu:'all right', bukka:'then, later', tikga:'let’s meet', daane:'what',
+    kaakae:'crow', usaar:'well, fine', pudar:'name', maatergla:'to everyone', svaagata:'welcome', mast:'a lot, very', upakaar:'help', aaND:'happened, became', aaNDaa:'did it happen?', aavu:'all right', bukka:'then, later', tikga:'let’s meet', daane:'what',
     maltondullar:'are doing (respectful)', maltondulla:'are doing (friend)', bElae:'work', battini:'came', daala:'anything', gottijji:'not known', gottuNDu:'known', tuLu:'Tulu', barpuNDu:'it comes', barpuji:'it doesn’t come', pOpuNDu:'it goes', pOpuNDaa:'does it go?', pOpuji:'it doesn’t go',
     kuDlag:'to Mangalore', kuDla:'Mangalore', uDupig:'to Udupi', uDupi:'Udupi', pOyi:'let’s go', bas:'bus', illaDe:'towards home', vaNas:'meal', parpuji:'I don’t drink', oor:'place, village', mara:'tree', nela:'ground', pEpar:'newspaper', yakshagaana:'Yakshagana theatre', bayyag:'in the evening', bala:'come (friend)', kullu:'sit (friend)', Esa:'costume, masque', baareda:'of the banana plant', parand:'ripe fruit', bhaari:'very', kusi:'happiness', malla:'big', elya:'small', ori:'one man', orti:'one woman'
   }).forEach(e => add(...e));
@@ -445,9 +455,11 @@ const Tulu = (() => {
     if (hit) { const exact = /ae/.test(r) ? hit.filter(w => w.ro === r) : hit; return { found: exact.length ? exact : hit }; }
     return { near: byLoose[loose(word)]?.[0] };
   }
+  // A word as the letters it's written with: pili is pi, li. A consonant joined to another is one letter.
+  const letters = r => kn(r).replace(/[^\u0C80-\u0CFF\u200C\u200D]/g, '').match(/[\u0C85-\u0C94][\u0C82\u0C83]?|[\u0C95-\u0CB9\u0CDE](?:\u0CCD[\u0C95-\u0CB9])*[\u0CBE-\u0CCC]?[\u0CD5\u0CD6]?[\u0C82\u0C83]?\u0CCD?\u200C?/g) || [];
   // Words that start like what has been typed so far
   const all = [...new Set(Object.values(words).flat().map(w => w.ro))];
   const suggest = part => { const p = loose(part); return p ? all.filter(r => loose(r).startsWith(p) && kn(r) !== kn(part)).slice(0, 7) : []; };
-  return { C, V, cp, kn, tl, ro, nice, typed, loose, who, verbs, sentence, number, groups, phrases, also, sources, look, suggest, read };
+  return { C, V, cp, kn, tl, ro, nice, typed, loose, who, verbs, sentence, number, groups, phrases, also, inPhrase, uses, letters, sources, look, suggest, read };
 })();
 if (typeof module !== 'undefined') module.exports = Tulu;

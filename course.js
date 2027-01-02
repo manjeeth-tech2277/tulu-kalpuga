@@ -27,7 +27,7 @@ const Course = (() => {
   const pay = { lesson: { done: 10, care: 10, slip: 2, fast: 10 }, test: { done: 35, care: 20, slip: 5, fast: 20 }, final: { done: 80, care: 40, slip: 5, fast: 30 }, daily: { done: 10, care: 10, slip: 1, fast: 20 } };
   for (const k in pay) pay[k].max = pay[k].done + pay[k].care + pay[k].fast;
   // Seconds for each kind of question: full speed points up to the first number, none after the second. Slow answers cost nothing.
-  const par = { type: [8, 35], build: [8, 32], match: [14, 50], gap: [5, 20] }, parOf = kind => par[kind] || [4, 16];
+  const par = { type: [8, 35], build: [8, 32], spell: [8, 32], match: [14, 50], gap: [5, 20] }, parOf = kind => par[kind] || [4, 16];
   const quick = (kind, secs) => { const [a, b] = parOf(kind); return Math.max(0, Math.min(1, (b - secs) / (b - a))); };
   // speed is 0 to 1: the average of quick() over every question, with wrong answers counting as 0
   const score = (kind, { wrong, speed }) => { const p = pay[kind], care = Math.max(0, Math.round(p.care - p.slip * wrong)), fast = Math.round(p.fast * speed); return { done: p.done, care, fast, sum: p.done + care + fast, max: p.max }; };

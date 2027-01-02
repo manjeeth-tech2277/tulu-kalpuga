@@ -20,7 +20,7 @@ It works in Kannada and English, on phones, tablets and computers. You don't nee
 
 ## What you can do
 
-- **Take the course.** 114 lessons in 18 units: greetings, family, numbers, food, animals, nature, festivals, making sentences and the letters. Each unit ends with a test, and the final test leads to a certificate.
+- **Take the course.** 114 lessons in 18 units: greetings, family, numbers, food, animals, nature, festivals, making sentences and the letters. Each unit ends with a test, and the final test leads to a certificate. Every word lesson opens with a short tip on a pattern to listen for, asks about every word it teaches, and brings back the ones you missed.
 - **Write the letters.** Trace all 50 letters of Tulu lipi, or write them from memory, and get a score. Every vowel sign (544 forms) and every joined pair (1,156 forms) is there too.
 - **Type in Tulu.** Type in English letters or paste Kannada, and see the words in both scripts. Save them as a picture for chat apps, which often can't show Tulu lipi.
 - **Build sentences.** Pick who, what and when, and see how the verb ending changes.
@@ -96,6 +96,7 @@ Three files have their tag somewhere else: `hand.js` in `write.js`, `medals.js` 
 | `kn.js` | Kannada version: labels, meanings and stories |
 | `app.js` | Page behaviour: lessons, writing pad, picture maker, sentence builder and phrasebook |
 | `course.js` | The course: units, points, streaks, levels and badges |
+| `tips.js` | The “good to know” tip for each word lesson, in both languages, and the sentences a lesson’s words fit into |
 | `account.js` | Sign-in, profile, saved progress, leaderboard and certificate |
 | `info.js` | Footer, suggestion box, privacy policy, terms of use and copyright page, in both languages |
 | `firebase-config.js` | Settings of the Firebase project that holds the accounts |
