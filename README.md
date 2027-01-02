@@ -14,13 +14,15 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 - **Conversations:** seven short ones, such as a shop, a hotel and asking the way. Every line is an entry of the phrasebook.
 - **Listen:** a speaker button reads a word with the device's own Kannada voice, where there is one. It isn't a Tulu recording, and some sounds differ.
 - **Search** (`/` or Ctrl+K), **Settings** (script, daily goal, light or dark, moving pictures, sounds) and a **Help** page.
-- **Moving backgrounds:** the coast at the top changes with the visitor's time of day. They stop when the device asks for less motion, or from Settings.
+- **Moving backgrounds:** the first photograph on the Learn page is real, and its water, trees and clouds move a little (`img/coast-mask.webp` marks which is which). Soft palm shade falls behind the other pages. They stop when the device asks for less motion, or from Settings.
+- **Progress page:** lessons, letters and tests done, and a calendar of the past year.
 - **Install and offline:** the site can be added to a home screen, and lessons open without internet after the first visit.
 - **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
-- **Write:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
-- **Sentences:** pick who, what and when, and see how the verb ending changes.
+- **Write:** one page with three parts, each split into two panes that can be resized.
+  - **Letters:** all 50 letters of Tulu lipi, every vowel sign on every consonant (544 forms) and every pair of joined consonants (1,156). Trace along a dotted line or write from memory. The result shows a score, how much of the letter is covered, how much ink is on the line, and how much is extra, so scribbling over a letter fails. A small AI model also reads the 42 plain letters of the course; other forms are checked by shape. Kannada script has the same.
+  - **Type:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
+  - **Sentences:** pick who, what and when, and see how the verb ending changes.
 - **Phrases:** 870 entries to browse and search, each with its source, and numbers up to 100.
-- **Letters:** trace a letter, or write it from memory. A small AI model reads it and the page scores it out of 100, showing green on the line, orange just off it and red away from it.
 - **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
 
 - **Light and dark:** the page follows the device. Settings and the footer can change it.
@@ -43,14 +45,15 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `index.html` | Page content and styles |
 | `tulu.js` | The language part: script conversion, verb endings, numbers, phrases and word meanings |
 | `kn.js` | Kannada version: labels, meanings and stories |
-| `app.js` | Page behaviour: lessons, writing pad, picture maker, sentence builder and letter tracing |
+| `app.js` | Page behaviour: lessons, writing pad, picture maker, sentence builder and phrasebook |
 | `course.js` | The course: units, points, streaks, levels and badges |
 | `account.js` | Sign-in, profile, saved progress, leaderboard and certificate |
 | `info.js` | Footer, suggestion box, privacy policy, terms of use and copyright page, in both languages |
 | `firebase-config.js` | Settings of the Firebase project that holds the accounts |
 | `database.rules.json` | Security rules for that project's database |
 | `plus.js` | Today's plan, search, settings, sounds, flashcards, conversations, badge windows and help |
-| `scene.js` | Moving backgrounds and confetti |
+| `scene.js` | The moving photograph, palm shade and confetti |
+| `write.js` | The letters workspace: every letter form, the board, the centre line of any form, and scoring |
 | `medals.js` | The 3D badges, packed with [three.js](https://threejs.org) (MIT licence, `THREE-LICENSE.txt`). It loads only when badges come into view |
 | `badges/` | The badge models before packing. To pack them: `npm i`, then `npx esbuild medals.js --bundle --minify --outfile=../medals.js` |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline copy and home-screen app. `sw.js` lists the files with a version tag, so build a new one after changing a script |

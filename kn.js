@@ -148,7 +148,9 @@ const KN = (() => {
     'All letters':'ಎಲ್ಲಾ ಅಕ್ಷರಗಳು', 'This letter':'ಈ ಅಕ್ಷರ', 'Your tries':'ಪ್ರಯತ್ನಗಳು', 'Extra ink':'ಹೆಚ್ಚುವರಿ ಗೆರೆ', 'Ink on the line':'ಗೆರೆಯ ಮೇಲೆ',
     'Letter covered':'ಬರೆದ ಭಾಗ', 'Its sign on every consonant':'ಪ್ರತಿ ವ್ಯಂಜನದ ಮೇಲೆ ಇದರ ಚಿಹ್ನೆ', 'Joined letters':'ಒತ್ತಕ್ಷರಗಳು', 'With vowel signs':'ಕಾಗುಣಿತ', 'Joined with another letter':'ಒತ್ತಕ್ಷರಗಳು',
     'With every vowel sign':'ಕಾಗುಣಿತ', 'Look at the letter on the left and try again.':'ಪಕ್ಕದಲ್ಲಿರುವ ಅಕ್ಷರ ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.', 'One sign serves for both short and long e, and one for both short and long o.':'ಎ ಮತ್ತು ಏ ಎರಡಕ್ಕೂ ಒಂದೇ ಚಿಹ್ನೆ. ಒ ಮತ್ತು ಓ ಎರಡಕ್ಕೂ ಒಂದೇ ಚಿಹ್ನೆ.', 'There is much more ink than the letter needs. Clear it, and go over each line once.':'ಅಕ್ಷರಕ್ಕೆ ಬೇಕಾದದ್ದಕ್ಕಿಂತ ಹೆಚ್ಚು ಗೆರೆಗಳಿವೆ. ಅಳಿಸಿ, ಪ್ರತಿ ಗೆರೆಯನ್ನೂ ಒಮ್ಮೆ ಮಾತ್ರ ಬರೆಯಿರಿ.', 'To do':'ಬಾಕಿ',
-    'When two consonants meet with no vowel between them, the second one is written below or beside the first.':'ನಡುವೆ ಸ್ವರವಿಲ್ಲದೆ ಎರಡು ವ್ಯಂಜನಗಳು ಸೇರಿದಾಗ, ಎರಡನೆಯದನ್ನು ಮೊದಲಿನದರ ಕೆಳಗೆ ಅಥವಾ ಪಕ್ಕದಲ್ಲಿ ಬರೆಯುತ್ತಾರೆ.', 'letters and forms to write':'ಬರೆಯಲು ಅಕ್ಷರಗಳು ಮತ್ತು ರೂಪಗಳು', 'How':'ಹೇಗೆ',
+    'When two consonants meet with no vowel between them, the second one is written below or beside the first.':'ನಡುವೆ ಸ್ವರವಿಲ್ಲದೆ ಎರಡು ವ್ಯಂಜನಗಳು ಸೇರಿದಾಗ, ಎರಡನೆಯದನ್ನು ಮೊದಲಿನದರ ಕೆಳಗೆ ಅಥವಾ ಪಕ್ಕದಲ್ಲಿ ಬರೆಯುತ್ತಾರೆ.', 'letters and forms to write':'ಬರೆಯಲು ಅಕ್ಷರಗಳು ಮತ್ತು ರೂಪಗಳು', 'Move between cards or letters':'ಕಾರ್ಡ್ ಅಥವಾ ಅಕ್ಷರಗಳ ನಡುವೆ ಹೋಗಲು', 'Meaning':'ಅರ್ಥ', 'Kannada script':'ಕನ್ನಡ ಲಿಪಿ',
+    'Source':'ಮೂಲ', 'Tulu':'ತುಳು', 'Not started':'ಇನ್ನೂ ಶುರು ಮಾಡಿಲ್ಲ', 'Learning':'ಕಲಿಯುತ್ತಿದ್ದೀರಿ', 'Known well':'ಚೆನ್ನಾಗಿ ಗೊತ್ತಿದೆ',
+    'How':'ಹೇಗೆ',
     // end 2
     // added with the 3D badges
     'Skip to the lessons':'ನೇರವಾಗಿ ಪಾಠಗಳಿಗೆ ಹೋಗಿ', 'This is your device’s Kannada voice, so some Tulu sounds will differ. Tap again to hear it slowly.':'ಇದು ನಿಮ್ಮ ಸಾಧನದ ಕನ್ನಡ ಧ್ವನಿ, ಹಾಗಾಗಿ ತುಳುವಿನ ಕೆಲವು ಧ್ವನಿಗಳು ಬೇರೆಯಾಗಿ ಕೇಳಿಸಬಹುದು. ನಿಧಾನವಾಗಿ ಕೇಳಲು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ.', 'Hear it':'ಕೇಳಿ', 'Save this word':'ಈ ಪದ ಉಳಿಸಿ', 'You can save up to 200 words. Remove one first.':'200 ಪದಗಳವರೆಗೆ ಉಳಿಸಬಹುದು. ಮೊದಲು ಒಂದನ್ನು ತೆಗೆಯಿರಿ.',

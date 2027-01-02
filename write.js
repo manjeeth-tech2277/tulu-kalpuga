@@ -71,7 +71,7 @@ const Write = app => {
   const wordsWith = k => T.phrases.filter(([, r]) => !/\s/.test(r) && r.length > k.length + 1 && T.read(r).some(s => s.c === k || s.v === k)).slice(0, 6);
   const panels = {
     list: () => {
-      const q = find.trim().toLowerCase(), rows = [...vowels(), ...cons].filter(k => (filter === 'all' || (filter === 'v' ? !K[k] : filter === 'c' ? K[k] : filter === 'done' ? got(k) : !got(k))) && (!q || roman(k).includes(q) || (!/^_/.test(k) && T.typed(k).includes(q)) || letter(k, 'kn').includes(q)));
+      const q = find.trim().toLowerCase(), rows = [...vowels(), ...cons].filter(k => (filter === 'all' || (filter === 'v' ? !K[k] : filter === 'c' ? K[k] : filter === 'done' ? got(k) : !got(k))) && (!q || roman(k).includes(q) || (!/^_/.test(k) && T.typed(k).toLowerCase().includes(q)) || letter(k, 'kn').includes(q)));
       return `<div class="solve">${totals().map(([h, a, b]) => `<div><span>${t(h)}</span><b>${num(a)}<small>/${num(b)}</small></b><i class="meter"><i style="width:${a / b * 100}%"></i></i></div>`).join('')}</div>
       <div class="lfind"><input class="field" id="lq" type="text" inputmode="search" placeholder="${t('Find a letter')}" aria-label="${t('Find a letter')}" value="${esc(find)}" autocomplete="off" autocapitalize="off"><div class="scroll">${[['all', 'All'], ['v', 'Vowels'], ['c', 'Consonants'], ['todo', 'To do'], ['done', 'Done']].map(([k, l]) => `<button class="chip" data-flt="${k}" aria-pressed="${filter === k}">${t(l)}</button>`).join('')}</div></div>
       <div class="lrows"><div class="lhead"><span>${t('Status')}</span><span>${t('Letter')}</span><span>${t('Kind')}</span><span>${t('Forms')}</span></div>${rows.map(k => { const ids = K[k] ? [...formsOf(k), ...joinsOf(k)] : formsOf(k).slice(k === '_M' || k === '_H' ? 0 : 0); return `<button data-open="${k}" aria-pressed="${k === part(S.form)[0]}">${tick(got(k))}<span class="g"><span class="keep ${S.script}">${letter(k, S.script)}</span><span>${name(k)}</span></span><span class="ty ${K[k] ? 'c' : 'v'}">${t(K[k] ? 'Consonant' : 'Vowel')}</span><span class="fc">${num(sum(ids))}<small>/${num(ids.length)}</small></span></button>`; }).join('') || `<p>${t('No letter matches.')}</p>`}</div>`;
@@ -143,6 +143,9 @@ const Write = app => {
     app.plus().sound(good ? 'ok' : value >= 60 ? 'part' : 'no'); if (won?.badges.length) app.plus().unlock(won.badges);
     $('tOut').scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' });
   });
+
+  // On a computer: Enter checks, then moves on. Arrow keys change the letter, Backspace takes back a line.
+  document.addEventListener('keydown', e => { if ($('v-write').hidden || $('m-letters').hidden || $('dlg').open || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName) || e.target.closest('.split')) return; const f = { Enter: () => result ? step(1) : $('tChk').click(), ArrowRight: () => step(1), ArrowLeft: () => step(-1), Backspace: () => $('tUndo').click() }[e.key]; if (f) { e.preventDefault(); f(); } });
 
   // ---------- the three parts of the page, and the bar between the panes ----------
   const modes = { letters: 'Letters', type: 'Type', sentences: 'Sentences' };

@@ -96,7 +96,7 @@
     ['udupi', 'oDipu', 'Udupi'], ['ter', 'tEr', 'Temple car'], ['dasara', 'maarnemi', 'Dasara'], ['coast', 'kaDal', 'Sea'],
     ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
   ];
-  $('stage').insertAdjacentHTML('afterbegin', slides.map(([p]) => `<figure class="${photos[p][2]}"><img alt="${label(p)}" decoding="async"></figure>`).join('')); $('placeArt').innerHTML = Art('house');
+  $('stage').insertAdjacentHTML('afterbegin', slides.map(([p]) => `<figure class="${photos[p][2]}"><img alt="${label(p)}" decoding="async"></figure>`).join('')); $('placeArt').innerHTML = '<img src="img/field.jpg" alt="" loading="lazy" decoding="async">';
   const figs = $('stage').querySelectorAll('figure'); let slide = 0, playing = !isCalm(), timer;
   const ink = el => { el.classList.remove('inked'); void el.offsetWidth; el.classList.add('inked'); };
   const showSlide = n => {
@@ -429,9 +429,11 @@
   const unitOf = Object.fromEntries(C.units.flatMap(u => (u.groups || []).map(g => [g, u.name]))), cats = ['All', 'Saved words', ...C.units.filter(u => u.groups).map(u => u.name)]; if (!cats.includes(S.cat)) S.cat = 'First words';
   const drawList = () => {
     const q = $('q').value.trim().toLowerCase().replace(/[೦-೯]/g, d => d.charCodeAt(0) - 0xCE6), lq = q && T.loose(q);
-    $('cats').innerHTML = cats.map(c => `<button class="chip" data-c="${c}" aria-pressed="${!q && c === S.cat}">${t(c)}</button>`).join('');
+    const many = c => c === 'All' ? T.phrases.length : c === 'Saved words' ? plus.favs().length : T.phrases.filter(p => unitOf[p[0]] === c).length;
+    $('cats').innerHTML = cats.map(c => `<button class="chip" data-c="${c}" aria-pressed="${!q && c === S.cat}"><span>${t(c)}</span> <small>${num(many(c))}</small></button>`).join('');
     const hit = T.phrases.filter(([g, r, en]) => (q || S.cat === 'All' || (S.cat === 'Saved words' ? C.isFav(S, r) : unitOf[g] === S.cat)) && (!q || en.toLowerCase().includes(q) || KN.phrases[r]?.includes(q) || (KN.ui[g] || '').includes(q) || g.toLowerCase().includes(q) || T.kn(r).includes(q) || (lq && T.loose(r).includes(lq)))); let was = '';
-    $('list').innerHTML = hit.map(([g, r, en, src]) => `${g !== was && (was = g) ? `<h3>${t(g)}</h3>` : ''}<div class="pr"><button data-r="${esc(r)}"><span class="ro">${T.nice(r, true)}</span><span class="en">${esc(M(r, en))}</span>${knS(r)}${tlS(r)}<span class="src ${src === 'built' ? 'b' : ''}">${t(T.sources[src][0])}</span></button>${plus.acts(r)}</div>`).join('') || `<p>${t(!q && S.cat === 'Saved words' ? 'Nothing saved yet. Tap the bookmark next to a word to keep it here.' : 'No phrase matches. Try a word such as “name” or “bus”.')}</p>`;
+    const mark = r => { const k = C.stepOf(S, r); return k < 0 ? `<i class="wst" title="${t('Not started')}"></i>` : k < 4 ? `<i class="wst half" title="${t('Learning')}"></i>` : `<i class="wst full" title="${t('Known well')}">✓</i>`; };
+    $('list').innerHTML = (hit.length ? `<div class="plh" aria-hidden="true">${['Tulu', 'Meaning', 'Kannada script', 'Tulu lipi', 'Source'].map(h => `<span>${t(h)}</span>`).join('')}</div>` : '') + hit.map(([g, r, en, src]) => `${g !== was && (was = g) ? `<h3>${t(g)}</h3>` : ''}<div class="pr"><button data-r="${esc(r)}"><span class="ro">${mark(r)}${T.nice(r, true)}</span><span class="en">${esc(M(r, en))}</span>${knS(r)}${tlS(r)}<span class="src ${src === 'built' ? 'b' : ''}">${t(T.sources[src][0])}</span></button>${plus.acts(r)}</div>`).join('') || `<p>${t(!q && S.cat === 'Saved words' ? 'Nothing saved yet. Tap the bookmark next to a word to keep it here.' : 'No phrase matches. Try a word such as “name” or “bus”.')}</p>`;
     $('deckGo').hidden = hit.length < 4;
     $('num').hidden = !!q || S.cat !== unitOf.Numbers; save();
   };
