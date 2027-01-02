@@ -210,7 +210,7 @@
       if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div><div id="msg" aria-live="polite"></div>${foot}`; return; }
       const [r, en, src] = s.it;
       $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="withacts"><div class="ro">${T.nice(r, true)}</div>${plus.acts(r)}</div><div class="en">${esc(M(r, en))}</div>
-        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
+        ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}${T.also[r] ? `<p>${t('People also say {x}', { x: T.also[r].map(a => `<b>${T.nice(a, true)}</b> ${both(a)}`).join(', ') })}</p>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
       return;
     }
     if (at >= quiz.length) return drawEnd();
@@ -293,8 +293,8 @@
     if (run.answered) return; const mine = $('ans').value.trim(), [r] = run.quiz[run.at].it, bare = s => T.kn(s).replace(/[\s,?.!]/g, '');
     if (!mine) { $('msg').className = ''; $('msg').textContent = t('Type your answer first.'); return; }
     const full = `<b>${esc(T.typed(r))}</b> &nbsp; ${both(r)}`;
-    const a = T.loose(mine), b = T.loose(r), near = a === b || (b.length > 3 && apart(a, b) <= (b.length > 7 ? 2 : 1));
-    mark(bare(mine) === bare(r) ? 1 : near ? .5 : 0, t(bare(mine) === bare(r) ? 'Right. {x}' : near ? 'Almost right. The exact spelling is {x}' : 'Not this time. The answer is {x}', { x: full }));
+    const a = T.loose(mine), ways = [r, ...(T.also[r] || [])], exact = ways.some(w => bare(mine) === bare(w)), near = ways.map(T.loose).some(b => a === b || (b.length > 3 && apart(a, b) <= (b.length > 7 ? 2 : 1)));
+    mark(exact ? 1 : near ? .5 : 0, t(exact ? 'Right. {x}' : near ? 'Almost right. The exact spelling is {x}' : 'Not this time. The answer is {x}', { x: full }));
   };
   const tapPair = id => {
     const q = run.quiz ? run.quiz[run.at] : run.walk[run.at], side = id[0], i = +id.slice(1); q.bad = null; if (q.ok.includes(i) && q.ok.length === q.set.length) return;

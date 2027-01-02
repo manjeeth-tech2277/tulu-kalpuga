@@ -168,6 +168,9 @@ const Tulu = (() => {
     built: ['Built from lesson rules', '']
   };
 
+  // Other ways people say a phrase. The card mentions them, and a typed answer may use them.
+  const also = { 'daada aaND?': ['daane aaND?'] }; // Raveesh Kumar; also common in the Tulu Academy's books
+
   // One line per phrase: [spelling in English letters, meaning, source]
   const groups = {
     'Saying hello': [
@@ -179,7 +182,7 @@ const Tulu = (() => {
       ['tuLu barpuNDae?', 'Do you know Tulu? (respectful)', 'easy'], ['enk tuLu barpuNDu', 'I know Tulu', 'yogish'], ['enk tuLu barpuji', 'I don’t know Tulu', 'yogish']],
     'Asking': [
       ['daada?', 'What?', 'raveesh'], ['Olu?', 'Where?', 'easy'], ['Epa?', 'When?', 'raveesh'], ['encha?', 'How?', 'easy'], ['daayae?', 'Why?', 'easy'], ['Er?', 'Who?', 'easy'],
-      ['daane aaND?', 'What happened?', 'raveesh'], ['eer daada maltondullar?', 'What are you doing? (respectful)', 'raveesh'], ['eer Epa battini?', 'When did you come? (respectful)', 'raveesh']],
+      ['daada aaND?', 'What happened?', 'books'], ['eer daada maltondullar?', 'What are you doing? (respectful)', 'raveesh'], ['eer Epa battini?', 'When did you come? (respectful)', 'raveesh']],
     'Answering': [
       ['and', 'Yes', 'easy'], ['ijji', 'No; there isn’t any', 'easy'], ['att', 'No, it’s not that', 'easy'], ['daala ijji', 'Nothing', 'raveesh'],
       ['enk gottijji', 'I don’t know', 'books'], ['mast upakaar aaND', 'That was a great help', 'raveesh']],
@@ -445,6 +448,6 @@ const Tulu = (() => {
   // Words that start like what has been typed so far
   const all = [...new Set(Object.values(words).flat().map(w => w.ro))];
   const suggest = part => { const p = loose(part); return p ? all.filter(r => loose(r).startsWith(p) && kn(r) !== kn(part)).slice(0, 7) : []; };
-  return { C, V, cp, kn, tl, ro, nice, typed, loose, who, verbs, sentence, number, groups, phrases, sources, look, suggest, read };
+  return { C, V, cp, kn, tl, ro, nice, typed, loose, who, verbs, sentence, number, groups, phrases, also, sources, look, suggest, read };
 })();
 if (typeof module !== 'undefined') module.exports = Tulu;
