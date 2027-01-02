@@ -1,42 +1,91 @@
-# Tulu Kalpuga
+<p align="center">
+  <a href="https://manjeeth-tech2277.github.io/tulu-kalpuga/"><img src="share.jpg" alt="Tulu Kalpuga. Learn Tulu, free." width="820"></a>
+</p>
 
-A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tigalari) and in Kannada script. The name means "Let's learn Tulu". The site opens in Kannada, and visitors can switch to English. Numerals follow the language (೧೨೩ or 123). It is laid out for phones, tablets and computers.
+# ತುಳು ಕಲ್ಪುಗ · Tulu Kalpuga
 
-## What it does
+A free website that helps people understand Tulu and write it, in its own script (Tulu lipi, also called Tulu-Tigalari) and in Kannada script. The name means "Let's learn Tulu".
 
-- **Learn:** a course of 114 lessons in 18 units: 105 word and sentence lessons and nine sets of Tulu letters. They cover greetings, family, numbers and time, the house, fruits, vegetables, food, animals, birds, fish, nature, festivals, and making sentences. A lesson is cards with short warm-ups and then eight questions: match the pairs, true or not, fill the gap, build the sentence, read Tulu lipi, type it. Each unit ends with a test. Finishing every lesson and test opens the final test, which leads to the certificate.
-- **Points:** every lesson and test pays for finishing, for care (less for each wrong answer) and for speed. Answers are marked green (right), orange (partly right: a near spelling, a board matched with slips, or a sentence with some words in place) or red (wrong), and partly right counts as half. The best score counts, and doing one again pays the difference. The numbers are in `pay` in `course.js`.
-- **Games:** a daily challenge with one scored try, a one-minute race, match the pairs, and mixed practice that starts with the words a learner got wrong.
-- **Levels, streaks and 30 badges.** The badges are real 3D models that turn, and can be turned by hand. Where a device can't draw them, pictures of them show instead.
-- **Today:** a returning learner sees one plan: the next lesson, words to review, and the daily challenge, with a ring for the day's goal.
-- **Review:** words from finished lessons come back after 1, 3, 7, 16, 35 and 90 days. A wrong answer starts the word again. The schedule is `GAP` in `course.js`.
-- **Flashcards:** saved words, words due for review, or any unit. Turn a card with a tap or the space bar, and swipe or use the arrow keys to answer.
-- **Conversations:** seven short ones, such as a shop, a hotel and asking the way. Every line is an entry of the phrasebook.
-- **Listen:** a speaker button reads a word with the device's own Kannada voice, where there is one. It isn't a Tulu recording, and some sounds differ.
-- **Search** (`/` or Ctrl+K), **Settings** (script, daily goal, light or dark, moving pictures, sounds) and a **Help** page.
-- **Backgrounds:** still drawings of a Tulunadu beach (`img/bg`), with coconut palms, the sea, fishing boats and a tiled house. An evening scene sits behind the top of the Learn page, pale palms and sea lie behind the other pages, and every page ends at the shore. They have night colours for dark mode. Badges, the slideshow and confetti still move, and stop when the device asks for less motion, or from Settings.
-- **Progress page:** lessons, letters and tests done, and a calendar of the past year.
-- **Install and offline:** the site can be added to a home screen, and lessons open without internet after the first visit.
-- **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
-- **Write:** one page with three parts, each split into two panes that can be resized.
-  - **Letters:** all 50 letters of Tulu lipi, every vowel sign on every consonant (544 forms) and every pair of joined consonants (1,156). Trace along a dotted line or write from memory. The result shows a score, how much of the letter is covered, how much ink is on the line, and how much is extra, so scribbling over a letter fails. A small AI model also reads the 42 plain letters of the course; other forms are checked by shape. Kannada script has the same.
-  - **Type:** type Tulu in English letters, paste Kannada script or tap letters, and see it in both scripts with each word's meaning. Save it as a picture for chat apps.
-  - **Sentences:** pick who, what and when, and see how the verb ending changes.
-- **Phrases:** 870 entries to browse and search, each with its source, and numbers up to 100.
-- **Tulunadu:** short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola, Udupi, the temple car festival, Mangaluru Dasara, fishing, paddy fields, dosa and gatti, with the Tulu words for them.
+**Open it: <https://manjeeth-tech2277.github.io/tulu-kalpuga/>**
 
-- **Light and dark:** the page follows the device. Settings and the footer can change it.
-- **Footer:** contact address, a suggestion box, and the privacy policy, terms of use and copyright pages.
+It works in Kannada and English, on phones, tablets and computers. You don't need an account.
 
-## Run it
+> **Beta.** No Tulu scholar has reviewed the site yet. If you find a mistake, use the suggestion box at the bottom of any page, or write to <tulukalpugaofficial@gmail.com>.
 
-There is nothing to install or build. From this folder:
+![The Learn page on a computer](docs/home.jpg)
+
+| Learn in Kannada or English | Every word in both scripts | See your marks |
+|---|---|---|
+| ![The home page on a phone, in Kannada](docs/phone-home.jpg) | ![A lesson card for namaskāra](docs/phone-lesson.jpg) | ![The result of a lesson](docs/phone-marks.jpg) |
+
+## What you can do
+
+- **Take the course.** 114 lessons in 18 units: greetings, family, numbers, food, animals, nature, festivals, making sentences and the letters. Each unit ends with a test, and the final test leads to a certificate.
+- **Write the letters.** Trace all 50 letters of Tulu lipi, or write them from memory, and get a score. Every vowel sign (544 forms) and every joined pair (1,156 forms) is there too.
+- **Type in Tulu.** Type in English letters or paste Kannada, and see the words in both scripts. Save them as a picture for chat apps, which often can't show Tulu lipi.
+- **Build sentences.** Pick who, what and when, and see how the verb ending changes.
+- **Look things up.** 870 phrases and words, each with its source, and numbers up to 100.
+- **Practise.** Smart review, flashcards, short conversations, a daily challenge, a one-minute race and matching pairs.
+- **Keep going.** Points, streaks, 30 badges in 3D, a calendar of the past year and a weekly leaderboard.
+- **Read about Tulunadu.** Short stories on Kambala, tiger dance, Yakshagana, Bhuta Kola and more, with the Tulu words for them.
+
+It can be added to a phone's home screen, and lessons open without internet after the first visit.
+
+![The Write page, with the letter ū ready to trace](docs/write.jpg)
+
+## Run it on your computer
+
+There is nothing to install or build. You need Git and Python 3.
 
 ```sh
+git clone https://github.com/manjeeth-tech2277/tulu-kalpuga.git
+cd tulu-kalpuga
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. The Kannada and English fonts load from Google Fonts, so they need an internet connection.
+Then open <http://localhost:8000>. On Windows, type `python` instead of `python3`. The fonts come from Google Fonts, so they need an internet connection.
+
+## Making a change
+
+**Anything that reaches `main` goes onto the live site within a few minutes.** So work on a branch, and let someone else look before it is merged.
+
+1. Get the latest version and start a branch:
+
+   ```sh
+   git checkout main
+   git pull
+   git checkout -b fix-typo
+   ```
+
+2. Make the change and try it on your computer, in Kannada and in English, in a wide window and a narrow one.
+3. If you changed a script, give it a new tag. In `index.html`, find its line, such as `tulu.js?v=15c2ed89`, and change the part after `?v=` to anything new. Otherwise returning visitors keep the old script.
+4. Push the branch and open a pull request:
+
+   ```sh
+   git add -A
+   git commit -m "Fix a typo in lesson 3"
+   git push -u origin fix-typo
+   ```
+
+Three files have their tag somewhere else: `hand.js` in `write.js`, `medals.js` in `plus.js`, and the photographs in `app.js`. After changing a tag there, change the tag of that script in `index.html` too.
+
+### Common changes
+
+| To change | Edit |
+|---|---|
+| A word or phrase | Its line in `groups` in `tulu.js`: spelling, meaning, source. Both scripts are worked out from the spelling |
+| The Kannada meaning of a word | `phrases` in `kn.js` |
+| A button or label in Kannada | `ui` in `kn.js` |
+| The order of lessons and units | `course.js` |
+| Points for a lesson or test | `pay` in `course.js` |
+| How soon words come back for review (1, 3, 7, 16, 35 and 90 days) | `GAP` in `course.js` |
+
+### Ground rules
+
+- **Every Tulu word needs a published source.** If there isn't one, leave the word out.
+- **Every label needs both languages.**
+- **Only use photographs we have permission for**, and add them to the list below.
+- **Never commit a password or a service account key.** The values in `firebase-config.js` are the only Firebase settings that belong here.
 
 ## Files
 
@@ -57,7 +106,7 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `write.js` | The letters workspace: every letter form, the board, the centre line of any form, and scoring |
 | `medals.js` | The 3D badges, packed with [three.js](https://threejs.org) (MIT licence, `THREE-LICENSE.txt`). It loads only when badges come into view |
 | `badges/` | The badge models before packing. To pack them: `npm i`, then `npx esbuild medals.js --bundle --minify --outfile=../medals.js` |
-| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline copy and home-screen app. `sw.js` lists the files with a version tag, so build a new one after changing a script |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline copy and home-screen app. `sw.js` keeps the offline copy |
 | `share.jpg` | The picture that chat apps show with the link |
 | `404.html`, `sitemap.xml`, `robots.txt` | Error page, and files for search engines |
 | `hand.js` | The letter checker: trained network, letter centre lines and scoring |
@@ -65,10 +114,20 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `img/` | Photographs, listed below. `img/b` and `img/i` are pictures of the 3D badges and icons, made for this site |
 | `art.js` | Drawings, made for this site with the help of AI |
 | `icon.svg` | Browser tab icon |
+| `docs/` | The screenshots in this README |
 | `mallige.woff2` | Tulu lipi font, reduced to the characters used here |
 | `OFL.txt` | Licence for the font |
 
-To add a phrase, add a line to `groups` in `tulu.js` with its spelling, meaning and source. Both scripts are worked out from the English-letter spelling. Add its Kannada meaning to `phrases` in `kn.js`.
+## Typing Tulu
+
+| Type | Sound |
+|---|---|
+| `aa` `ii` `uu` `E` `O` | long a, i, u, e, o (`ee` and `oo` also work for long i and u) |
+| `ae` | the a in "man" |
+| `T` `D` `N` `L` | said with the tongue curled back |
+| `ch` `sh` | as in English |
+
+A word ending in a consonant carries a short "uh" that isn't typed, so `niir` sounds like nīr-ŭ.
 
 ## Accounts and leaderboard
 
@@ -102,17 +161,6 @@ How it works:
 - To remove someone from the leaderboard, delete their entry under `board` and `weeks` in the Firebase console, and disable the account under Authentication.
 - India's data protection rules on consent, and on a parent's consent for anyone under 18, start in May 2027. Get advice on them before then if the site has many users.
 
-## Typing Tulu
-
-| Type | Sound |
-|---|---|
-| `aa` `ii` `uu` `E` `O` | long a, i, u, e, o (`ee` and `oo` also work for long i and u) |
-| `ae` | the a in "man" |
-| `T` `D` `N` `L` | said with the tongue curled back |
-| `ch` `sh` | as in English |
-
-A word ending in a consonant carries a short "uh" that isn't typed, so `niir` sounds like nīr-ŭ.
-
 ## Photographs
 
 | File | Photographer | Use |
@@ -129,18 +177,6 @@ A word ending in a consonant carries a short "uh" that isn't typed, so `niir` so
 | `dosa.jpg` | Saveurs Secretes | [Pexels 12392915](https://www.pexels.com/photo/12392915/), Pexels licence |
 | `kola.jpg`, `dasara.jpg` | Manvith S | Used with the photographer's permission |
 
-## Still to do
-
-- Have someone who knows Indian law read the privacy policy, terms and copyright page in `info.js`.
-- Have a fluent Kannada reader check `kn.js`, including the course and account text.
-- If the site moves to a new address, add it to the authorized domains.
-- Test the letter checker on real people's handwriting. It learned only from computer-made writing.
-- Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
-- Confirm the 25 entries marked "Built from lesson rules" first. Each word was found in published Tulu, but those exact sentences were not.
-- Add recordings from a Tulu speaker. The speaker button uses a Kannada voice for now.
-
-The spellings follow common Mangalore Tulu. Other dialects differ.
-
 ## Sources and credits
 
 - [Easy Tulu lessons](https://www.easytulu.com/p/tulu-lessons.html)
@@ -154,3 +190,28 @@ The spellings follow common Mangalore Tulu. Other dialects differ.
 - Spellings were compared with Tulu text gathered by [Tulu-translator](https://github.com/Jayantha1028/Tulu-translator)
 - [Tulu numbers on Omniglot](https://www.omniglot.com/language/numbers/tulu.htm)
 - Tulu lipi font: [Mallige Unicode](https://github.com/TantryTuluFonts/Mallige_unicode) by Prahlad Prasad Tantry, under the SIL Open Font License 1.1. The copy here is reduced to fewer characters and converted to WOFF2.
+
+## Still to do
+
+- Have someone who knows Indian law read the privacy policy, terms and copyright page in `info.js`.
+- Have a fluent Kannada reader check `kn.js`, including the course and account text.
+- If the site moves to a new address, add it to the authorized domains.
+- Test the letter checker on real people's handwriting. It learned only from computer-made writing.
+- Have a fluent Tulu speaker check the content. Many verb forms are built from published lesson rules and no speaker has confirmed them.
+- Confirm the 25 entries marked "Built from lesson rules" first. Each word was found in published Tulu, but those exact sentences were not.
+- Add recordings from a Tulu speaker. The speaker button uses a Kannada voice for now.
+
+The spellings follow common Mangalore Tulu. Other dialects differ.
+
+## Team
+
+- Manjeeth S Padhmashali
+- Shrithil S Shetty
+
+Two of the photographs are by Manvith S.
+
+Write to us at <tulukalpugaofficial@gmail.com>.
+
+## Using this work
+
+Learn from the site, teach with it, print a page for a class and share links. Please write to us before you copy whole lessons or the code into something else. The [copyright page](https://manjeeth-tech2277.github.io/tulu-kalpuga/#copyright) has the details. The font, the photographs and three.js keep their own licences, as listed above.
