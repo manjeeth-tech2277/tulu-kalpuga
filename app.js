@@ -33,11 +33,11 @@
   // Light or dark: follows the device until the visitor chooses
   const night = matchMedia('(prefers-color-scheme:dark)'), isDark = () => S.theme ? S.theme === 'dark' : night.matches;
   const drawTheme = () => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = isDark() ? '#15100e' : '#ffffff'; };
-  const setTheme = v => { S.theme = v; save(); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; drawTheme(); ambient?.paint(); document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
-  night.addEventListener?.('change', () => { drawTheme(); ambient?.paint(); });
+  const setTheme = v => { S.theme = v; save(); if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; drawTheme(); document.querySelectorAll('#themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
+  night.addEventListener?.('change', () => { drawTheme(); });
   // Motion: off when the device asks for less of it, or when the visitor turns it off in Settings
-  const calm = matchMedia('(prefers-reduced-motion:reduce)'), isCalm = () => calm.matches || S.motion === 'off'; let ambient = null;
-  const setMotion = () => { document.documentElement.classList.toggle('calm', isCalm()); $('drift').hidden = isCalm(); playing = !isCalm(); drawPlay(); wind(); Scene.wake(); redrawMedals(); };
+  const calm = matchMedia('(prefers-reduced-motion:reduce)'), isCalm = () => calm.matches || S.motion === 'off';
+  const setMotion = () => { document.documentElement.classList.toggle('calm', isCalm()); playing = !isCalm(); drawPlay(); wind(); Scene.wake(); redrawMedals(); };
   const redrawMedals = () => { if (!$('v-learn').hidden) drawLearn(); if (!$('v-page').hidden) acct.draw(); };
 
   const flat = Object.values(T.groups).flat();
@@ -79,7 +79,7 @@
     kambala: ['Two buffaloes and a runner throwing up water in a kambala race at sunset', 'Ganesh Adyapady, Pexels', 'zoom'],
     tiger: ['Dancers painted as leopards and tigers on a truck, under falling confetti', 'Sachin Shettigar, Pexels', 'zoom'],
     yakshagana: ['A Yakshagana performer with a painted face and a tall striped crown, and a second performer behind', 'Srivathsa, Pexels', 'zoom'],
-    kola: ['Two performers in a Bhuta Kola at night, one holding a burning torch', 'Manvith S', 'shown'],
+    kola: ['Two performers in a Bhuta Kola at night, one holding a burning torch', 'Manvith S', ''],
     ter: ['A tall temple car covered in rows of white and red cloth, with a marigold garland', 'Sachin Shettigar, Pexels', 'zoom'],
     udupi: ['The gate of Sri Krishna Matha in Udupi, covered in marigolds, with its name in Kannada', 'Sachin Shettigar, Pexels', 'zoom'],
     dasara: ['Sharada Amma decorated with jasmine garlands and gold jewellery, holding a book and prayer beads', 'Manvith S', 'tall', 'Sharada Amma'],
@@ -92,16 +92,16 @@
   const label = name => inKn() ? KN.alt[name] : photos[name]?.[0];
   // [picture, word, meaning]
   const slides = [
-    ['boats', 'ODa', 'Boat'], ['kambala', 'kambaLa', 'Buffalo race'], ['tiger', 'pili Esa', 'Tiger dance'], ['yakshagana', 'aaTa', 'A Yakshagana play'], ['kola', 'kOla', 'Worship of one spirit, through dance'],
+    ['kambala', 'kambaLa', 'Buffalo race'], ['tiger', 'pili Esa', 'Tiger dance'], ['yakshagana', 'aaTa', 'A Yakshagana play'], ['kola', 'kOla', 'Worship of one spirit, through dance'],
     ['udupi', 'oDipu', 'Udupi'], ['ter', 'tEr', 'Temple car'], ['dasara', 'maarnemi', 'Dasara'], ['coast', 'kaDal', 'Sea'],
-    ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
+    ['boats', 'ODa', 'Boat'], ['field', 'kaNDa', 'Paddy field'], ['dosa', 'dOse', 'Dosa'], ['gatti', 'gaTTi', 'Rice cake steamed in a leaf']
   ];
   $('stage').insertAdjacentHTML('afterbegin', slides.map(([p]) => `<figure class="${photos[p][2]}"><img alt="${label(p)}" decoding="async"></figure>`).join('')); $('placeArt').innerHTML = '<img src="img/field.jpg" alt="" loading="lazy" decoding="async">';
   const figs = $('stage').querySelectorAll('figure'); let slide = 0, playing = !isCalm(), timer;
   const ink = el => { el.classList.remove('inked'); void el.offsetWidth; el.classList.add('inked'); };
   const showSlide = n => {
     slide = (n + slides.length) % slides.length; const [, r, en] = slides[slide];
-    for (const i of [slide, (slide + 1) % slides.length]) { const img = figs[i].querySelector('img:not(.soft)'); if (!img.getAttribute('src')) { img.src = `img/${slides[i][0]}.jpg?v=82e400c8`; if (!figs[i].classList.contains('zoom')) { const b = img.cloneNode(); b.className = 'soft'; b.alt = ''; figs[i].insertBefore(b, img); } } } // this photo and the next, not all at once
+    for (const i of [slide, (slide + 1) % slides.length]) { const img = figs[i].firstChild; if (!img.getAttribute('src')) img.src = `img/${slides[i][0]}.jpg?v=7224e373`; } // this photo and the next, not all at once
     figs.forEach((f, i) => { f.classList.toggle('on', i === slide); f.setAttribute('aria-hidden', i !== slide); });
     $('cap').innerHTML = `${tlS(r, 'keep inked')}<span><b>${T.nice(r)} &nbsp;<span lang="tcy-Knda">${T.kn(r)}</span></b><small>${M(r, en)}</small></span>`; $('cap').dataset.r = r;
   };
@@ -147,7 +147,7 @@
       art: 'gatti', words: ['gaTTi', 'pelakaayi', 'taaraayi'], src: 'https://en.wikipedia.org/wiki/Udupi_cuisine' }
   ];
   const meaning = r => T.phrases.find(p => p[1] === r)[2];
-  const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=82e400c8" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
+  const drawStories = () => $('stories').innerHTML = stories.map(s => `<article class="story"><div class="pics">${photos[s.art] ? `<figure class="${photos[s.art][2]}"><img src="img/${s.art}.jpg?v=7224e373" alt="${label(s.art)}" loading="lazy"><figcaption>${photos[s.art][3] ? t(photos[s.art][3]) + '. ' : ''}${photos[s.art][1] ? t('Photo: {x}', { x: photos[s.art][1] }) : t('Photo used with permission')}</figcaption></figure>` : ''}</div>
     <div>${tlS(s.r, 't')}<h2>${t(s.h)}</h2>${knS(s.r)}<p>${num(inKn() ? KN.stories[s.h] : s.text[0])}</p><div class="vocab">${s.words.map(r => `<button data-r="${esc(r)}"><b>${T.nice(r)}</b><span>${M(r, meaning(r))}</span></button>`).join('')}</div><p style="font-size:14px"><a href="${s.src}">${s.by ? t('Read more: {x}', { x: s.by }) : t('Read more on Wikipedia')}</a></p></div></article>`).join('');
   $('stories').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPad(b.dataset.r); });
 
@@ -461,7 +461,7 @@
     S.lang = g; save(); document.documentElement.lang = g;
     for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.g === g);
     fixed.forEach(f => f()); for (const [id, en] of blocks) $(id).innerHTML = num(inKn() ? KN.html[id] : en);
-    figs.forEach((f, i) => f.querySelector('img:not(.soft)').alt = label(slides[i][0])); titled();
+    figs.forEach((f, i) => f.firstChild.alt = label(slides[i][0])); titled();
     drawSrcs(); drawLearn(); drawDay(); drawStories(); showSlide(slide); drawPlay(); drawKb(); drawPad(); drawSent(); drawList(); drawNum(); writer.draw();
     if (run) { if (run.quiz && run.answered && run.at < run.quiz.length) run.at++; if (run.quiz && run.at >= run.quiz.length) drawEnd(true); else drawRun(); $('lTitle').textContent = run.title(); }
     acct.draw(); info.draw(); drawTheme(); $('q').placeholder = t('Search in English or Tulu');
@@ -493,9 +493,9 @@
   // Lessons finished before words came back for review: bring theirs in over the next few days
   if (S.lessons.length && !Object.keys(S.srs).length) { let i = 0; for (const l of lessons) if (S.lessons.includes(l.name)) for (const p of l.items) C.answer(S, p[0], true, Date.now() + 864e5 * (Math.floor(i++ / 12) - 1)); }
   for (const b of C.badges(S)) if (b[1]) S.won[b[0]] ??= 0;
-  Scene.still(isCalm); document.documentElement.classList.toggle('calm', isCalm()); $('drift').hidden = isCalm();
-  ambient = Scene.shade($('drift'), isDark);
-  { const f = figs[slides.findIndex(s => s[0] === 'boats')], c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); f.append(c); if (isCalm() || navigator.connection?.saveData || !Scene.living(c, 'img/boats.jpg?v=82e400c8', 'img/coast-mask.webp?v=82e400c8')) c.remove(); }
+  Scene.still(isCalm); document.documentElement.classList.toggle('calm', isCalm());
+  // The palms at the edges step back while the full beach at the top or the foot of a page is in sight
+  { const seen = new Set(), eye = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); $('drift').classList.toggle('low', seen.size > 0); }, { rootMargin: '-25% 0px -18%' }); for (const e of document.querySelectorAll('.hero,.shore')) eye.observe(e); }
   if (innerWidth <= 860) $('kb').open = false;
   setShow(S.show); pad.value = S.pad; setLang(S.lang); route(true); acct.start(); document.documentElement.classList.remove('wait');
   const redo = () => writer.redo();

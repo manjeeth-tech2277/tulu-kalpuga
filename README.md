@@ -14,7 +14,7 @@ A website that helps people understand Tulu and write it, in Tulu lipi (Tulu-Tig
 - **Conversations:** seven short ones, such as a shop, a hotel and asking the way. Every line is an entry of the phrasebook.
 - **Listen:** a speaker button reads a word with the device's own Kannada voice, where there is one. It isn't a Tulu recording, and some sounds differ.
 - **Search** (`/` or Ctrl+K), **Settings** (script, daily goal, light or dark, moving pictures, sounds) and a **Help** page.
-- **Moving backgrounds:** the first photograph on the Learn page is real, and its water, trees and clouds move a little (`img/coast-mask.webp` marks which is which). Soft palm shade falls behind the other pages. They stop when the device asks for less motion, or from Settings.
+- **Backgrounds:** still drawings of a Tulunadu beach (`img/bg`), with coconut palms, the sea, fishing boats and a tiled house. An evening scene sits behind the top of the Learn page, pale palms and sea lie behind the other pages, and every page ends at the shore. They have night colours for dark mode. Badges, the slideshow and confetti still move, and stop when the device asks for less motion, or from Settings.
 - **Progress page:** lessons, letters and tests done, and a calendar of the past year.
 - **Install and offline:** the site can be added to a home screen, and lessons open without internet after the first visit.
 - **Accounts:** sign in with a phone number and password, a name in English and Kannada, progress on every device, and a weekly leaderboard. See below.
@@ -52,7 +52,8 @@ Then open <http://localhost:8000>. The Kannada and English fonts load from Googl
 | `firebase-config.js` | Settings of the Firebase project that holds the accounts |
 | `database.rules.json` | Security rules for that project's database |
 | `plus.js` | Today's plan, search, settings, sounds, flashcards, conversations, badge windows and help |
-| `scene.js` | The moving photograph, palm shade and confetti |
+| `scene.js` | Confetti |
+| `img/bg/`, `beach/draw.py` | The drawn beaches, and the script that draws them |
 | `write.js` | The letters workspace: every letter form, the board, the centre line of any form, and scoring |
 | `medals.js` | The 3D badges, packed with [three.js](https://threejs.org) (MIT licence, `THREE-LICENSE.txt`). It loads only when badges come into view |
 | `badges/` | The badge models before packing. To pack them: `npm i`, then `npx esbuild medals.js --bundle --minify --outfile=../medals.js` |

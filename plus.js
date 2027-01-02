@@ -1,7 +1,7 @@
 // What sits around the lessons: today's plan, search, settings, sound, flashcards, conversations, badges in 3D, help and the installable app.
 const Plus = app => {
   const { S, $, t, num, esc, save, inKn, T, M, flat, tlS, knS, both, glossOf, go, isCalm } = app, C = Course, root = document.documentElement;
-  const svg = (d, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, pic = (n, size = 56, c = '') => `<img class="pic3 ${c}" src="img/i/${n}.webp?v=82e400c8" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
+  const svg = (d, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, pic = (n, size = 56, c = '') => `<img class="pic3 ${c}" src="img/i/${n}.webp?v=7224e373" width="${size}" height="${size}" alt="" loading="lazy" decoding="async">`;
   const mean = r => { const p = flat.find(p => p[0] === r); if (p) return M(p[0], p[1]); const n = nums.get(r); return n ? num(n) : glossOf(r).split(/[;,]/)[0]; }, nums = new Map([20, 30, 40, 50, 60].map(n => [T.number(n), n]));
   const day = () => C.dayNo(), store = (k, v) => { try { return v === undefined ? sessionStorage[k] : sessionStorage[k] = v; } catch { return ''; } };
 
@@ -46,7 +46,7 @@ const Plus = app => {
   // ---------- badges in 3D ----------
   // A still picture shows first. The moving 3D version takes over when it has loaded, if the device can draw it.
   let loading = null; const numbered = /^(l\d|days|xp|clean5|star|row|race|daily7|daily30|tests5)/;
-  const still = id => `img/b/${id}${inKn() && numbered.test(id) ? '-kn' : ''}.webp?v=82e400c8`;
+  const still = id => `img/b/${id}${inKn() && numbered.test(id) ? '-kn' : ''}.webp?v=7224e373`;
   const medal = (id, got, size = '') => `<span class="md ${size}" style="--m:url(${still(id)})"><img src="${still(id)}" alt="" width="160" height="160" loading="lazy" decoding="async"><canvas data-medal="${id}" ${got ? 'data-got' : ''} aria-hidden="true"></canvas>${got ? '' : `<i class="lock">${svg('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z')}</i>`}</span>`;
   const loadMedals = () => loading ||= new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'medals.js?v=56b4dff0'; x.onload = () => ok(window.Medals); x.onerror = () => { loading = null; x.remove(); no(); }; document.head.append(x); });
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); loadMedals().then(m => m.watch(e.target, { kn: inKn() })).catch(() => {}); } }, { rootMargin: '300px' });
