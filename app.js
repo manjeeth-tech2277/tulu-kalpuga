@@ -199,22 +199,23 @@
   // One dash for each question: green right, orange partly right, red wrong
   const kindOfMark = m => m === 1 ? 'ok' : m ? 'part' : 'no';
   const drawSegs = () => { const on = !!run.quiz && !run.race; $('lSeg').hidden = !on; $('lMeter').hidden = on; $('lSeg').innerHTML = on ? run.quiz.map((q, i) => `<i class="${i < run.log.length ? kindOfMark(run.log[i]) : i === run.at ? 'now' : ''}"></i>`).join('') : ''; };
+  const langBtn = () => { const g = inKn() ? 'en' : 'kn', b = $('lLang'); b.dataset.lang = b.lang = g; b.textContent = g === 'en' ? 'English' : 'ಕನ್ನಡ'; }; // on a phone the lesson fills the screen, so it has its own language button
   const drawRun = () => {
-    const { walk, quiz, at } = run, total = walk.length + (quiz || run.l ? quiz?.length || 8 : 1), pos = quiz ? walk.length + at : at; $('card').className = '';
+    const { walk, quiz, at } = run, total = walk.length + (quiz || run.l ? quiz?.length || 8 : 1), pos = quiz ? walk.length + at : at; $('card').className = ''; langBtn();
     $('lTitle').textContent = run.title(); if (!run.race) $('lBar').style.width = `${pos / total * 100}%`; drawSegs();
     if (run.race && !quiz) { $('lPos').textContent = ''; $('lBar').style.width = '100%';
       $('card').innerHTML = `<h1 tabindex="-1">${t('How many can you get right in one minute?')}</h1><p>${t('The next question comes by itself. Wrong answers take a little longer.')}</p>${S.top.race ? `<p><b>${t('Your best: {n}', { n: S.top.race })}</b></p>` : ''}<div class="row" style="margin-top:24px"><button class="btn go" id="raceGo">${t('Start')}</button><a class="btn" href="#learn">${t('Not now')}</a></div>`; return; }
     if (!quiz) {
-      const s = walk[at], last = at === walk.length - 1, foot = `<div class="foot"><button class="btn" id="prev" ${at ? '' : 'disabled style="visibility:hidden"'}>${t('Back')}</button><button class="btn go" id="next">${t(last ? 'Check what I learnt' : 'Next')}</button></div>`;
+      const s = walk[at], last = at === walk.length - 1, foot = `<div class="act"><div id="msg" aria-live="polite" ${s.warm ? '' : 'hidden'}></div><div class="foot"><button class="btn" id="prev" ${at ? '' : 'disabled style="visibility:hidden"'}>${t('Back')}</button><button class="btn go" id="next">${t(last ? 'Check what I learnt' : 'Next')}</button></div></div>`;
       $('lPos').textContent = t('{a} of {b}', { a: at + 1, b: walk.length });
-      if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div><div id="msg" aria-live="polite"></div>${foot}`; return; }
+      if (s.warm) { $('card').innerHTML = `<p class="dim">${t('Warm-up. Tap a Tulu word, then its meaning. No points are lost here.')}</p><div class="pairs" id="board">${board(s)}</div>${foot}`; return; }
       const [r, en, src] = s.it;
       $('card').innerHTML = `<div class="leaf tl" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="kn big" lang="tcy-Knda">${T.kn(r)}</div><div class="withacts"><div class="ro">${T.nice(r, true)}</div>${plus.acts(r)}</div><div class="en">${esc(M(r, en))}</div>
         ${long(r) ? `<div class="words">${wordsHtml(r)}</div>` : ''}${T.also[r] ? `<p>${t('People also say {x}', { x: T.also[r].map(a => `<b>${T.nice(a, true)}</b> ${both(a)}`).join(', ') })}</p>` : ''}<p class="dim">${t('To write it, type {r}. Source: {s}.', { r: `<b>${esc(T.typed(r))}</b>`, s: t(T.sources[src][0]) })} <button class="report" data-about="${esc(`${run.l.name}: ${T.typed(r)} (${T.kn(r)}) = ${M(r, en)}`)}">${t('Report a mistake')}</button></p>${foot}`;
       return;
     }
     if (at >= quiz.length) return drawEnd();
-    const q = quiz[at], { kind } = q; run.answered = false; q.t0 ||= performance.now(); if (!run.race) $('lPos').textContent = t('Question {a} of {b}', { a: at + 1, b: quiz.length });
+    const q = quiz[at], { kind } = q; run.answered = false; q.t0 ||= performance.now(); if (!run.race) $('lPos').textContent = t('{a} of {b}', { a: at + 1, b: quiz.length });
     const tl = k => T.cp(T.V[k] ? T.V[k][2] : T.C[k][1]), abc = k => T.nice(T.V[k] ? k : k + 'a'), [a, b] = C.parOf(kind), ask = s => `<p class="dim">${t(s)}</p>`, big = r => `<div class="ro" style="font-size:34px">${T.nice(r, true)}</div><div style="font-size:26px">${both(r)}</div>`;
     let html = '';
     if (q.k) {
@@ -228,19 +229,19 @@
       if (kind === 'build' && !q.tiles) { const mine = words(r), extra = shuffle([...new Set(flat.filter(p => long(p[0]) && p[0] !== r).flatMap(p => words(p[0])))].filter(w => !mine.includes(w))).slice(0, 2); q.tiles = shuffle([...mine, ...extra]); q.put = []; }
       if (kind === 'gap' && !q.opts) { const w = words(r), i = Math.floor(Math.random() * w.length); q.hole = i; const size = w[i].length; q.opts = shuffle([w[i], ...shuffle([...new Set(flat.filter(p => long(p[0])).flatMap(p => words(p[0])))].filter(x => !w.includes(x) && Math.abs(x.length - size) < 4)).slice(0, 2)]); }
       if (kind === 'tf' && !q.said) q.said = Math.random() < .5 ? q.it : others(q.it, 1)[0];
-      const tile = (w, i) => `<button class="tile" data-t="${i}">${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small></button>`, check = (id, off) => `<div class="foot" style="justify-content:start"><button class="btn go" id="${id}" ${off ? 'disabled' : ''}>${t('Check')}</button></div>`;
+      const tile = (w, i) => `<button class="tile" data-t="${i}">${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small></button>`;
       html = {
         mean: () => `${ask('What does this mean?')}${big(r)}<div class="opts">${q.opts.map(p => `<button data-ok="${p[0] === r ? 1 : ''}">${esc(M(p[0], p[1]))}</button>`).join('')}</div>`,
         pick: () => `${ask('How do you say this in Tulu?')}${h2}<div class="opts">${q.opts.map(p => `<button data-ok="${p[0] === r ? 1 : ''}"><span class="ro" style="font-size:21px">${T.nice(p[0], true)}</span> &nbsp; ${both(p[0])}</button>`).join('')}</div>`,
         read: () => `${ask('Read the Tulu lipi. Which word is it?')}<div class="leaf tl keep" lang="tcy-Tutg"><span class="inked">${tlW(r)}</span></div><div class="opts two">${q.opts.map(p => `<button data-ok="${p[0] === r ? 1 : ''}"><span class="ro" style="font-size:21px">${T.nice(p[0], true)}</span> &nbsp; <span class="kn keep">${T.kn(p[0])}</span></button>`).join('')}</div>`,
         tf: () => `${ask('Is this right?')}${big(r)}<h2 style="margin-top:14px">= ${esc(M(q.said[0], q.said[1]))}</h2><div class="opts two">${[1, 0].map(y => `<button data-ok="${!!y === (q.said === q.it) ? 1 : ''}">${t(y ? 'Yes, that’s right' : 'No, that’s wrong')}</button>`).join('')}</div>`,
         gap: () => `${ask('Which word is missing?')}${h2}<div class="ro gapline">${words(r).map((w, i) => i === q.hole ? '<u aria-hidden="true">&nbsp;</u>' : T.nice(w, true)).join(' ')}${/\?$/.test(r) ? '?' : ''}</div><div class="opts two">${q.opts.map(w => `<button data-ok="${w === words(r)[q.hole] ? 1 : ''}"><span class="ro" style="font-size:21px">${T.nice(w, true)}</span> &nbsp; ${both(w)}</button>`).join('')}</div>`,
-        build: () => `${ask('Tap the words in the right order')}${h2}<div class="slot" aria-label="${t('Your answer')}">${q.put.map(i => tile(q.tiles[i], i)).join('')}</div><div class="tiles">${q.tiles.map((w, i) => q.put.includes(i) ? `<span class="tile gone" aria-hidden="true">${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small></span>` : tile(w, i)).join('')}</div>${check('chkB', !q.put.length)}`,
-        type: () => `${ask('Write this in Tulu, in English letters or Kannada script')}${h2}<input class="field" id="ans" style="margin-top:18px" aria-label="${t('Your answer')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">${check('chk')}`
+        build: () => `${ask('Tap the words in the right order')}${h2}<div class="slot" aria-label="${t('Your answer')}">${q.put.map(i => tile(q.tiles[i], i)).join('')}</div><div class="tiles">${q.tiles.map((w, i) => q.put.includes(i) ? `<span class="tile gone" aria-hidden="true">${T.nice(w)}<small>${knS(w)} ${tlS(w)}</small></span>` : tile(w, i)).join('')}</div>`,
+        type: () => `${ask('Write this in Tulu, in English letters or Kannada script')}${h2}<input class="field" id="ans" style="margin-top:18px" aria-label="${t('Your answer')}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><div class="foot" style="justify-content:start"><button class="btn go" id="chk">${t('Check')}</button></div>`
       }[kind]();
     }
     const gone = (performance.now() - q.t0) / 1000; // the bar starts full and empties as the speed points run out
-    $('card').innerHTML = `${run.pay ? `<div class="speed" title="${t('Speed points')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><i><i style="animation-duration:${b - a}s;animation-delay:${a - gone}s"></i></i></div>` : ''}${html}<div id="msg" aria-live="polite"></div><div class="foot" style="justify-content:space-between"><span id="inRow"></span><button class="btn go" id="qnext" hidden>${t('Continue')}</button></div>`;
+    $('card').innerHTML = `${run.pay ? `<div class="speed" title="${t('Speed points')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><i><i style="animation-duration:${b - a}s;animation-delay:${a - gone}s"></i></i></div>` : ''}${html}<div class="act ${kind === 'build' ? '' : 'idle'}" id="act"><div id="msg" aria-live="polite"></div><div class="foot"><span id="inRow"></span>${kind === 'build' ? `<button class="btn go" id="chkB" ${q.put.length ? '' : 'disabled'}>${t('Check')}</button>` : ''}<button class="btn go" id="qnext" hidden>${t('Continue')}</button></div></div>`;
   };
   // got: 1 right, 0.5 partly right, 0 wrong. Partly right counts as half, and costs half as much care.
   const mark = (got, text) => {
@@ -249,14 +250,14 @@
     if (q.kind === 'match') q.set.forEach((p, i) => C.stepOf(S, p[0]) >= 0 && C.answer(S, p[0], !q.off?.includes(i))); else if (r && (got || C.stepOf(S, r) >= 0) && (got === 1 || !got)) { if (run.l || run.review || C.stepOf(S, r) >= 0) C.answer(S, r, !!got); }
     plus.sound(ok ? 'ok' : got ? 'part' : 'no'); run.answered = true; run.log.push(got); run.secs += Math.min(secs, 90); run.wrong += slips + !got; run.speed += C.quick(q.kind, secs) * got; if (ok) run.right++; else if (got) { run.part++; if (!slips) run.half += .5; }
     S.row = ok ? (S.row || 0) + 1 : got && !slips ? S.row : 0; C.record(S, 'row', S.row || 0); save();
-    $('card').classList.add('told'); $('msg').className = kindOfMark(got); $('msg').innerHTML = `<span>${text}${r && !run.race ? ` ${plus.sayBtn(r)}` : ''}</span>`; drawSegs(); if (ok && S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
+    $('card').classList.add('told'); $('act').className = 'act ' + kindOfMark(got); if ($('chkB')) $('chkB').hidden = true; if (!run.pairs) for (const x of q.kind === 'match' ? (q.off || []).map(i => q.set[i][0]) : r && !ok ? [r] : []) (run.again2 ||= new Set()).add(x); $('msg').className = kindOfMark(got); $('msg').innerHTML = `<span>${text}${r && !run.race ? ` ${plus.sayBtn(r)}` : ''}</span>`; drawSegs(); if (ok && S.row > 2) $('inRow').innerHTML = `<b class="inrow">${t('{n} right in a row', { n: S.row })}</b>`;
     if (run.race) { const mine = run, at = run.at; setTimeout(() => { if (run === mine && run.at === at && performance.now() < run.until) { run.at++; drawRun(); } }, ok ? 420 : 1500); return; }
-    $('qnext').hidden = false; $('qnext').focus({ preventScroll: true }); $('qnext').scrollIntoView({ block: 'nearest', behavior: isCalm() ? 'auto' : 'smooth' });
+    $('qnext').hidden = false; $('qnext').focus({ preventScroll: true });
   };
   const earn = f => { const was = C.badges(S).filter(b => b[1]).map(b => b[0]), n = f() || 0; save(); acct.saved(); const badges = C.badges(S).filter(b => b[1] && !was.includes(b[0])).map(b => b[0]); plus.markWon(badges); save(); return { n, badges }; };
   const clock = s => s < 90 ? t('{n} s', { n: Math.round(s) }) : t('{a} min {b} s', { a: Math.floor(s / 60), b: Math.round(s % 60) });
   const drawEnd = again => {
-    const { quiz, right, wrong, part, l, test, daily } = run, all = run.race ? right + wrong : quiz.length, pct = Math.round((right + part / 2) / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = ''; drawSegs();
+    const { quiz, right, wrong, part, l, test, daily } = run, all = run.race ? right + wrong : quiz.length, pct = Math.round((right + part / 2) / Math.max(1, all) * 100), pass = pct >= (test ? C.P.pass : C.P.enough), scored = !!run.pay; $('lBar').style.width = '100%'; $('lPos').textContent = ''; $('card').className = 'end'; langBtn(); drawSegs();
     run.end ||= (() => {
       const sc = scored ? C.score(run.pay, { wrong: wrong + run.half, speed: run.speed / all }) : null; if (sc && !pass) { sc.sum -= sc.done; sc.done = 0; }
       const before = l ? C.bestOf(S, 'lesson', l.name) : test ? C.bestOf(S, run.pay, 't' + test) : 0, first = daily && C.played(S) === undefined, bestRace = S.top.race || 0;
@@ -280,12 +281,19 @@
       : daily ? (first ? 'Today’s challenge is done. A new one comes tomorrow.' : 'Only the first try each day is scored, but practice always helps.') : l && !pass ? 'Get five right to finish the lesson. Go through the cards once more, at your own pace.' : run.review ? (wrong || part ? 'The ones you missed will come back sooner.' : 'You know these well. They’ll come back later.') : wrong || part ? 'Good start. Going through the cards once more will fix the rest.' : 'You know these well.';
     const table = sc && (pass || first) ? `<table class="sums"><tbody>${line(t(daily ? 'Finished the challenge' : test ? 'Passed the test' : 'Finished the lesson'), pass ? '' : t('needs 6 right'), sc.done)}${line(t('Care'), [wrong ? t(wrong === 1 ? '1 wrong answer' : '{n} wrong answers', { n: wrong }) : part ? '' : t('no wrong answers'), run.half ? t('partly right: {n}', { n: run.half * 2 }) : ''].filter(Boolean).join(', '), sc.care)}${line(t('Speed'), t('{x} in all', { x: clock(run.secs) }), sc.fast)}</tbody><tfoot><tr><th scope="row">${t('Score')}</th><td>${starRow(C.stars(sc.sum, sc.max))}</td><td>${t('{a} of {b}', { a: sc.sum, b: sc.max })}</td></tr></tfoot></table>` : '';
     const note = !sc || daily || !pass || !before ? '' : sc.sum > before ? t('Better than your last score of {n}. You get the difference.', { n: before }) : t('Your best score is still {n}. Repeats give a few practice points.', { n: before });
+    const again2 = [...(run.again2 || [])].slice(0, 8), look = again2.length ? `<h3 class="lookh">${t('Look at these again')}</h3><ul class="look">${again2.map(r => `<li><div><b class="ro">${T.nice(r, true)}</b> <span>${both(r)}</span></div><span>${esc(M(r, flat.find(p => p[0] === r)?.[1] || ''))}</span>${plus.sayBtn(r)}</li>`).join('')}</ul>` : '';
     const miss = all - right - part, tally = run.pairs || run.race ? '' : `<ul class="tally">${right ? `<li class="ok">✓ ${t('Right: {n}', { n: right })}</li>` : ''}${part ? `<li class="part">≈ ${t('Partly right: {n}', { n: part })}</li>` : ''}${miss ? `<li class="no">✕ ${t('Wrong: {n}', { n: miss })}</li>` : ''}</ul>`;
+    const redo = go => `<button class="btn ${go ? 'go' : ''}" id="again">${t(run.race || run.pairs ? 'Play again' : go ? 'Try again' : 'Do it again')}</button>`, all2 = `<a class="btn" href="#learn">${t('All lessons')}</a>`, failed = (l || test) && !pass;
+    const main = test === 'f' && pass ? `<a class="btn go" href="#certificate">${t('See your certificate')}</a>` : failed || run.race || run.pairs || !nx ? redo(true) : `<a class="btn go" href="#${nx.hash}">${t('Next: {x}', { x: nx.label() })}</a>`;
+    const rest = [main.includes('id="again"') ? '' : redo(false), test && !pass ? `<a class="btn" href="#practice">${t('Start practice')}</a>` : '', all2];
     $('card').innerHTML = `<div class="endhd"><h1 tabindex="-1">${title}</h1>${plus.langLink()}</div><p>${t(say)}</p>${tally}${table}
-      <div class="won">${n ? `<b>${t('+{n} points', { n })}</b>` : (l && !pass) ? '' : S.prac?.n >= C.P.practice ? `<span class="dim">${t('You’ve reached today’s limit for practice points.')}</span>` : ''}<span>${t('{n} points this week', { n: C.thisWeek(S) })}</span></div>${note ? `<p class="dim">${note}</p>` : ''}${badges.length ? `<h3 style="margin-top:22px">${t(badges.length > 1 ? 'New badges' : 'New badge')}</h3><div class="badges">${badges.map(b => acct.badge(b)).join('')}</div>` : ''}
-      <div class="row" style="margin-top:26px">${test === 'f' && pass ? `<a class="btn go" href="#certificate">${t('See your certificate')}</a>` : run.race || run.pairs ? '' : nx && (pass || !(l || test)) ? `<a class="btn go" href="#${nx.hash}">${t('Next: {x}', { x: nx.label() })}</a>` : ''}<button class="btn ${(l || test) && !pass || run.race || run.pairs ? 'go' : ''}" id="again">${t(run.race || run.pairs ? 'Play again' : (l || test) && !pass ? 'Try again' : 'Do it again')}</button>${test && !pass ? `<a class="btn" href="#practice">${t('Start practice')}</a>` : ''}<a class="btn" href="#learn">${t('All lessons')}</a></div>
-      ${acct.on && !acct.isIn() && C.total(S) ? `<p class="dim" style="margin-top:22px">${t('These points are only on this device.')} <a href="#signin">${t('Sign in to keep them')}</a></p>` : ''}`;
-    if (again === true) return; $('card').querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); plus.medals($('card')); if (badges.length) setTimeout(() => !$('v-lesson').hidden && $('card').querySelector('h1') ? plus.unlock(badges) : plus.toast(t('New badge: {x}', { x: acct.badgeName(badges[0]) })), 500); if (pass && (l || test || daily || run.review)) { petals(); if (!badges.length) plus.sound('done'); }
+      <div class="won">${n ? `<b>${t('+{n} points', { n })}</b>` : (l && !pass) ? '' : S.prac?.n >= C.P.practice ? `<span class="dim">${t('You’ve reached today’s limit for practice points.')}</span>` : ''}${C.thisWeek(S) ? `<span>${t('{n} points this week', { n: C.thisWeek(S) })}</span>` : ''}</div>${note ? `<p class="dim">${note}</p>` : ''}${badges.length ? `<h3 style="margin-top:22px">${t(badges.length > 1 ? 'New badges' : 'New badge')}</h3><div class="badges">${badges.map(b => acct.badge(b)).join('')}</div>` : ''}
+      ${look}
+      ${acct.on && !acct.isIn() && C.total(S) ? `<div class="strip"><span>${t('These points are saved only in this browser.')}</span><button class="btn" data-sign="up">${t('Keep them safe')}</button></div>` : ''}
+      <div class="row more">${rest.join('')}</div><div class="act"><div class="foot">${main}</div></div>`;
+    if (again === true) return; $('card').querySelector('h1').focus({ preventScroll: true }); window.scrollTo(0, 0); plus.medals($('card')); const mine = run, here = () => run === mine && !$('v-lesson').hidden && !!$('card').querySelector('h1'), offer = () => { if (here()) plus.askSave(); };
+    if (l && pass) { info.count('l'); plus.keepStore(); } if (!badges.length && pass) setTimeout(offer, 1600);
+    if (badges.length) setTimeout(() => !$('v-lesson').hidden && $('card').querySelector('h1') ? plus.unlock(badges, offer) : plus.toast(t('New badge: {x}', { x: acct.badgeName(badges[0]) })), 500); if (pass && (l || test || daily || run.review)) { petals(); if (!badges.length) plus.sound('done'); }
   };
   // How many letters apart two spellings are
   const apart = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let was = row[0]; row[0] = i; for (let j = 1; j <= b.length; j++) { const up = row[j]; row[j] = Math.min(up + 1, row[j - 1] + 1, was + (a[i - 1] !== b[j - 1])); was = up; } } return row[b.length]; };
@@ -293,8 +301,8 @@
     if (run.answered) return; const mine = $('ans').value.trim(), [r] = run.quiz[run.at].it, bare = s => T.kn(s).replace(/[\s,?.!]/g, '');
     if (!mine) { $('msg').className = ''; $('msg').textContent = t('Type your answer first.'); return; }
     const full = `<b>${esc(T.typed(r))}</b> &nbsp; ${both(r)}`;
-    const a = T.loose(mine), ways = [r, ...(T.also[r] || [])], exact = ways.some(w => bare(mine) === bare(w)), near = ways.map(T.loose).some(b => a === b || (b.length > 3 && apart(a, b) <= (b.length > 7 ? 2 : 1)));
-    mark(exact ? 1 : near ? .5 : 0, t(exact ? 'Right. {x}' : near ? 'Almost right. The exact spelling is {x}' : 'Not this time. The answer is {x}', { x: full }));
+    const a = T.loose(mine), ways = [r, ...(T.also[r] || [])], exact = ways.some(w => bare(mine) === bare(w)), plain = ways.some(w => T.loose(w) === a), near = ways.map(T.loose).some(b => b.length > 3 && apart(a, b) <= (b.length > 7 ? 2 : 1)); // everyday spelling such as “dada” is right, and the exact spelling is shown
+    mark(exact || plain ? 1 : near ? .5 : 0, t(exact ? 'Right. {x}' : plain ? 'Right. In exact letters it’s {x}' : near ? 'Almost right. The exact spelling is {x}' : 'Not this time. The answer is {x}', { x: full }));
   };
   const tapPair = id => {
     const q = run.quiz ? run.quiz[run.at] : run.walk[run.at], side = id[0], i = +id.slice(1); q.bad = null; if (q.ok.includes(i) && q.ok.length === q.set.length) return;
@@ -452,7 +460,7 @@
   // Fixed text in the page: remember the English once, then swap in either language
   const fixed = [];
   for (const el of document.querySelectorAll('body *')) {
-    if (el.closest('script,style,#lang,#aboutBody,#aboutTitle,footer,#theme,#lSeg,#stage figure,#page,#lessons,#planBox,#newBox,#badgeRow,#faqBox,#finalBox,#play,#courseTxt,#meBtn,dialog')) continue;
+    if (el.closest('script,style,#lang,#lLang,#aboutBody,#aboutTitle,footer,#theme,#lSeg,#stage figure,#page,#lessons,#planBox,#newBox,#badgeRow,#faqBox,#finalBox,#play,#courseTxt,#meBtn,dialog')) continue;
     for (const a of ['aria-label', 'placeholder']) if (KN.ui[el.getAttribute(a)]) { const en = el.getAttribute(a); fixed.push(() => el.setAttribute(a, t(en))); }
     for (const n of el.childNodes) if (n.nodeType === 3 && KN.ui[n.data.trim()]) { const en = n.data.trim(); fixed.push(() => n.data = t(en)); }
   }
@@ -469,17 +477,17 @@
   $('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.picked = true; setLang(b.dataset.g); ($('lang').querySelector('[aria-pressed=false]')).focus(); } });
 
   const plus = Plus({ letters: () => writer.totals(), S, $, esc, t, num, T, M, flat, lessons, tlS, knS, both, glossOf, save, inKn, isCalm, go: h => location.hash = h, nextStep: () => nextStep(), next: () => nextStep()?.hash || 'certificate', acct: () => acct, redraw: () => drawLearn(), drawPage: () => acct.draw(), setLang: (g, pick) => { if (pick) S.picked = true; setLang(g); }, setShow: chooseShow, setTheme, setMotion, favChanged: () => { if (S.cat === 'Saved words' && !$('q').value) drawList(); }, openWord: r => { location.hash = 'phrases'; $('q').value = T.typed(r); drawList(); setTimeout(() => $('list').querySelector('button')?.focus({ preventScroll: true }), 60); } });
-  const info = Info({ S, $, t, num, esc, save, inKn, T, setTheme, canInstall: plus.canInstall });
+  const info = Info({ S, $, t, num, esc, save, inKn, T, C, setTheme, canInstall: plus.canInstall });
   const acct = Account({ info, plus, S, $, esc, t, num, T, save, go: h => location.hash = h, inKn, tlW, petals, savePicture, redraw: () => { drawLearn(); drawGrid(); } });
 
   // Views follow the address: #write, #lesson-3 and so on
-  const views = ['learn', 'write', 'phrases', 'tulunadu', 'about'], ways = ['letters', 'type', 'sentences'], own = ['signin', 'me', 'top', 'certificate', 'privacy', 'terms', 'copyright', 'help', 'cards', 'talk'], moved = { numbers: 'phrases', practise: 'practice' };
+  const views = ['learn', 'write', 'phrases', 'tulunadu', 'about'], ways = ['letters', 'type', 'sentences'], own = ['signin', 'me', 'top', 'certificate', 'visitors', 'privacy', 'terms', 'copyright', 'help', 'cards', 'talk'], moved = { numbers: 'phrases', practise: 'practice' };
   const go = h => location.hash = h, games = { review: openReview, practice: openPractice, final: openFinal, daily: openDaily, race: openRace, pairs: openPairs };
   const titled = () => { const v = [...document.querySelectorAll('main > section')].find(s => !s.hidden), h = v?.id !== 'v-learn' && v?.querySelector('[tabindex="-1"]')?.textContent.trim(); document.title = h ? `${h} | ${t('Tulu Kalpuga')}` : t('Tulu Kalpuga'); };
   const route = first => {
     let h = location.hash.slice(1) || 'learn'; h = moved[h] || h;
     const m = /^(lesson|test|letters|talk)-(\d+)$/.exec(h), view = ways.includes(h) ? 'write' : m ? (m[1] === 'letters' ? 'write' : m[1] === 'talk' ? 'page' : 'lesson') : games[h] ? 'lesson' : own.includes(h) ? 'page' : views.includes(h) ? h : 'learn';
-    for (const v of [...views, 'lesson', 'page']) $('v-' + v).hidden = v !== view;
+    for (const v of [...views, 'lesson', 'page']) $('v-' + v).hidden = v !== view; document.documentElement.classList.toggle('inles', view === 'lesson');
     document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (view === 'lesson' || view === 'page' ? 'learn' : view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     acct.hide(); if (view === 'page') { plus.leaveTalk(); acct.show(m ? 'talk' : h); }
     if (view === 'write') writer.mode(m ? 'letters' : ways.includes(h) ? h : S.wmode || 'letters');
@@ -497,7 +505,7 @@
   // The palms at the edges step back while the full beach at the top or the foot of a page is in sight
   { const seen = new Set(), eye = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); $('drift').classList.toggle('low', seen.size > 0); }, { rootMargin: '-25% 0px -18%' }); for (const e of document.querySelectorAll('.hero,.shore')) eye.observe(e); }
   if (innerWidth <= 860) $('kb').open = false;
-  setShow(S.show); pad.value = S.pad; setLang(S.lang); route(true); acct.start(); document.documentElement.classList.remove('wait'); if (!S.picked) plus.askLang();
+  setShow(S.show); pad.value = S.pad; setLang(S.lang); route(true); acct.start(); info.start(); document.documentElement.classList.remove('wait'); if (!S.picked) plus.askLang();
   const redo = () => writer.redo();
   document.fonts?.load?.('40px Mallige', T.tl('ka')).then(redo, () => {});
   document.fonts?.load?.('400 40px "Tiro Kannada"', 'ಕ').then(redo, () => {});

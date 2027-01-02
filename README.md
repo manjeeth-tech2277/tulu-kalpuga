@@ -158,6 +158,7 @@ How it works:
 - The rules let each person read and change only their own record. Signed-in learners can read names and points on the leaderboard, never numbers.
 - Points are counted in the browser. The rules cap them at 5,000 a week, but a determined person could still cheat.
 - Messages from the suggestion box are under `feedback` in the Realtime Database. Visitors can add one but never read, change or delete any. There is room for ten an hour, so nobody can fill the database; when it is full, or the rules are older than this version, the page offers a ready-filled email instead.
+- Visits are counted under `visits`: one set of totals a day (`v` visitors, `n` new ones, `l` lessons finished, `a` accounts made) and nothing about who they were. See them at [#visitors](https://manjeeth-tech2277.github.io/tulu-kalpuga/#visitors). Each write can only add one, but a determined person could still inflate them.
 - To remove someone from the leaderboard, delete their entry under `board` and `weeks` in the Firebase console, and disable the account under Authentication.
 - India's data protection rules on consent, and on a parent's consent for anyone under 18, start in May 2027. Get advice on them before then if the site has many users.
 

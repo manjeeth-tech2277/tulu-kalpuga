@@ -60,9 +60,9 @@ const Plus = app => {
     const stop = bigMedal(box.querySelector('.md'), id, false); box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showBadge(b.dataset.go));
   };
   // A badge has just been won: show it large, one at a time
-  const unlock = ids => {
+  const unlock = (ids, then) => {
     const [id, ...rest] = ids; if (!id) return; const [name, how] = app.acct().badgeInfo(id);
-    open(`<canvas class="confetti" aria-hidden="true"></canvas><div class="bview new"><div class="rays" aria-hidden="true"></div>${medal(id, true, 'big')}<p class="wonon">${t('New badge')}</p><h2>${t(name)}</h2><p>${t(how)}</p><div class="row mid"><button class="btn go" data-shut autofocus>${t(rest.length ? 'Next badge' : 'Continue')}</button></div></div>`, { cls: 'wide', label: t('New badge'), close: () => { stop(); if (rest.length && Date.now() - away > 600) setTimeout(() => unlock(rest), 180); } });
+    open(`<canvas class="confetti" aria-hidden="true"></canvas><div class="bview new"><div class="rays" aria-hidden="true"></div>${medal(id, true, 'big')}<p class="wonon">${t('New badge')}</p><h2>${t(name)}</h2><p>${t(how)}</p><div class="row mid"><button class="btn go" data-shut autofocus>${t(rest.length ? 'Next badge' : 'Continue')}</button></div></div>`, { cls: 'wide', label: t('New badge'), close: () => { stop(); if (Date.now() - away > 600) setTimeout(() => rest.length ? unlock(rest, then) : then?.(), 220); } });
     const stop = bigMedal(box.querySelector('.md'), id, true); sound('badge'); if (!isCalm()) Scene.burst(box.querySelector('.confetti'));
   };
   const markWon = ids => { for (const id of ids) S.won[id] ??= day(); };
@@ -102,6 +102,23 @@ const Plus = app => {
   const langLink = () => `<button type="button" class="plain tolang" data-lang="${inKn() ? 'en' : 'kn'}" lang="${inKn() ? 'en' : 'kn'}">${svg(globe)}${inKn() ? 'See this in English' : 'ಇದನ್ನು ಕನ್ನಡದಲ್ಲಿ ನೋಡಿ'}</button>`;
   document.addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b) return; if (box.open) box.close(); app.setLang(b.dataset.lang, true); });
 
+  // ---------- keeping the progress ----------
+  // Without an account everything is in this one browser. Say so after the first lesson, then after the 4th, the 10th and every ten.
+  const inside = () => /Instagram/.test(navigator.userAgent) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(navigator.userAgent) ? 'Facebook' : ''; // these open links in a browser of their own
+  const askSave = () => {
+    const a = app.acct(), n = S.lessons.length; if (!a.on || a.isIn() || box.open || n < (S.askAt || 1)) return;
+    S.askAt = n < 4 ? 4 : n < 10 ? 10 : n + 10; save(); const app1 = inside(), pts = C.total(S), got = C.badges(S).filter(b => b[1]).length;
+    open(`<div class="saveit">${pic('goal', 84)}<h2>${t('Don’t lose your progress')}</h2>
+      <ul class="sums3"><li><b>${num(n)}</b>${t(n === 1 ? 'lesson' : 'lessons')}</li><li><b>${num(pts)}</b>${t('points')}</li><li><b>${num(got)}</b>${t(got === 1 ? 'badge' : 'badges')}</li></ul>
+      <p>${t('All of this is saved only in this browser. If you clear it or change phones, it’s gone.')}</p>${app1 ? `<p class="warn">${t('You opened this inside {x}. What you learn here won’t show up in your usual browser unless you have an account.', { x: app1 })}</p>` : ''}
+      <ul class="can"><li>${t('Carry on from any phone or computer')}</li><li>${t('Join the weekly leaderboard')}</li><li>${t('Free, and it takes a minute')}</li></ul>
+      <div class="col"><button class="btn go" data-sign="up" autofocus>${t('Make a free account')}</button><button class="btn" data-sign="in">${t('I have an account')}</button><button class="plain" data-shut>${t('Not now')}</button></div></div>`, { cls: 'sheet1', label: t('Don’t lose your progress') });
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-sign]'); if (!b) return; app.acct().tab(b.dataset.sign); if (box.open) box.close(); go('signin'); });
+  const strip = () => { const a = app.acct(); return a?.on && !a.isIn() && C.total(S) ? `<div class="strip"><span>${t('{n} points, saved only in this browser.', { n: C.total(S) })}</span><button class="btn" data-sign="up">${t('Keep them safe')}</button></div>` : ''; };
+  // Ask the browser not to clear the saved progress by itself. Firefox would show a question, so it’s left out.
+  const keepStore = () => { if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); };
+
   // ---------- the app on the home screen, and working without internet ----------
   let prompt = null; const standalone = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; document.querySelectorAll('.inst').forEach(x => x.hidden = false); }); addEventListener('appinstalled', () => { prompt = null; toast(t('Installed. Look for Tulu Kalpuga on your home screen.')); });
@@ -134,7 +151,7 @@ const Plus = app => {
   const counters = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { counters.unobserve(e.target); countUp(e.target); } }));
   const badgeRow = () => { const all = C.badges(S), won = all.filter(b => b[1]).sort((a, b) => (S.won[b[0]] || 0) - (S.won[a[0]] || 0)).slice(0, 2), next = all.filter(b => !b[1]).sort((a, b) => b[2] / b[3] - a[2] / a[3]).slice(0, 6 - won.length); return `<div class="hd"><h2>${t('Badges')} <small class="dim">${t('{a} of {b}', { a: all.filter(b => b[1]).length, b: all.length })}</small></h2><a href="#me">${t('See all badges')}</a></div><div class="badges six">${[...won, ...next].map(b => app.acct().badge(...b)).join('')}</div>`; };
   const drawLearn = () => {
-    const isNew = !C.total(S); $('planBox').innerHTML = isNew ? '' : today(); $('newBox').innerHTML = isNew ? welcome() : ''; $('badgeRow').innerHTML = badgeRow(); $('faqBox').innerHTML = `<h2>${t('Questions people ask')}</h2>${faq(4)}<p><a href="#help">${t('More help')}</a></p>`; medals($('badgeRow')); document.querySelectorAll('[data-up]').forEach(e => counters.observe(e));
+    const isNew = !C.total(S); $('planBox').innerHTML = isNew ? '' : today() + strip(); $('newBox').innerHTML = isNew ? welcome() : ''; $('badgeRow').innerHTML = badgeRow(); $('faqBox').innerHTML = `<h2>${t('Questions people ask')}</h2>${faq(4)}<p><a href="#help">${t('More help')}</a></p>`; medals($('badgeRow')); document.querySelectorAll('[data-up]').forEach(e => counters.observe(e));
     const r = $('planBox').querySelector('.ring .on'); if (r) { const to = r.dataset.to; ringWas = Math.min(1, C.today(S) / C.goal(S)); requestAnimationFrame(() => requestAnimationFrame(() => r.style.strokeDashoffset = to)); }
   };
   $('newBox').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; tried = b.dataset.try; sound(tried === 'pili' ? 'ok' : 'no'); $('newBox').querySelectorAll('[data-try]').forEach(x => x.className = x === b ? (tried === 'pili' ? 'ok' : 'no') : ''); $('tryMsg').innerHTML = tryMsg(); });
@@ -245,5 +262,5 @@ const Plus = app => {
   const faq = n => `<div class="faq">${qa.slice(0, n).map(([q, en, kn]) => `<details><summary>${esc(inKn() ? qKn[q] : q)}</summary><p>${num(esc(inKn() ? kn : en))}</p></details>`).join('')}</div>`;
   const help = () => `<h1 tabindex="-1">${t('Help')}</h1>${faq()}<h2>${t('Keys on a computer')}</h2><table class="sums keys"><tbody>${[['/', 'Search'], ['1 2 3 4', 'Choose an answer'], ['Enter', 'Check, or continue'], ['← →', 'Move between cards or letters'], ['Space', 'Turn a flashcard']].map(([k, s]) => `<tr><th scope="row">${k.split(' ').map(x => `<kbd>${x}</kbd>`).join(' ')}</th><td>${t(s)}</td></tr>`).join('')}</tbody></table><h2>${t('Still stuck?')}</h2><p>${t('Write to us in the box below. We read every message.')}</p>`;
 
-  return { askLang, langLink, toast, open, sound, say, sayBtn, favBtn, acts, favs, medal, medals, unlock, markWon, showBadge, openSearch, openSettings, drawLearn, did, dueNow, calendar, solved, words, yearEnd: () => { const y = $('page').querySelector('.year'); if (y) y.scrollLeft = y.scrollWidth; }, canInstall, pages: { help, cards, talk }, talks, setDeck: (k, l) => deal(k, l), leaveTalk: () => chat = null, pic };
+  return { askLang, langLink, askSave, keepStore, toast, open, sound, say, sayBtn, favBtn, acts, favs, medal, medals, unlock, markWon, showBadge, openSearch, openSettings, drawLearn, did, dueNow, calendar, solved, words, yearEnd: () => { const y = $('page').querySelector('.year'); if (y) y.scrollLeft = y.scrollWidth; }, canInstall, pages: { help, cards, talk }, talks, setDeck: (k, l) => deal(k, l), leaveTalk: () => chat = null, pic };
 };

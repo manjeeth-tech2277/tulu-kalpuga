@@ -28,6 +28,16 @@
         "$other": { ".validate": false }
       }
     },
+    "visits": {
+      ".read": true,
+      "$day": {
+        ".validate": "$day === 'all' || $day.matches(/^202[7-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)",
+        "$k": {
+          ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1",
+          ".validate": "$k.matches(/^[vnla]$/)"
+        }
+      }
+    },
     "board": {
       ".read": "auth != null",
       ".indexOn": ["x"],

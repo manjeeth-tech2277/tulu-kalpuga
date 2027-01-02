@@ -97,7 +97,7 @@ const Account = app => {
     const xp = C.total(S), l = C.level(xp), P = app.plus, all = C.badges(S), row = (h, v) => `<div><dt>${t(h)}</dt><dd>${v}</dd></div>`;
     return `<div class="prof"><aside class="card side">${app.plus.langLink()}
         ${S.me ? `<div class="who2"><span class="ava">${esc((inKn() ? S.me.kn : S.me.en).slice(0, 1))}</span><div><h1 tabindex="-1">${esc(myName())}</h1><span class="tl keep" lang="tcy-Tutg">${leafName(S.me.kn)}</span></div></div>` : `<h1 tabindex="-1">${t('Your progress')}</h1>`}
-        ${user ? `<p class="dim" id="saveState" aria-live="polite"></p>` : on ? `<p class="dim">${t('It’s only on this device now. Sign in to keep it and to join the leaderboard.')}</p>${link('signin', 'Sign in', 'go')}` : `<p class="dim">${t('Your progress is saved on this device.')}</p>`}
+        ${user ? `<p class="dim" id="saveState" aria-live="polite"></p>` : on ? `<p class="dim">${t('It’s saved only in this browser. Make a free account to keep it and to join the leaderboard.')}</p><button type="button" class="btn go" data-sign="up">${t('Make a free account')}</button><button type="button" class="plain" data-sign="in">${t('I have an account')}</button>` : `<p class="dim">${t('Your progress is saved on this device.')}</p>`}
         <p class="lv"><b>${t('Level {n}', { n: l.n })}</b><span>${t('{n} points to the next', { n: l.to - xp })}</span><i class="meter"><i style="width:${(xp - l.from) / (l.to - l.from) * 100}%"></i></i></p>
         <dl>${row('Points', num(xp)) + row('This week', num(C.thisWeek(S))) + row('Days in a row', num(C.streak(S))) + row('Tulu letters', `${num(C.letters.filter(k => S.marks['tl' + k] >= 85).length)}<small>/${num(C.letters.length)}</small>`) + row('Badges', `${num(all.filter(b => b[1]).length)}<small>/${num(all.length)}</small>`)}</dl>
         ${user && google && S.me && !linked() ? `<div class="mix"><div><h3>${t('Don’t lose your account')}</h3><p class="dim">${t('Add your Google account now. If you forget your password, it’s the only way back in.')}</p><p class="err" id="gErr" role="alert"></p></div>${btn('gAdd', 'Add Google account', 'go')}</div>` : ''}
@@ -159,6 +159,7 @@ const Account = app => {
     $('page').className = 'in view p-' + page; $('page').innerHTML = pages[page](); for (const k in keep) if ($(k)) $(k).value = keep[k];
     setState(state); if (page === 'me') { app.plus.medals($('page')); app.plus.yearEnd(); } if (page === 'top') drawRank(); if (page === 'certificate' && S.cert && S.me?.en) drawCert();
   };
+  const pickTab = k => { tab = k; step = ''; };
   const show = p => {
     if ((p === 'signin' || p === 'top') && !on) p = 'me'; if (p === 'signin' && user && S.me && !['reset'].includes(step)) { go('me'); return; }
     if (p === 'signin') { if (user && !S.me) step = 'name'; else if (step === 'name' && !user) step = ''; load().catch(() => {}); }
@@ -180,7 +181,7 @@ const Account = app => {
     if (f.id === 'fSign') {
       const p = phone($('code').value, $('ph').value), w = $('pw').value; form.ph = $('ph').value; form.code = $('code').value;
       if (!p) return fail('Check the phone number.'); if (tab === 'up' && w.length < 8) return fail('Use a password of at least 8 characters.'); if (!w) return fail('Type your password.');
-      hold(f, async () => { await load(); user = (await fb[tab === 'up' ? 'createUserWithEmailAndPassword' : 'signInWithEmailAndPassword'](fb.auth, mail(p), w)).user; $('pw').value = ''; await arrived(); });
+      hold(f, async () => { await load(); const isNew = tab === 'up'; user = (await fb[isNew ? 'createUserWithEmailAndPassword' : 'signInWithEmailAndPassword'](fb.auth, mail(p), w)).user; if (isNew) app.info.count('a'); $('pw').value = ''; await arrived(); });
     } else if (f.id === 'fName') {
       const en = $('nmEn').value.trim().replace(/\s+/g, ' '), kn = $('nmKn').value.trim().replace(/\s+/g, ' ');
       if (!okEn(en)) return fail('Write your name in English letters, without numbers.'); if (!okKn(kn)) return fail('Write your name in Kannada letters, without numbers.');
@@ -212,5 +213,5 @@ const Account = app => {
 
   // Someone who signed in before: fetch their progress once the page has drawn
   const start = () => { if (on && S.uid) load().then(async () => { if (!user) { S.uid = ''; save(); return redraw(); } redraw(); await sync(); redraw(); if (page) draw(); }).catch(() => {}); };
-  return { on, show, draw, saved, start, badge, badgeName: id => t(badges[id][0]), badgeInfo: id => badges[id], hide: () => page = '', isIn: () => !!user || !!S.uid, name: myName, phone, toKn, toEn, lipi };
+  return { on, show, draw, tab: pickTab, saved, start, badge, badgeName: id => t(badges[id][0]), badgeInfo: id => badges[id], hide: () => page = '', isIn: () => !!user || !!S.uid, name: myName, phone, toKn, toEn, lipi };
 };
